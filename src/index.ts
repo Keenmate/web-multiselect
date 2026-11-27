@@ -165,7 +165,7 @@ declare const __HOMEPAGE__: string;
 //
 //   window.components['web-multiselect'].getInstances()
 //   window.components['web-multiselect'].logging.enableLogging()
-registerComponent('web-multiselect', MultiSelectElement as unknown as CustomElementConstructor, {
+registerComponent('web-multiselect', MultiSelectElement, {
   config: {
     name: typeof __PACKAGE_NAME__ !== 'undefined' ? __PACKAGE_NAME__ : '@keenmate/web-multiselect',
     version: typeof __VERSION__ !== 'undefined' ? __VERSION__ : '0.0.0',

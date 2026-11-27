@@ -128,7 +128,7 @@
   /* Input Component Semantic Variables */
   --ms-input-bg: var(--base-input-bg, var(--ms-main-bg));
   --ms-input-color: var(--base-input-text-color, var(--ms-text-color-1));
-  /* The control outline: stronger than the --ms-border-color divider (base-css-variables 2.0). */
+  /* The control outline: stronger than the --ms-border-color divider (base-css-variables 2.2). */
   --ms-input-border-color: var(--base-input-border-color, light-dark(color-mix(in srgb, var(--ms-text-color-1) 45%, var(--ms-main-bg)), color-mix(in srgb, var(--ms-text-color-1) 35%, var(--ms-main-bg))));
   --ms-input-border: var(--base-input-border, var(--ms-border-width) solid var(--ms-input-border-color));
   --ms-input-border-hover: var(--base-input-border-hover, var(--ms-border-width) solid var(--ms-accent-color));

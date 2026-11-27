@@ -64,8 +64,8 @@ select.renderOptionContentCallback = (context) => {
     return `<div class="option-matched">${highlighted}</div>`;
   }
 
-  // Show different info for disabled
-  if (context.isDisabled) {
+  // Show different info for a disabled option (context.isDisabled is the component's own state)
+  if (context.isOptionDisabled) {
     return `
       <div class="option-disabled">
         ${context.option.label}
@@ -186,13 +186,8 @@ async function loadMore() {
 // Initial load
 await loadMore();
 
-// Load more on scroll (if implemented)
-select.addEventListener('scroll-near-bottom', async () => {
-  const hasMore = await loadMore();
-  if (!hasMore) {
-    // All loaded
-  }
-});
+// There is no "scrolled near the bottom" event: call loadMore() from your own trigger
+// (e.g. a "Load more" button), or use searchCallback for server-side search.
 
 DYNAMIC VALIDATION
 ------------------
@@ -458,18 +453,16 @@ select.renderOptionContentCallback = (context) => {
 
 ACCESSIBILITY ENHANCEMENTS
 --------------------------
-Enhanced ARIA support:
+The option row the content renders into already carries role="option", aria-selected and
+aria-disabled (from context.isOptionDisabled) — don't add another role="option" inside it
+(nested options). Keep the content plain; decorative parts get aria-hidden:
 
 select.renderOptionContentCallback = (context) => {
-  const ariaLabel = `${context.option.label}, ${context.option.subtitle || ''}, ${context.isSelected ? 'selected' : 'not selected'}`;
-
   return `
-    <div
-      role="option"
-      aria-label="${ariaLabel}"
-      aria-selected="${context.isSelected}"
-      aria-disabled="${context.isDisabled}">
+    <div>
       ${context.option.label}
+      ${context.option.subtitle ? `<span class="sub">${context.option.subtitle}</span>` : ''}
+      <span aria-hidden="true">${context.isOptionDisabled ? '⛔' : ''}</span>
     </div>
   `;
 };

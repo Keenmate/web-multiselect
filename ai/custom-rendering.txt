@@ -31,7 +31,10 @@ Context object (OptionContentRenderContext):
   isSelected: boolean,    // Currently selected
   isFocused: boolean,     // Keyboard focused
   isMatched: boolean,     // Matches search (navigate mode)
-  isDisabled: boolean,    // Option disabled
+  isOptionDisabled: boolean, // This option is disabled
+  isDisabled: boolean,    // The component itself is disabled (effective state)
+  isReadonly: boolean,    // The component is readonly
+  labels,                 // ctx.labels.text(key, params) / .html(key, params)
   // tree mode only: isTreeNode, isBranch, isLeaf, childCount, level, depth, path,
   //                 isSelectable, isIndeterminate
   controller, element,    // non-enumerable
@@ -420,13 +423,14 @@ select.renderOptionContentCallback = (context) => {
 
 ACCESSIBILITY
 -------------
-Include ARIA attributes:
+The option row already carries role="option", aria-selected and aria-disabled — don't
+repeat them in the content (a role="option" inside the row is a nested option). Mark
+decorative parts aria-hidden:
 
 select.renderOptionContentCallback = (context) => {
   return `
-    <div role="option"
-         aria-selected="${context.isSelected}"
-         aria-disabled="${context.isDisabled}">
+    <div>
+      <span aria-hidden="true">${context.isSelected ? '✓' : ''}</span>
       ${context.option.label}
     </div>
   `;

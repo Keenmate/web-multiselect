@@ -1472,7 +1472,7 @@ export interface MultiSelectConfig<T = any> {
     /**
      * Callback to generate custom tooltip content for a dropdown option. Default: display value, plus
      * subtitle on the next line when present. `ctx` is the row's {@link OptionContentRenderContext}
-     * (`option`, `optionIndex`, `isSelected`, `isFocused`, `isMatched`, `isDisabled`, presentation), the
+     * (`option`, `optionIndex`, `isSelected`, `isFocused`, `isMatched`, `isOptionDisabled`, presentation), the
      * same one {@link renderOptionContentCallback} gets.
      */
     getOptionTooltipCallback?: ((ctx: OptionContentRenderContext<T>) => string | HTMLElement) | null;

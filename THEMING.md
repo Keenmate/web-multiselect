@@ -316,7 +316,7 @@ Font sizes, weights and line heights read the shared `--base-*` scale directly (
 
 #### Base CSS Variables Integration
 
-The component reads the `--base-*` tokens of `@keenmate/base-css-variables` 2.0. Load that layer (or set the `--base-*` variables yourself) and they are applied to the component automatically:
+The component reads the `--base-*` tokens of `@keenmate/base-css-variables` 2.2. Load that layer (or set the `--base-*` variables yourself) and they are applied to the component automatically:
 
 ```css
 /* Set by @keenmate/base-css-variables (or manually) */

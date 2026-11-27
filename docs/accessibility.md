@@ -13,7 +13,7 @@ This component is designed to be navigable from the keyboard alone and to work w
 | **Home / End** | Jump to the first / last enabled option. Caret-aware: while the search box has text, Home/End first move the text caret and only jump in the list once the caret is already at that end |
 | **Enter** | Toggle the focused option (selects it, or deselects it if already selected). With no focused option, `allow-add-new="true"`, no matches and search text: add the typed entry |
 | **Escape** | Close popover → clear search → close dropdown (priority order) |
-| **Tab** | Close dropdown and move to next field |
+| **Tab** | Close dropdown and move to next field; first commits the focused option per `tab-behavior` (unset: `select-focused` in single-select, `close` in multi-select) |
 | **Type** | `search-mode="filter"` (default): filter options by the search term. `search-mode="navigate"`: keep all options and jump to matches. With `enable-search="false"` printable keys are ignored |
 
 Any key can be intercepted or overridden with `beforeKeydownCallback`, which runs before the built-in handling (return `false` to suppress the built-in handling of that key) — see [usage.md → Properties](./usage.md#properties).
@@ -70,7 +70,7 @@ These are the ARIA keys; `labels` also holds every visible string — all keys a
 - **Messages** (`el.controller.showMessage()` — e.g. called from a `beforeSelectCallback` / `beforeDeselectCallback` to explain a veto) are announced through core `announce()` (a page-level live region): politely for `info` / `success`, assertively for `warning` / `danger`. The visible toast itself carries no live region, so nothing is read twice.
 - **Tristate checkboxes** (tree `checkbox-mode="cascade"` branches, `group-select-mode="cascade"` headers) expose the partial state as `aria-checked="mixed"`.
 - **"Add new" prompt** is `role="button"`; while an async `beforeAddCallback` runs, the pending prompt carries `aria-busy="true"`.
-- **Fullscreen search-mode toggle** exposes the current mode with `aria-pressed` (`true` = navigate). Its `aria-label` is English-only for now.
+- **Fullscreen search-mode toggle** exposes the current mode with `aria-pressed` (`true` = navigate). Its `aria-label` / `title` are the translatable `ariaLabels.switchToFilterMode` / `ariaLabels.switchToNavigateMode` (`tooltips.*`) labels.
 - Decorative icons (empty icon gutters, spinners, add-new icon) are `aria-hidden="true"`.
 
 ## Focus & input behavior
@@ -78,7 +78,7 @@ These are the ARIA keys; `labels` also holds every visible string — all keys a
 - The dropdown opens when the input gains focus (or on click / Enter / ↓); DOM focus stays in the input. In the phone fullscreen overlay the search field is focused on open only with `fullscreen-autofocus`.
 - Arrow-key navigation moves a *visual* focus indicator through options without moving DOM focus — the search input stays focused so typing continues to filter.
 - **Escape** behaves in priority order: close the selected-items popover (if open) → clear the search text (if any) → close the dropdown.
-- **Tab** closes the dropdown and moves DOM focus to the next focusable element in the page, matching native `<select>` semantics.
+- **Tab** / Shift+Tab closes the dropdown and moves DOM focus to the next / previous focusable element in the page, matching native `<select>` semantics. Before it closes, `tab-behavior` decides whether the focused option is selected: `select-focused` selects the focused option (including the first match focused while typing), `select-navigated` only one the user arrowed to, `close` selects nothing. Unset: `select-focused` in single-select, `close` in multi-select. Tab only ever adds — it never deselects an option.
 - **The phone sheets are modal** (the fullscreen dropdown and the fullscreen selected-items popover, core `startModalSession`): `role="dialog"` + `aria-modal="true"`, the page behind is `inert`, Tab cycles inside the sheet (it never closes it), Escape (after clearing a typed search) and the phone Back gesture close it. A keyboard close returns focus to the control's input; a touch close leaves focus alone so the soft keyboard doesn't pop up.
 - Disabled options and, in tree mode, non-selectable nodes (`is-selectable-member` / `getIsSelectableCallback`) are skipped by every navigation key (↑ / ↓, Home / End, Page Up / Page Down, Ctrl + ↑ / ↓) and by the auto-focus of the first search result or the selected option on open — the same rule as core's menus. Arrowing past the last enabled option stays on it; when every option is disabled nothing is highlighted. Hovering a disabled option doesn't highlight it either, and Enter / click are ignored on it.
 

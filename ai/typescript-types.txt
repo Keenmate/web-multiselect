@@ -291,7 +291,7 @@ interface OptionContentRenderContext<T> extends ItemContext<T> {
   isSelected: boolean;
   isFocused: boolean;
   isMatched: boolean;
-  isDisabled: boolean;
+  isOptionDisabled: boolean;  // this option; isDisabled = the component's own state
   // tree only: isTreeNode, isBranch, isLeaf, childCount, level, depth, path,
   //            isSelectable, isIndeterminate
 }

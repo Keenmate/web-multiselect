@@ -21,6 +21,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `anchor()` flag `applyMaxWidth` → `shouldCapMaxWidth`). No public API change.
 - Dev tooling: `@keenmate/web-components-devkit` `^1.0.0-rc15` (accent colour from the devkit registry, `social.png`
   link-preview card on the example pages).
+- Dev tooling: `@keenmate/web-components-devkit` `^1.0.0-rc16` (CSS-variable controls, value readouts and the resize
+  frame on the example pages).
+- `registerComponent('web-multiselect', MultiSelectElement, …)` without the `as unknown as CustomElementConstructor`
+  cast (core's signature accepts the class as is).
+
+### Docs (2026-11-28)
+- README / `docs/theming.md` / `THEMING.md` name `@keenmate/base-css-variables` 2.2 (was 2.0). README browser floor:
+  Chrome / Edge 123+ (`light-dark()`; it said 119+).
+- `docs/accessibility.md`: Tab describes `tab-behavior` (the focused option is committed first in single-select by
+  default); the search-mode toggle's `aria-label` is translatable (`ariaLabels.switchTo*Mode`), not English-only.
+- `ai/*.txt`: the option row flag is `ctx.isOptionDisabled` (`ctx.isDisabled` is the component's own state since
+  rc04); the made-up `scroll-near-bottom` event and the nested `role="option"` examples are gone.
 
 ## [3.0.0-rc04] - 2026-11-24 [PUBLISHED]
 
