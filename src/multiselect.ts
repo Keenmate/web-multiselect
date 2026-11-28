@@ -4,7 +4,7 @@
  */
 
 // Positioning runs entirely on the core /positioning module. The dropdown/popover
-// use `anchor`'s first-class `shouldUseFixedContainingBlock` + `driftCallback` options — core owns
+// use `anchor`'s first-class `shouldUseFixedContainingBlock` + `onPositionDrift` options — core owns
 // the fixed-position containing-block heuristic and the drift measurement; this file
 // keeps only the multiselect-branded warning copy (see warnDrift). No direct
 // `@floating-ui/dom` dependency: core owns the one pinned version.
@@ -2577,11 +2577,11 @@ export class MultiSelectEngine<T = any> {
     /** The async `searchCallback` source: one core runner per picker. */
     private readonly searchRunner = createAsyncRunner({
         debounceMs: () => this.options.searchDebounce || 0,
-        loadingChangeCallback: (isLoading) => {
+        onLoadingChange: (isLoading) => {
             this.isLoading = isLoading;
             if (isLoading) this.renderDropdown();
         },
-        errorCallback: (error) => this.handleSearchFailure(error),
+        onError: (error) => this.handleSearchFailure(error),
     });
 
     /**
@@ -4225,7 +4225,7 @@ export class MultiSelectEngine<T = any> {
             // resolved from the portaled panel — core builds the custom platform for us. The
             // panel is appended to `container` (the shadow root; standalone: core findOverlayContainer), so its containing block
             // can differ from the input's; measuring from the panel is what the browser does.
-            // Anything the heuristic still misses is caught by `driftCallback`, which warns, pointing
+            // Anything the heuristic still misses is caught by `onPositionDrift`, which warns, pointing
             // at the likely culprit.
             shouldUseFixedContainingBlock: true,
             // Viewport-safety cap: core's size() middleware sets the panel's inline max-width to the
@@ -4241,11 +4241,11 @@ export class MultiSelectEngine<T = any> {
             // MUST be set on the host: --ms-dropdown-width is declared on :host, so its nested var() resolves
             // against the host, not the panel; the resolved width inherits down to the shadow-tree panels.
             referenceWidthVar: { name: '--_ms-input-current-width', element: this.options.hostElement ?? this.element },
-            driftCallback: (report) => this.warnDrift(report),
+            onPositionDrift: (report) => this.warnDrift(report),
             beforeComputeCallback: () => {
                 if (this.options.dropdownMinWidth) panel.style.minWidth = this.options.dropdownMinWidth;
             },
-            placedCallback: (resolved) => {
+            onPlaced: (resolved) => {
                 // Record the placement once (the hint mirrors it); after freeze it never changes.
                 if (!opts.getPlacement()) opts.setPlacement(resolved);
                 opts.afterPosition?.();
@@ -4255,7 +4255,7 @@ export class MultiSelectEngine<T = any> {
 
     /**
      * Surface a multiselect-branded, once-per-instance warning when core's drift check
-     * (`anchor`'s `driftCallback`) reports the panel didn't land where it was positioned. The
+     * (`anchor`'s `onPositionDrift`) reports the panel didn't land where it was positioned. The
      * consumer has an ancestor that establishes a fixed containing block but isn't on the
      * reliable-anchors list.
      * We can't fix it from inside the library, but we point at the likely culprit. Core
@@ -4327,7 +4327,7 @@ export class MultiSelectEngine<T = any> {
             // floating dropdown; asked per scroll, so `close-on-scroll` and the presentation are
             // read live. The fullscreen sheet locks the page and is never closed this way.
             shouldCloseOnScroll: () => this.presentationMode === 'floating' && this.options.shouldCloseOnScroll !== false,
-            closeCallback: (reason: PopoverCloseReason) => {
+            onClose: (reason: PopoverCloseReason) => {
                 // The overlay tree closed it (another overlay opened, its parent closed): close
                 // the component too. 'api' is our own close() — already running.
                 if (reason !== 'api') this.closeWith(reason);
@@ -4481,7 +4481,7 @@ export class MultiSelectEngine<T = any> {
             panel.classList.remove('km-sheet', 'km-sheet--closing');
             complete();
         };
-        const handle = animateOut(panel, { className: 'km-sheet--closing', doneCallback: done });
+        const handle = animateOut(panel, { className: 'km-sheet--closing', afterExitCallback: done });
         if (!isDone) this.sheetExit = { handle, complete: done };
     }
 
@@ -5402,7 +5402,7 @@ export class MultiSelectEngine<T = any> {
             shouldCloseOnEscape: true,
             returnFocusTo: null,
             getInsideElements: () => [this.counter, ...Array.from(this.badgesContainer.querySelectorAll('[data-ms-action="show-selected"]'))],
-            closeCallback: (reason: PopoverCloseReason) => {
+            onClose: (reason: PopoverCloseReason) => {
                 // The overlay tree closed it (outside click, Escape, another overlay opened).
                 // 'api' is our own hideSelectedPopover() — already running.
                 if (reason !== 'api') this.hideSelectedPopover();
@@ -6307,7 +6307,7 @@ export class MultiSelectEngine<T = any> {
             // Fade out (core `animateOut`: the closing keyframes, instant with motion off), then remove.
             const el = this.messageEl;
             this.messageEl = null;
-            animateOut(el, { className: 'ms__message--closing', doneCallback: () => el.remove() });
+            animateOut(el, { className: 'ms__message--closing', afterExitCallback: () => el.remove() });
         }
     }
 

@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.0.0-rc05] - 2026-11-27
 
+### Internal — core 1.0.0-rc28 option renames (rulebook D-NC-26 revised) (2026-11-28)
+- Core option fields renamed in core rc28 (`on*` = an event, `*Callback` = the component relies on it): `createAsyncRunner` `onLoadingChange` / `onError`, `anchor` `onPlaced` / `onPositionDrift`, `createPopover` `onClose`, `animateOut` `afterExitCallback`. No behaviour change.
+
 ### Changed — built on core ^1.0.0-rc27 (2026-11-27)
 - `@keenmate/web-components-core` `^1.0.0-rc27`: core's renamed internal verbs (`runAction`'s `emitAction` option is
   now `dispatchAction`; no consumer-facing change), and built-in icon names (`check`, `close`, … through
