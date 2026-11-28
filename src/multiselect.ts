@@ -2030,6 +2030,9 @@ export class MultiSelectEngine<T = any> {
                 prefix: 'ms',
                 label: this.htmlToText(html),
                 renderLoadingCallback: this.options.renderLoadingCallback ?? null,
+                labels: (this.labelsView ??= createLabelsView(this.labels)),
+                isReadonly: !!this.options.isReadonly,
+                isDisabled: !!this.options.isDisabled,
             }));
         });
     }

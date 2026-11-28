@@ -551,7 +551,7 @@ multiselect.renderOptionContentCallback = ({ option }) => {
 };
 
 // Loading states (async search, async add-new) — the shared Keenmate loader.
-// ctx: { component, context: 'search' | 'add-new', containerElement, element, label }.
+// ctx: { component, context: 'search' | 'add-new', containerElement, element, label, labels, isReadonly, isDisabled }.
 // Fill containerElement (already role="status" + aria-label); optionally return a cleanup.
 // Beats the page-wide window.components.renderLoadingCallback (one hook for every
 // Keenmate component); unset = the default .ms__loader drawn from --ms-loader-* tokens.

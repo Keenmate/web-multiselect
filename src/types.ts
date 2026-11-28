@@ -957,7 +957,7 @@ export interface MultiSelectConfig<T = any> {
     renderOptionContentCallback?: (ctx: OptionContentRenderContext<T>) => string | HTMLElement | null | undefined | false;
     /**
      * Draw a loading state yourself (SPEC §12.14 shared loader). Called with
-     * `{ component, context, containerElement, element, label }` — `context` is `'search'`
+     * `{ component, context, containerElement, element, label, labels, isReadonly, isDisabled }` — `context` is `'search'`
      * (async `searchCallback` in flight, label `labels['messages.searching']`) or `'add-new'` (async
      * `beforeAddCallback` in flight, label `labels['messages.addNewPending']`). Fill `containerElement`
      * (it already carries `role="status"` + `aria-label`); optionally return a cleanup.
