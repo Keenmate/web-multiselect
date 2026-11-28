@@ -269,7 +269,7 @@ SINGLE-SELECT DISPLAY
 ---------------------
 Customize single-select input display:
 
-select.renderSelectedContentCallback = ({ option }) => {
+select.getSelectedDisplayCallback = ({ option }) => {
   return `${option.icon || ''} ${option.label}`;
 };
 

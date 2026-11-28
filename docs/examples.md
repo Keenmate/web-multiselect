@@ -538,13 +538,13 @@ Full RTL support for Arabic, Hebrew, Persian, Urdu, and other right-to-left lang
 
 The component provides powerful custom rendering callbacks that allow you to fully customize how options, badges, and selected items are displayed while maintaining the component's structure and functionality.
 
-Three rendering callbacks are available:
+Three display callbacks are available (two render markup, one returns text):
 
 - **`renderOptionContentCallback`** — customize dropdown option content.
 - **`renderBadgeContentCallback`** — customize badge (selected item) content.
-- **`renderSelectedContentCallback`** — customize selected value text (single-select mode).
+- **`getSelectedDisplayCallback`** — the selected value text (single-select mode, plain text — it becomes the input value).
 
-All callbacks can return either **HTML strings** or **HTMLElement** objects (except `renderSelectedContentCallback`, which returns plain text).
+All callbacks can return either **HTML strings** or **HTMLElement** objects (except `getSelectedDisplayCallback`, which returns plain text).
 
 ### HTML injection (XSS) notice
 
@@ -636,7 +636,7 @@ Customize how options appear in the dropdown:
 
 **Every render callback gets `labels` / `isReadonly` / `isDisabled`** (`MultiSelectRenderContext`): the option,
 badge (`renderBadgeContentCallback`, `renderBadgeCallback`, `renderSelectedItemContentCallback`,
-`getBadgeDisplayCallback`, the class callbacks), single-select (`renderSelectedContentCallback`), group label,
+`getBadgeDisplayCallback`, the class callbacks), single-select (`getSelectedDisplayCallback`), group label,
 tooltip (`getOptionTooltipCallback`, `getBadgeTooltipCallback`, `getRemoveButtonTooltipCallback`), counter
 (`getCounterCallback`, `getCountLabelCallback`) and add-new (`getAddNewTextCallback`) callbacks. A change of
 `labels`, `locale`, `translateCallback`, the page-wide `window.components.locale`, `readonly` or the effective disabled
@@ -877,7 +877,7 @@ select.options = [
 ];
 
 // Show just first name when closed
-select.renderSelectedContentCallback = ({ option }) => {
+select.getSelectedDisplayCallback = ({ option }) => {
   return option.firstName; // Plain text (not HTML)
 };
 
@@ -984,7 +984,7 @@ The component uses a fallback chain when callbacks are not provided:
 
 **For selected item (single-select):**
 
-1. `renderSelectedContentCallback` (text only)
+1. `getSelectedDisplayCallback` (text only)
 2. `getDisplayValueCallback` (text only)
 
 ### Checkbox control

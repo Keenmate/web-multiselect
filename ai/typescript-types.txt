@@ -306,7 +306,7 @@ getOptionTooltipCallback?:          (ctx: OptionContentRenderContext<T>) => stri
 renderBadgeContentCallback?:        (ctx: BadgeContentRenderContext<T>) => string | HTMLElement;
 renderBadgeCallback?:               (ctx: BadgeContentRenderContext<T>) => string | HTMLElement | null;
 renderSelectedItemContentCallback?: (ctx: BadgeContentRenderContext<T>) => string | HTMLElement;
-renderSelectedContentCallback?:     (ctx: ItemContext<T>) => string;
+getSelectedDisplayCallback?:        (ctx: SelectedDisplayContext<T>) => string;   // plain text → the input value
 renderGroupLabelContentCallback?:   (ctx: GroupLabelRenderContext<T>) => string | HTMLElement;  // { groupName, members, selectedCount, … }
 getBadgeDisplayCallback? / getBadgeClassCallback? / getSelectedItemClassCallback? /
 getBadgeTooltipCallback? / getRemoveButtonTooltipCallback?: (ctx: BadgeContentRenderContext<T>) => …

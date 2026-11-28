@@ -578,7 +578,7 @@ multiselect.renderSelectedItemContentCallback = ({ option }) => {
   return `${option.name} <small>${option.email}</small>`;
 };
 
-multiselect.renderSelectedContentCallback = ({ option }) => {
+multiselect.getSelectedDisplayCallback = ({ option }) => {
   // Customize selected option text in single-select mode (plain text only).
   // ctx also has presentation / isFullscreen / isModal
   return option.firstName;

@@ -1045,7 +1045,7 @@ picker.removeAttribute('data-theme');        // back to inherit/OS</code></pre><
                         select.valueMember = 'code';
                         select.displayValueMember = 'name';
                         select.getDisplayValueCallback = ({ option }) => label(option);
-                        select.renderSelectedContentCallback = ({ option }) => option.code;
+                        select.getSelectedDisplayCallback = ({ option }) => option.code;
                         select.value = value;
                     };
 

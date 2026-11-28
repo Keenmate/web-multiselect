@@ -126,7 +126,7 @@ Legend for defaults: `bool(true)` = boolean, defaults on (only `="false"` disabl
 | Custom dropdown option content | callback | `renderOptionContentCallback(ctx)` | HTML string or HTMLElement; `ctx` has option/optionIndex/isSelected/isFocused/isMatched/isDisabled; `data-action` elements inside fire the `action` event | | |
 | Custom badge content | callback | `renderBadgeContentCallback(ctx)` | `ctx` has item/displayMode/isInPopover | | |
 | Custom selected-item content (popover) | callback | `renderSelectedItemContentCallback({ option })` | Popover row rendering | | |
-| Custom single-select display | callback | `renderSelectedContentCallback({ option })` | Plain text, single-select | | |
+| Custom single-select display | callback | `getSelectedDisplayCallback({ option })` | Plain text, single-select | | |
 | Custom group label content | callback | `renderGroupLabelContentCallback({ groupName, … })` | HTML allowed | | |
 | Custom badge display text | callback | `getBadgeDisplayCallback({ option })` | Shorter badge text vs dropdown | | |
 | Custom badge CSS class | callback | `getBadgeClassCallback({ option })` | string or string[] | | |

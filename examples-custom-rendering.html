@@ -471,7 +471,7 @@
 
         <div class="card">
             <h2>CR06 · Single-Select Custom Rendering</h2>
-            <p>These examples demonstrate <code>renderSelectedContentCallback</code> for customizing the selected value text in single-select mode.</p>
+            <p>These examples demonstrate <code>getSelectedDisplayCallback</code> for customizing the selected value text in single-select mode.</p>
 
             <h3>9. Person Selector (First Name Only When Closed)</h3>
             <div class="form-group">
@@ -1158,7 +1158,7 @@
 
         person.valueMember = 'id';
         person.getDisplayValueCallback = ({ option }) => `${option.firstName} ${option.lastName} (${option.email})`;
-        person.renderSelectedContentCallback = ({ option }) => option.firstName; // Just first name when closed
+        person.getSelectedDisplayCallback = ({ option }) => option.firstName; // Just first name when closed
 
         // 9. Country Code
         const country = document.getElementById('country');
@@ -1172,7 +1172,7 @@
 
         country.valueMember = 'code';
         country.getDisplayValueCallback = ({ option }) => `${option.flag} ${option.name}`;
-        country.renderSelectedContentCallback = ({ option }) => option.code; // Just code when closed
+        country.getSelectedDisplayCallback = ({ option }) => option.code; // Just code when closed
 
         // 10. Context-Aware Rendering
         const contextual = document.getElementById('contextual');

@@ -203,7 +203,7 @@ markup. Sanitize any untrusted text before passing it in:
 | Icon (`iconMember` / `getIconCallback`), action-button `icon` | Option / action-button icon when it starts with `<` (innerHTML); then the `icons` / page-wide `window.components.icons` maps, a built-in name (`check`) is a `--base-icon-check` mask, then `renderIconCallback` / the page-wide hook (their markup is innerHTML), class names (`fa-solid fa-flag`) an icon-font `<i>`, anything else text |
 
 All other labels (ARIA labels, tooltips, placeholders, popover title, action-button texts) are
-plain text, as are `showMessage()` strings and `renderSelectedContentCallback` (the closed input's value).
+plain text, as are `showMessage()` strings and `getSelectedDisplayCallback` (the closed input's value).
 Option values and tree paths are escaped (they only ever land in attributes); the display value,
 full title, subtitle and icon are HTML — sanitize untrusted data first.
 

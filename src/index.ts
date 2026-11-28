@@ -92,7 +92,7 @@ export type {
   OptionContentRenderContext,
   BadgeContentRenderContext,
   GroupLabelRenderContext,
-  SelectedContentRenderContext,
+  SelectedDisplayContext,
   SelectionCountContext,
   CounterContext,
   CountLabelContext,

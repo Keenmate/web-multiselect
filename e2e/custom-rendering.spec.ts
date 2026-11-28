@@ -61,7 +61,7 @@ test('icon-member and subtitle-member render in option content', async ({ page }
     await expect(firstOption).toContainText(/red fruit/);
 });
 
-test('renderSelectedContentCallback receives the presentation context', async ({ page }) => {
+test('getSelectedDisplayCallback receives the presentation context', async ({ page }) => {
     const p = picker(page, 'sel-content'); // single-select
     await select(p, 'apple');
     await page.mouse.click(0, 0); // close so the label lands in the input

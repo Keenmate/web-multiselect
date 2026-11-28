@@ -128,7 +128,7 @@ Custom rendering:
 - renderBadgeContentCallback({ option, displayMode, isInPopover }): Badge HTML
 - renderBadgeCallback({ option, displayMode, isInPopover }): Whole badge HTML
 - renderSelectedItemContentCallback({ option, … }): Popover item HTML
-- renderSelectedContentCallback({ option }): Single-select text
+- getSelectedDisplayCallback({ option }): Single-select text
 - renderGroupLabelContentCallback({ groupName, members, selectedCount, … }): Group header
 - getBadgeClassCallback({ option, … }): Badge CSS classes
 - getSelectedItemClassCallback({ option, … }): Popover item classes

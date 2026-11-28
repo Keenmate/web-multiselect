@@ -2160,8 +2160,8 @@ export class MultiSelectEngine<T = any> {
             let selectedLabel: string | undefined;
             if (selectedOptions[0]) {
                 // Check if custom render callback is provided
-                if (this.options.renderSelectedContentCallback) {
-                    selectedLabel = this.options.renderSelectedContentCallback(this.renderCtx({ option: selectedOptions[0] }));
+                if (this.options.getSelectedDisplayCallback) {
+                    selectedLabel = this.options.getSelectedDisplayCallback(this.renderCtx({ option: selectedOptions[0] }));
                 } else {
                     selectedLabel = this.getItemDisplayValue(selectedOptions[0]);
                 }

@@ -5,7 +5,7 @@ CRITICAL: Full control over HTML rendering
 - renderOptionContentCallback: Dropdown options
 - renderBadgeContentCallback: Selected badges
 - renderSelectedItemContentCallback: Popover items
-- renderSelectedContentCallback: Single-select input text
+- getSelectedDisplayCallback: Single-select input text
 - Returns HTML string or HTMLElement
 - ONE ctx argument: the option is ctx.option, plus rendering state
   (and ctx.controller / ctx.element, non-enumerable)
@@ -122,7 +122,7 @@ RENDER SELECTED CONTENT
 -----------------------
 Customize single-select input text:
 
-select.renderSelectedContentCallback = ({ option }) => {
+select.getSelectedDisplayCallback = ({ option }) => {
   return `${option.icon || ''} ${option.label}`;
 };
 
@@ -464,7 +464,7 @@ select.renderSelectedItemContentCallback = ({ option }) => {
 };
 
 // Single-select input
-select.renderSelectedContentCallback = ({ option }) => {
+select.getSelectedDisplayCallback = ({ option }) => {
   return `${option.icon} ${option.label}`;
 };
 

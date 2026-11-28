@@ -179,7 +179,7 @@ When a row is marked `✓`/`△`, the **Spec** column points at the file under
 | `renderOptionContentCallback` custom option markup            | ✓      | `custom-rendering.spec.ts`   | `custom-rendering.html`   |
 | `renderBadgeContentCallback` custom badge markup              | ✓      | `custom-rendering.spec.ts`   | `custom-rendering.html`   |
 | `renderSelectedItemContentCallback` (popover items)           | ✗      |      |         |
-| `renderSelectedContentCallback` (single-select display)       | ✗      |      |         |
+| `getSelectedDisplayCallback` (single-select display)          | ✓      | `custom-rendering.spec.ts`, unit `selected-display.test.ts` | `custom-rendering.html` |
 | `getBadgeClassCallback` adds custom classes                   | ✓      | `custom-rendering.spec.ts`   | `custom-rendering.html`   |
 | `getSelectedItemClassCallback` adds classes in popover        | ✗      |      |         |
 | `customStylesCallback` injects styles into Shadow DOM         | ✓      | `custom-rendering.spec.ts`   | `custom-rendering.html`   |

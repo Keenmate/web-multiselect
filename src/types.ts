@@ -235,7 +235,7 @@ export interface MultiSelectContext<T = any> extends ComponentContext<MultiSelec
 /**
  * The values every RENDER callback's `ctx` carries on top of {@link MultiSelectContext} — the render / display
  * callbacks (`renderOptionContentCallback`, `renderBadgeContentCallback`, `renderBadgeCallback`,
- * `renderSelectedItemContentCallback`, `renderSelectedContentCallback`, `renderGroupLabelContentCallback`,
+ * `renderSelectedItemContentCallback`, `getSelectedDisplayCallback`, `renderGroupLabelContentCallback`,
  * `getBadgeDisplayCallback`, `getBadgeClassCallback`, `getSelectedItemClassCallback`, `getBadgeTooltipCallback`,
  * `getOptionTooltipCallback`, `getRemoveButtonTooltipCallback`, `getCounterCallback`, `getCountLabelCallback`,
  * `getAddNewTextCallback`). A change of any value here (`labels` / `locale` / `translateCallback`, the page-wide
@@ -326,8 +326,8 @@ export interface RemoveItemContext<T = any> extends BadgeContentRenderContext<T>
     displayValue: string;
 }
 
-/** `ctx` of `renderSelectedContentCallback` (the single-select selected-value display). */
-export interface SelectedContentRenderContext<T = any> extends ItemContext<T>, MultiSelectRenderContext<T> {}
+/** `ctx` of `getSelectedDisplayCallback` (the single-select selected-value display). */
+export interface SelectedDisplayContext<T = any> extends ItemContext<T>, MultiSelectRenderContext<T> {}
 
 /**
  * `ctx` of `renderGroupLabelContentCallback`, so a custom group header can reflect the
@@ -1015,10 +1015,10 @@ export interface MultiSelectConfig<T = any> {
      */
     getSelectedItemClassCallback?: (ctx: BadgeContentRenderContext<T>) => string | string[];
     /**
-     * Custom renderer for the selected item display in single-select mode — return plain text (it
+     * Computes the selected-item text in single-select mode — return plain text (it
      * becomes the input value). `ctx.option` is the selected option.
      */
-    renderSelectedContentCallback?: (ctx: SelectedContentRenderContext<T>) => string;
+    getSelectedDisplayCallback?: (ctx: SelectedDisplayContext<T>) => string;
 
     // ========================================================================
     // FORM INTEGRATION & VALUE FORMATTING

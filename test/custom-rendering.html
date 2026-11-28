@@ -40,7 +40,7 @@
     </div>
 
     <div class="fixture">
-        <div class="fixture-label">renderSelectedContentCallback (single-select; gets context)</div>
+        <div class="fixture-label">getSelectedDisplayCallback (single-select; gets context)</div>
         <web-multiselect id="sel-content" multiple="false"
             value-member="value" display-value-member="label"></web-multiselect>
     </div>
@@ -84,7 +84,7 @@
                 `.ms__option { outline: 2px dashed magenta; }`;
 
             // Single-select: the ctx carries the presentation — encode it into the label.
-            document.getElementById('sel-content').renderSelectedContentCallback = ({ option, presentation }) =>
+            document.getElementById('sel-content').getSelectedDisplayCallback = ({ option, presentation }) =>
                 `${option.label}·${presentation}`;
 
             // Popover item: the ctx is a BadgeContentRenderContext — surface isInPopover.
