@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, loadFixture, attachEventRecorder, getRecordedEvents } from './fixtures';
 
 /**
  * Section 4 (remaining) — dropdown positioning concerns.
@@ -264,15 +264,15 @@ test.describe('CSS-length inputs (toCssLength)', () => {
 
     test('an invalid length and null are refused (input-rejected), the previous value kept', async ({ page }) => {
         const p = picker(page, 'panel-widths');
+        await attachEventRecorder(p, ['input-rejected']);
         const r = await p.evaluate((el: any) => {
-            const rejected: string[] = [];
-            el.addEventListener('input-rejected', (e: CustomEvent) => rejected.push(e.detail.configKey));
             el.setAttribute('dropdown-min-width', 'wide');
             el.maxHeight = 'tall';
             el.dropdownWidth = null;
-            return { rejected, dw: el.dropdownWidth, mh: el.maxHeight, minW: el.dropdownMinWidth };
+            return { dw: el.dropdownWidth, mh: el.maxHeight, minW: el.dropdownMinWidth };
         });
-        expect(r.rejected).toEqual(['dropdownMinWidth', 'maxHeight', 'dropdownWidth']);
+        const rejected = (await getRecordedEvents<{ configKey: string }>(page, 'input-rejected')).map((event) => event.detail.configKey);
+        expect(rejected).toEqual(['dropdownMinWidth', 'maxHeight', 'dropdownWidth']);
         expect(r.dw).toBe('600px');
         expect(r.mh).toBe('20rem');
         expect(r.minW).toBeUndefined();

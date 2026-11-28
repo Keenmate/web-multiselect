@@ -1,4 +1,4 @@
-import { test, expect, Page, loadFixture } from './fixtures';
+import { test, expect, Page, loadFixture, attachFixtureInitScript } from './fixtures';
 
 // Motion comes from the contract's speeds. The component has no reduced-motion block of its own:
 // the motion level (core: `motion`, `data-motion`, window.components.motion) and the OS
@@ -86,9 +86,8 @@ test('reduced motion beats motion="smooth"', async ({ page }) => {
 interface ScrollCall { kind: 'scrollTo' | 'scrollIntoView'; behavior: string; isPage: boolean; }
 
 async function openList(page: Page): Promise<void> {
-    await page.addInitScript(() => {
-        // Runs before the page: make window.fixture here; ensureFixtureHooks() keeps it.
-        const calls: ScrollCall[] = (((window as any).fixture ??= {}).scrollCalls = []);
+    await attachFixtureInitScript(page, (hooks) => {
+        const calls: ScrollCall[] = (hooks.scrollCalls = []);
         const isPage = (el: Element) => el === document.documentElement || el === document.body;
         const origTo = Element.prototype.scrollTo;
         Element.prototype.scrollTo = function (this: Element, ...args: any[]) {

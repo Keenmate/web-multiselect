@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, loadFixture, getRecordedCalls, expectUnchanged } from './fixtures';
 
 const PAGE = 'add-new';
 
@@ -16,7 +16,7 @@ test('Enter on a no-match search term invokes beforeAddCallback and selects the 
     await p.locator('.ms__input').fill('Mango'); // no matches in [Apple, Banana]
     await page.keyboard.press('Enter');
 
-    const added = await page.evaluate(() => (window as any).fixture.addedNames);
+    const added = (await getRecordedCalls(page, 'beforeAddCallback')).map((call) => call.args[0]);
     expect(added).toEqual(['Mango']);
 
     // The new value should now be selected.
@@ -30,6 +30,5 @@ test('Enter on a search term that matches does NOT invoke beforeAddCallback', as
     await p.locator('.ms__input').fill('Ap'); // matches Apple
     await page.keyboard.press('Enter');
 
-    const added = await page.evaluate(() => (window as any).fixture.addedNames);
-    expect(added).toEqual([]);
+    expect(await expectUnchanged(() => getRecordedCalls(page, 'beforeAddCallback'))).toEqual([]);
 });

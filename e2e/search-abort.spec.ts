@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, loadFixture, expectUnchanged } from './fixtures';
 
 const PAGE = 'search-abort';
 
@@ -27,12 +27,11 @@ test('only the surviving request applies its results', async ({ page }) => {
     await p.locator('.ms__input').click();
     await p.locator('.ms__input').type('ab', { delay: 60 });
 
-    // Wait past the 300ms callback delay for the live request to settle.
-    await page.waitForTimeout(500);
-
     const options = p.locator('.ms__option');
     await expect(options).toHaveCount(1);
     await expect(options.first()).toContainText('AB');
+    // The aborted request's results never land on top.
+    await expectUnchanged(() => options.allTextContents());
 });
 
 test('destroying the element aborts the in-flight request', async ({ page }) => {

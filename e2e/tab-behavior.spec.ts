@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, getRecordedEvents, loadFixture } from './fixtures';
 
 /**
  * tab-behavior (what Tab / Shift+Tab selects before focus moves on) and the single-select
@@ -15,8 +15,13 @@ function input(p: Locator): Locator {
     return p.locator('.ms__input');
 }
 
+/** The selected values each select / change event of picker `id` carried. */
 async function events(page: Page, id: string): Promise<{ select: string[][]; change: string[][] }> {
-    return page.evaluate((key) => (window as any).fixture.eventLog[key], id);
+    const recorded = { select: [] as string[][], change: [] as string[][] };
+    for (const event of await getRecordedEvents<string[]>(page, { currentTarget: `#${id}` })) {
+        recorded[event.name as 'select' | 'change'].push(event.detail);
+    }
+    return recorded;
 }
 
 async function selectedValues(p: Locator): Promise<string[]> {

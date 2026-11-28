@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, getRecordedCalls, getRecordedEvents, loadFixture } from './fixtures';
 
 const PAGE = 'events-api';
 
@@ -21,7 +21,7 @@ test.describe('events', () => {
         await openDropdown(p);
         await p.locator('.ms__option[data-value="apple"]').click();
 
-        const ev = await page.evaluate(() => (window as any).fixture.eventLog.select[0]);
+        const [{ detail: ev }] = await getRecordedEvents<any>(page, 'select');
         expect(ev).toMatchObject({
             selectedValues: ['apple']
         });
@@ -34,9 +34,9 @@ test.describe('events', () => {
         await p.locator('.ms__option[data-value="apple"]').click();
         await p.locator('.ms__option[data-value="apple"]').click();
 
-        const events = await page.evaluate(() => (window as any).fixture.eventLog.deselect);
+        const events = await getRecordedEvents<any>(page, 'deselect');
         expect(events).toHaveLength(1);
-        expect(events[0].selectedValues).toEqual([]);
+        expect(events[0].detail.selectedValues).toEqual([]);
     });
 
     test('change event fires once per discrete action', async ({ page }) => {
@@ -45,9 +45,9 @@ test.describe('events', () => {
         await p.locator('.ms__option[data-value="apple"]').click();
         await p.locator('.ms__option[data-value="banana"]').click();
 
-        const changes = await page.evaluate(() => (window as any).fixture.eventLog.change);
+        const changes = await getRecordedEvents<any>(page, 'change');
         expect(changes).toHaveLength(2);
-        expect(changes[1].selectedValues).toEqual(['apple', 'banana']);
+        expect(changes[1].detail.selectedValues).toEqual(['apple', 'banana']);
     });
 });
 
@@ -57,8 +57,8 @@ test.describe('event handler props (on*)', () => {
         await openDropdown(p);
         await p.locator('.ms__option[data-value="apple"]').click();
 
-        const calls = await page.evaluate(() => (window as any).fixture.cb.select);
-        expect(calls).toEqual(['apple']);
+        const calls = await getRecordedCalls(page, 'onSelect');
+        expect(calls.map((call) => call.args)).toEqual([['apple']]);
     });
 
     test('onChange receives the detail with the full selection', async ({ page }) => {
@@ -67,8 +67,8 @@ test.describe('event handler props (on*)', () => {
         await p.locator('.ms__option[data-value="apple"]').click();
         await p.locator('.ms__option[data-value="cherry"]').click();
 
-        const calls = await page.evaluate(() => (window as any).fixture.cb.change);
-        expect(calls).toEqual([1, 2]);
+        const calls = await getRecordedCalls(page, 'onChange');
+        expect(calls.map((call) => call.args)).toEqual([[1], [2]]);
     });
 });
 

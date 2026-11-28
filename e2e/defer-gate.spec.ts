@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, loadFixture, expectUnchanged } from './fixtures';
 
 /**
  * `defer` / `release()` render gate (core BlissElement). While `defer` is present the element builds NO
@@ -43,8 +43,7 @@ test('release() builds once, sets the ready attribute, and fires ready exactly o
 
     // Idempotent: a second release() neither rebuilds nor re-announces.
     await page.locator('#btn-ready').click();
-    await page.waitForTimeout(50); // absence: a second rebuild / ready event would have landed by now
-    await expect(page.locator('#ready-count')).toHaveText('1');
+    expect(await expectUnchanged(() => page.locator('#ready-count').textContent())).toBe('1');
 });
 
 test('the deferred getCustomStylesCallback is in effect at first paint (no flash)', async ({ page }) => {

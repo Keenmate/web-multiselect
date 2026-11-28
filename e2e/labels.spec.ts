@@ -1,4 +1,4 @@
-import { test, expect, loadFixture } from './fixtures';
+import { test, expect, loadFixture, attachEventRecorder, getRecordedEvents, setAttribute } from './fixtures';
 
 /**
  * The `labels` property is a partial i18n map of flat `<elementType>.<name>` keys (`ariaLabels.close`,
@@ -173,13 +173,9 @@ test('locale="auto" is unset — follows the page locale, no rejection', async (
     await page.evaluate(() => { (window as any).components.locale = { locale: 'en-US' }; });
 
     const cs = page.locator('#lbl-loc-cs');
-    const rejected = await cs.evaluate((el: any) => {
-        const seen: unknown[] = [];
-        el.addEventListener('input-rejected', (e: any) => seen.push(e.detail));
-        el.setAttribute('locale', 'auto');
-        return seen.length;
-    });
-    expect(rejected).toBe(0);
+    await attachEventRecorder(cs, ['input-rejected']);
+    await setAttribute(cs, 'locale', 'auto');
+    expect(await getRecordedEvents(page, 'input-rejected')).toEqual([]);
     expect(await cs.evaluate((el: any) => el.locale)).toBe('auto');
     await expect(cs.locator('.ms__badge--counter .ms__badge-text')).toHaveText('1,234 selected');
 

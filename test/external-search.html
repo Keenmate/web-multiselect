@@ -37,8 +37,10 @@
             'Košice', 'Plzeň', 'Brno', 'Genève', 'Montréal', 'Québec', 'Đà Nẵng', 'Hạ Long',
             'Nürnberg', 'Örebro', 'Aarhus', 'Bratislava', 'Ljubljana', 'Zagreb', 'Poznań'
         ].map((name, i) => ({ value: String(i), label: name }));
+        // The indexes build in idle batches: the page is ready once both are complete.
+        const whenBuilt = (index, items) => new Promise((resolve) => index.build(items, { onComplete: resolve }));
         const cityIndex = new FlexIndexer((c) => c.label);
-        cityIndex.build(cities);
+        const cityIndexBuilt = whenBuilt(cityIndex, cities);
         const citiesEl = document.getElementById('cities');
         citiesEl.valueMember = 'value';
         citiesEl.displayValueMember = 'label';
@@ -51,7 +53,7 @@
             { getText: (o) => o.value, exact: true, numeric: true, boost: 2 },
             { getText: (o) => `${o.label} ${o.value} ${o.fullTitle}`, boost: 1 }
         ]);
-        iscoIx.build(isco);
+        const iscoIndexBuilt = whenBuilt(iscoIx, isco);
         const iscoEl = document.getElementById('isco-flex');
         iscoEl.valueMember = 'value';
         iscoEl.displayValueMember = 'label';
@@ -60,6 +62,7 @@
         iscoEl.options = isco;
         iscoEl.searchCallback = ({ term }) => iscoIx.search(term, 80);
 
+        await Promise.all([cityIndexBuilt, iscoIndexBuilt]);
         markFixtureReady();
     </script>
 </body>

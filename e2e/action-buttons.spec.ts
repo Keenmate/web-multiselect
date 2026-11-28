@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, loadFixture, expectUnchanged, clearRecordings, getRecordedCalls, getRecordedEvents, getRecordedTimeline } from './fixtures';
 
 const PAGE = 'action-buttons';
 
@@ -14,6 +14,22 @@ async function openDropdown(p: Locator): Promise<void> {
 test.beforeEach(async ({ page }) => {
     await loadFixture(page, PAGE);
 });
+
+/** The interaction picker's callbacks and action events, in order: 'before:<action>', 'onClick', 'onAction:<action>', 'event:<action>'. */
+async function getInteractionLog(page: Page): Promise<string[]> {
+    const timeline = await getRecordedTimeline(page);
+    return timeline.flatMap((entry) => {
+        if (entry.kind === 'event') return entry.name === 'action' ? [`event:${(entry.detail as any).json.action}`] : [];
+        if (entry.name === 'beforeActionCallback') return [`before:${entry.args[0]}`];
+        if (entry.name === 'onAction') return [`onAction:${entry.args[0]}`];
+        return entry.name === 'onClick' ? ['onClick'] : [];
+    });
+}
+
+/** What each action event carried (recorded on the interaction picker at dispatch time). */
+async function getActionDetails(page: Page): Promise<any[]> {
+    return (await getRecordedEvents(page, { name: 'action', currentTarget: '#interaction' })).map((event) => event.detail);
+}
 
 test.describe('built-in actions', () => {
     test('string shorthand renders the built-ins with their default (labels) text', async ({ page }) => {
@@ -50,8 +66,7 @@ test.describe('custom action', () => {
         await openDropdown(p);
 
         await p.locator('.ms__action-btn.js-custom').click();
-        const clicks = await page.evaluate(() => (window as any).fixture.customClicks);
-        expect(clicks).toBe(1);
+        expect(await getRecordedCalls(page, 'customClick')).toHaveLength(1);
     });
 });
 
@@ -129,7 +144,7 @@ test.describe('per-item callbacks fire on bulk operations', () => {
 
         await p.locator('.ms__action-btn[data-action="select-all"]').click();
 
-        const selected = await page.evaluate(() => (window as any).fixture.trackerSelected);
+        const selected = (await getRecordedCalls(page, 'trackerSelect')).map((call) => call.args[0]);
         // Assert the payload, not just the fire count — a length-only check passes
         // on 8 `undefined`s, which is exactly how a stale handler signature hides.
         expect([...selected].sort()).toEqual(
@@ -142,11 +157,11 @@ test.describe('per-item callbacks fire on bulk operations', () => {
         await openDropdown(p);
 
         await p.locator('.ms__action-btn[data-action="select-all"]').click();
-        // Reset counter so we only measure clear-selection's contribution.
-        await page.evaluate(() => { (window as any).fixture.trackerDeselected = []; });
+        // Forget what select-all recorded so we only measure clear-selection's contribution.
+        await clearRecordings(page);
         await p.locator('.ms__action-btn[data-action="clear-selection"]').click();
 
-        const deselected = await page.evaluate(() => (window as any).fixture.trackerDeselected);
+        const deselected = (await getRecordedCalls(page, 'trackerDeselect')).map((call) => call.args[0]);
         expect([...deselected].sort()).toEqual(
             Array.from({ length: 8 }, (_, i) => `item-${i}`).sort()
         );
@@ -188,23 +203,23 @@ test.describe('interaction model (core action items)', () => {
         const p = picker(page, 'interaction');
         await openDropdown(p);
         await p.locator('.ms__action-btn[data-id="export"]').click();
-        await expect.poll(() => page.evaluate(() => (window as any).fixture.im.log)).toEqual(['before:custom', 'onClick', 'onAction:custom', 'event:custom']);
-        const [seen] = await page.evaluate(() => (window as any).fixture.im.details);
+        await expect.poll(() => getInteractionLog(page)).toEqual(['before:custom', 'onClick', 'onAction:custom', 'event:custom']);
+        const [seen] = await getActionDetails(page);
         expect(seen.json).toMatchObject({ action: 'custom', id: 'export', source: 'action-buttons', dataset: {}, selectedCount: 0, optionCount: 8 });
         // controller / element are non-enumerable: present on the detail, absent from JSON.
         expect(seen.hasController).toBe(true);
         expect(seen.elementIsHost).toBe(true);
         expect(seen.json).not.toHaveProperty('controller');
         expect(seen.json).not.toHaveProperty('element');
-        expect(seen.composed).toBe(false);
+        expect((await getRecordedEvents(page, 'action'))[0].composed).toBe(false);
     });
 
     test('a built-in fires the action event AFTER its behaviour ran (the detail snapshot is fresh)', async ({ page }) => {
         const p = picker(page, 'interaction');
         await openDropdown(p);
         await p.locator('.ms__action-btn[data-action="select-all"]').click();
-        await expect.poll(() => page.evaluate(() => (window as any).fixture.im.details.length)).toBe(1);
-        const [seen] = await page.evaluate(() => (window as any).fixture.im.details);
+        await expect.poll(async () => (await getActionDetails(page)).length).toBe(1);
+        const [seen] = await getActionDetails(page);
         expect(seen.json.action).toBe('select-all');
         expect(seen.selectedAtEvent).toBe(8);
         expect(seen.json.selectedCount).toBe(8);
@@ -212,11 +227,11 @@ test.describe('interaction model (core action items)', () => {
 
     test('beforeActionCallback returning false cancels the event and the built-in', async ({ page }) => {
         const p = picker(page, 'interaction');
-        await page.evaluate(() => { (window as any).fixture.im.vetoBuiltIns = true; });
+        await page.evaluate(() => { (window as any).fixture.vetoBuiltIns = true; });
         await openDropdown(p);
         await p.locator('.ms__action-btn[data-action="select-all"]').click();
-        await page.waitForTimeout(50); // absence: a vetoed action would have run (onClick, onAction, event) by now
-        expect(await page.evaluate(() => (window as any).fixture.im.log)).toEqual(['before:select-all']);
+        // A vetoed action never runs: no onClick, onAction or event after the before-callback.
+        expect(await expectUnchanged(() => getInteractionLog(page))).toEqual(['before:select-all']);
         expect(await p.evaluate((el: any) => el.selectedValue)).toEqual([]);
     });
 
@@ -224,8 +239,8 @@ test.describe('interaction model (core action items)', () => {
         const p = picker(page, 'interaction');
         await openDropdown(p);
         await p.locator('.ms__option[data-value="item-2"] .js-row-btn').click();
-        await expect.poll(() => page.evaluate(() => (window as any).fixture.im.details.length)).toBe(1);
-        const [seen] = await page.evaluate(() => (window as any).fixture.im.details);
+        await expect.poll(async () => (await getActionDetails(page)).length).toBe(1);
+        const [seen] = await getActionDetails(page);
         expect(seen.json).toMatchObject({ action: 'custom', id: 'edit', source: 'option', dataset: { kind: 'row' }, option: { value: 'item-2' } });
         expect(await p.evaluate((el: any) => el.selectedValue)).toEqual([]);
     });

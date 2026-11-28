@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, loadFixture, attachEventRecorder, getRecordedEvents, expectUnchanged } from './fixtures';
 
 const PAGE = 'form';
 
@@ -174,14 +174,10 @@ test('form.reset() restores the value selection; JS selection never rewrites the
     expect(await p.getAttribute('value')).toBe('banana,cherry');
     expect(await hidden.inputValue()).toBe(JSON.stringify(['apple']));
 
-    const events = await p.evaluate(async (el: any) => {
-        const seen: string[] = [];
-        for (const n of ['change', 'select', 'deselect', 'add', 'open', 'close', 'action']) el.addEventListener(n, () => seen.push(n));
-        (document.getElementById('init-form') as HTMLFormElement).reset();
-        // Catch anything deferred too (microtask / frame).
-        await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 50)));
-        return seen;
-    });
+    await attachEventRecorder(p, ['change', 'select', 'deselect', 'add', 'open', 'close', 'action']);
+    await page.evaluate(() => (document.getElementById('init-form') as HTMLFormElement).reset());
+    // Anything deferred (a microtask, a frame) would land within the window.
+    const events = await expectUnchanged(async () => (await getRecordedEvents(page, { currentTarget: '#form-init' })).map((event) => event.name));
 
     expect(await p.evaluate((el: any) => el.selectedValue)).toEqual(['banana', 'cherry']);
     expect(await hidden.inputValue()).toBe(JSON.stringify(['banana', 'cherry']));

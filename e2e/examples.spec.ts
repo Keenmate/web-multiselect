@@ -16,7 +16,7 @@ for (const file of PAGES) {
     test(`${file} loads cleanly and its custom elements are defined`, async ({ page }) => {
         await page.goto(`/${file}`);
         await page.waitForLoadState('networkidle');
-        const undefinedTags = await page.evaluate(async () => {
+        const getUndefinedTags = () => page.evaluate(() => {
             const tags = new Set<string>();
             const walk = (root: Document | ShadowRoot) => {
                 for (const el of root.querySelectorAll('*')) {
@@ -25,13 +25,9 @@ for (const file of PAGES) {
                 }
             };
             walk(document);
-            await Promise.race([
-                Promise.all([...tags].map((t) => customElements.whenDefined(t))),
-                new Promise((r) => setTimeout(r, 3000)),
-            ]);
             return [...tags].filter((t) => !customElements.get(t));
         });
-        expect(undefinedTags).toEqual([]);
+        await expect.poll(getUndefinedTags, { timeout: 3000 }).toEqual([]);
     });
 }
 

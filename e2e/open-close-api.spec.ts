@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, loadFixture, attachEventRecorder, attachCallRecorder, getRecordedTimeline, expectUnchanged } from './fixtures';
 
 /**
  * Imperative open/close API on the element: open() / close() / toggle() and the
@@ -30,9 +30,9 @@ test('open() from a button click opens and stays open', async ({ page }) => {
 
     // Let the click fully settle — the regression closed it on the trailing
     // document click a tick later.
-    await page.waitForTimeout(50); // absence: the trailing document click would have closed it by now
+    // The trailing document click must not close it.
+    expect(await expectUnchanged(() => isOpen(page))).toBe(true);
     await expect(dropdown(page)).toBeVisible();
-    expect(await isOpen(page)).toBe(true);
 });
 
 test('close() from a button click closes', async ({ page }) => {
@@ -62,7 +62,7 @@ test('scrollToIndex from a button click re-drives the open panel without closing
     // panel — the "every second click closes it" symptom. scrollTo* now arms the guard.
     for (let i = 0; i < 4; i++) {
         await page.locator('#btn-scroll').click();
-        await page.waitForTimeout(30); // absence: the click's outside-click close would have run by now
+        expect(await expectUnchanged(() => isOpen(page), { duration: 100 })).toBe(true); // no outside-click close
         await expect(dropdown(page)).toBeVisible();
     }
     expect(await isOpen(page)).toBe(true);
@@ -79,21 +79,24 @@ test('isOpen property setter opens and closes', async ({ page }) => {
 });
 
 test('open / close events (+ onOpen / onClose twins) fire once per transition', async ({ page }) => {
-    await page.locator('#ms').evaluate((el: any) => {
-        const w = window as any;
-        w.fixture.oc = [];
-        el.addEventListener('open', (e: CustomEvent) => w.fixture.oc.push(['open', !!e.detail.controller, e.detail.presentation]));
-        el.addEventListener('close', (e: CustomEvent) => w.fixture.oc.push(['close', !!e.detail.controller]));
-        el.onOpen = () => w.fixture.oc.push(['onOpen']);
-        el.onClose = () => w.fixture.oc.push(['onClose']);
+    const ms = page.locator('#ms');
+    // The detail's controller doesn't survive serializing it — record what the test reads.
+    await attachEventRecorder(ms, ['open', 'close'], {
+        mapDetail: (detail: any) => ({ hasController: !!detail.controller, presentation: detail.presentation }),
     });
+    await attachCallRecorder(ms, 'onOpen');
+    await attachCallRecorder(ms, 'onClose');
     await page.locator('#btn-open').click();
     await expect(dropdown(page)).toBeVisible();
     await page.locator('#btn-open').click(); // already open: no second event
     await page.locator('#btn-close').click();
     await expect(dropdown(page)).toBeHidden();
     await page.locator('#btn-close').click(); // already closed: no second event
-    expect(await page.evaluate(() => (window as any).fixture.oc)).toEqual([
+    const timeline = (await getRecordedTimeline(page)).map((entry) =>
+        entry.kind === 'call' ? [entry.name]
+            : entry.name === 'open' ? [entry.name, (entry.detail as any).hasController, (entry.detail as any).presentation]
+            : [entry.name, (entry.detail as any).hasController]);
+    expect(timeline).toEqual([
         ['onOpen'], ['open', true, 'floating'], ['onClose'], ['close', true],
     ]);
 });

@@ -1,4 +1,4 @@
-import { test, expect, loadFixture } from './fixtures';
+import { test, expect, loadFixture, attachEventRecorder, getRecordedEvents, expectUnchanged } from './fixtures';
 
 // The dropdown on core createPopover(): behaviours no other spec pins (re-anchoring after async
 // results, the floating ↔ fullscreen switch while open).
@@ -16,17 +16,17 @@ test('async results that outgrow the space below flip the open dropdown above (r
         box.append(ms);
         document.body.append(box);
         const items = Array.from({ length: 40 }, (_, i) => ({ value: `v${i}`, label: `Result ${i}` }));
-        ms.searchCallback = async () => {
-            await new Promise((r) => setTimeout(r, 400));
-            return items;
-        };
+        // The results arrive when the spec says so (fixture.resolveSearch), after the empty panel opened below.
+        ms.searchCallback = () => new Promise((resolve) => { (window as any).fixture.resolveSearch = () => resolve(items); });
     });
     const ms = page.locator('#async-reanchor');
     await ms.locator('.ms__input').click();
     await ms.locator('.ms__input').pressSequentially('re');
     const dropdown = ms.locator('.ms__dropdown');
     await expect(dropdown).toBeVisible();
-    await expect(ms.locator('.ms__option').first()).toBeVisible({ timeout: 3000 });
+    await expect.poll(() => page.evaluate(() => typeof (window as any).fixture.resolveSearch)).toBe('function');
+    await page.evaluate(() => (window as any).fixture.resolveSearch());
+    await expect(ms.locator('.ms__option').first()).toBeVisible();
     await expect.poll(async () => {
         const input = (await ms.locator('.ms__input-wrapper').boundingBox())!;
         const panel = (await dropdown.boundingBox())!;
@@ -85,8 +85,7 @@ test.describe('close-on-scroll (default true, like a native select)', () => {
     test('close-on-scroll="false" keeps it open and following the field', async ({ page }) => {
         const ms = await openTallPage(page, 'close-on-scroll="false"');
         await page.evaluate(() => window.scrollBy(0, 200));
-        await page.waitForTimeout(300); // absence: a scroll close would have happened by now
-        expect(await isOpen(ms)).toBe(true);
+        expect(await expectUnchanged(() => isOpen(ms))).toBe(true);
     });
 
     test('scrolling the list inside the dropdown, or an unrelated scroller, does not close it', async ({ page }) => {
@@ -101,8 +100,7 @@ test.describe('close-on-scroll (default true, like a native select)', () => {
         expect(listScrolled).toBeGreaterThan(0);
         const otherScrolled = await page.locator('#other-scroller').evaluate((el) => { el.scrollTop = 100; return el.scrollTop; });
         expect(otherScrolled).toBeGreaterThan(0);
-        await page.waitForTimeout(300); // absence: a scroll close would have happened by now
-        expect(await isOpen(ms)).toBe(true);
+        expect(await expectUnchanged(() => isOpen(ms))).toBe(true);
     });
 
     test('Tab into a field below the fold: the browser scrolling it into view keeps it open; a real page scroll closes it', async ({ page }) => {
@@ -123,8 +121,8 @@ test.describe('close-on-scroll (default true, like a native select)', () => {
         await page.locator('#before-fold').focus();
         await page.keyboard.press('Tab');
         await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0); // the browser scrolled it into view
-        await page.waitForTimeout(300); // absence: its own scroll-into-view (and Firefox's 1px correction) must not close it
-        expect(await isOpen(ms)).toBe(true);
+        // Its own scroll-into-view (and Firefox's 1px correction) must not close it.
+        expect(await expectUnchanged(() => isOpen(ms))).toBe(true);
         await page.evaluate(() => window.scrollBy(0, 200));
         await expect.poll(() => isOpen(ms)).toBe(false);
     });
@@ -139,11 +137,10 @@ test('the close event says why: detail.reason', async ({ page }) => {
         document.body.prepend(box);
         const ms = box.querySelector('web-multiselect') as any;
         ms.options = Array.from({ length: 10 }, (_, i) => ({ value: `v${i}`, label: `Option ${i}` }));
-        const reasons: string[] = ((window as any).fixture.reasons = []);
-        ms.addEventListener('close', (e: CustomEvent) => reasons.push(e.detail.reason));
     });
     const ms = page.locator('#reason-picker');
-    const reasons = () => page.evaluate(() => (window as any).fixture.reasons);
+    await attachEventRecorder(ms, ['close']);
+    const reasons = async () => (await getRecordedEvents<{ reason: string }>(page, 'close')).map((event) => event.detail.reason);
 
     await ms.locator('.ms__input').click();
     await page.keyboard.press('Escape');

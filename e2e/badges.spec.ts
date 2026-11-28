@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, loadFixture, waitForAnimations } from './fixtures';
 
 /**
  * Section 2 — badges display modes, positions, thresholds, removal.
@@ -298,20 +298,23 @@ test.describe('virtual popover rows match the badge height', () => {
     });
 
     test('fullscreen sheet: virtual rows match the larger non-virtual badges of the sheet', async ({ page }) => {
-        const nonVirtualHeight = await page.evaluate(async () => {
+        await page.evaluate(async () => {
             const el = document.createElement('web-multiselect') as any;
+            el.id = 'sheet-badges';
             el.setAttribute('presentation', 'fullscreen');
             el.setAttribute('badges-display-mode', 'count');
             document.body.appendChild(el);
             el.options = Array.from({ length: 10 }, (_, i) => ({ value: 'v' + i, label: 'Item ' + i }));
             el.setSelected(el.options.map((o: any) => o.value));
-            await new Promise((r) => setTimeout(r, 100));
-            el.shadowRoot.querySelector('[data-ms-action="show-selected"]').click();
-            await new Promise((r) => setTimeout(r, 300));
-            const h = el.shadowRoot.querySelector('.ms__selected-popover-body .ms__badge').getBoundingClientRect().height;
-            el.remove();
-            return h;
+            await el.whenSettled();
         });
+        const sheetPicker = page.locator('#sheet-badges');
+        await sheetPicker.locator('[data-ms-action="show-selected"]').click();
+        const sheetBadge = sheetPicker.locator('.ms__selected-popover-body .ms__badge').first();
+        await expect(sheetBadge).toBeVisible();
+        await waitForAnimations(sheetPicker);
+        const nonVirtualHeight = (await sheetBadge.boundingBox())!.height;
+        await sheetPicker.evaluate((el) => el.remove());
         expect(nonVirtualHeight).toBeGreaterThan(27); // the sheet's own --ms-badge-height
         const p = await openBigPopover(page, { presentation: 'fullscreen' });
         expect(Math.abs(await rowHeight(p) - nonVirtualHeight)).toBeLessThan(0.5);

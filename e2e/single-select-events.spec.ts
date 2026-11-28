@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, attachEventRecorder, getRecordedEvents, loadFixture } from './fixtures';
 
 const PAGE = 'single-select-events';
 
@@ -11,6 +11,15 @@ async function openDropdown(p: Locator): Promise<void> {
     await expect(p.locator('.ms__dropdown')).toBeVisible();
 }
 
+/** The details the page's recorder on #single stored, by event name. */
+async function getEventDetails(page: Page): Promise<Record<'select' | 'deselect' | 'change', any[]>> {
+    const details = { select: [] as any[], deselect: [] as any[], change: [] as any[] };
+    for (const event of await getRecordedEvents<any>(page, { currentTarget: '#single' })) {
+        details[event.name as keyof typeof details].push(event.detail);
+    }
+    return details;
+}
+
 test.beforeEach(async ({ page }) => {
     await loadFixture(page, PAGE);
 });
@@ -21,7 +30,7 @@ test.describe('single-select event semantics', () => {
         await openDropdown(p);
         await p.locator('.ms__option[data-value="apple"]').click();
 
-        const ev = await page.evaluate(() => (window as any).fixture.eventLog);
+        const ev = await getEventDetails(page);
         expect(ev.select).toHaveLength(1);
         expect(ev.select[0].selectedValues).toEqual(['apple']);
         expect(ev.deselect).toHaveLength(0);
@@ -41,7 +50,7 @@ test.describe('single-select event semantics', () => {
         await openDropdown(p);
         await p.locator('.ms__option[data-value="banana"]').click();
 
-        const ev = await page.evaluate(() => (window as any).fixture.eventLog);
+        const ev = await getEventDetails(page);
 
         // Two 'select' events — one per click. Second is for B.
         expect(ev.select).toHaveLength(2);
@@ -64,19 +73,7 @@ test.describe('single-select event semantics', () => {
     test('events bubble to ancestor and are not composed', async ({ page }) => {
         const p = picker(page, 'single');
 
-        await page.evaluate(() => {
-            (window as any).fixture.bubbled = { select: [], deselect: [], change: [] };
-            const record = (kind: string) => (e: any) => {
-                if (e.target?.tagName !== 'WEB-MULTISELECT') return;
-                (window as any).fixture.bubbled[kind].push({
-                    bubbles: e.bubbles,
-                    composed: e.composed
-                });
-            };
-            document.addEventListener('select',   record('select'));
-            document.addEventListener('deselect', record('deselect'));
-            document.addEventListener('change',   record('change'));
-        });
+        await attachEventRecorder(page, ['select', 'deselect', 'change']);
 
         // Select apple (select + change), then clear via the ✕ (deselect + change).
         // Single-select re-click no longer deselects, so the deselect flag coverage
@@ -85,7 +82,10 @@ test.describe('single-select event semantics', () => {
         await p.locator('.ms__option[data-value="apple"]').click();
         await p.locator('.ms__input-clear').click();
 
-        const bubbled = await page.evaluate(() => (window as any).fixture.bubbled);
+        const bubbled = { select: [] as object[], deselect: [] as object[], change: [] as object[] };
+        for (const event of await getRecordedEvents(page, { currentTarget: '[#document]', target: '#single' })) {
+            bubbled[event.name as keyof typeof bubbled].push({ bubbles: event.bubbles, composed: event.composed });
+        }
 
         expect(bubbled.select).toHaveLength(1);
         expect(bubbled.select[0]).toEqual({ bubbles: true, composed: false });
@@ -113,7 +113,7 @@ test.describe('single-select event semantics', () => {
         // Dropdown closes on the confirming click.
         await expect(p.locator('.ms__dropdown')).toBeHidden();
 
-        const ev = await page.evaluate(() => (window as any).fixture.eventLog);
+        const ev = await getEventDetails(page);
         expect(ev.select).toHaveLength(1);
         expect(ev.deselect).toHaveLength(0);
         expect(ev.change).toHaveLength(1);

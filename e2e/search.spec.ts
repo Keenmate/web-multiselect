@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, loadFixture, expectUnchanged, getRecordedCalls } from './fixtures';
 
 /**
  * Section 3 — search behavior.
@@ -710,14 +710,12 @@ test.describe('min-search-length (with async searchCallback)', () => {
         await openDropdown(p);
 
         await input(p).fill('c'); // 1 char — under threshold
-        // Give any async work time to settle.
-        await page.waitForTimeout(150);
-        const callsAfterOne = await page.evaluate(() => (window as any).fixture.minLenCalls.length);
+        const callsAfterOne = (await expectUnchanged(() => getRecordedCalls(page, 'minLenSearch'))).length;
         expect(callsAfterOne).toBe(0);
 
         await input(p).fill('ch'); // 2 chars — threshold met
         await expect(visibleOptions(p)).toHaveCount(1);
-        const callsAfterTwo = await page.evaluate(() => (window as any).fixture.minLenCalls.length);
+        const callsAfterTwo = (await getRecordedCalls(page, 'minLenSearch')).length;
         expect(callsAfterTwo).toBeGreaterThan(0);
     });
 });

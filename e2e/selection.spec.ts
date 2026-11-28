@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, loadFixture, expectUnchanged } from './fixtures';
 
 /**
  * Section 1 — selection & multiplicity.
@@ -143,7 +143,6 @@ test.describe('focus stays on the input when an option is clicked', () => {
         await expect(p.locator('.ms__dropdown')).toBeHidden();
         expect(await focusOuts(p)).toBe(0);
         expect(await isInputFocused(p)).toBe(true);
-        await page.waitForTimeout(200); // absence: a focus-driven reopen would have happened by now
-        await expect(p.locator('.ms__dropdown')).toBeHidden(); // the kept focus doesn't reopen it
+        expect(await expectUnchanged(() => p.locator('.ms__dropdown').isVisible())).toBe(false); // the kept focus doesn't reopen it
     });
 });

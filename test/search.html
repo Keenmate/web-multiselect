@@ -100,7 +100,7 @@
 
     <script type="module">
         import { normalizeSearchText } from '/src/index.ts';
-        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+        import { createCallRecorder, ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         ensureFixtureHooks();
 
@@ -207,11 +207,11 @@
 
             // min-len picker tracks calls so the spec can assert it didn't fire below threshold.
             const minLen = document.getElementById('min-len');
-            window.fixture.minLenCalls = [];
-            minLen.searchCallback = async ({ term }) => {
-                window.fixture.minLenCalls.push(term);
-                return fruits.filter(f => f.label.toLowerCase().includes(term.toLowerCase()));
-            };
+            minLen.searchCallback = createCallRecorder(
+                'minLenSearch',
+                async ({ term }) => fruits.filter(f => f.label.toLowerCase().includes(term.toLowerCase())),
+                { mapArgs: ({ term }) => [term] }
+            );
 
             // beforeSearchCallback strips spaces.
             const before = document.getElementById('before-search');

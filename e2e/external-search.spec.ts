@@ -19,8 +19,7 @@ async function open(p: Locator): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await loadFixture(page, PAGE);
-    await page.waitForTimeout(400); // let the batched indexes build
+    await loadFixture(page, PAGE); // the page marks ready once its batched indexes are built
 });
 
 test('flat: accent-insensitive match (zurich → Zürich)', async ({ page }) => {

@@ -12,7 +12,7 @@
 <body>
     <h1>tab-behavior</h1>
     <p>Targeted by <code>e2e/tab-behavior.spec.ts</code>. A form-like column: plain inputs between pickers so
-        Tab / Shift+Tab traverse them. Events are recorded per picker in <code>window.fixture.eventLog[id]</code>.</p>
+        Tab / Shift+Tab traverse them. Each picker's <code>select</code> / <code>change</code> events are recorded (detail: the selected values).</p>
 
     <input class="field" id="before" placeholder="before">
 
@@ -64,9 +64,7 @@
 
     <script type="module">
         import '/src/index.ts';
-        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
-
-        ensureFixtureHooks();
+        import { attachEventRecorder, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         const cities = [
             { value: 'praha', label: 'Praha' },
@@ -76,7 +74,6 @@
             { value: 'plzen', label: 'Plzeň' },
         ];
 
-        window.fixture.eventLog = {};
         customElements.whenDefined('web-multiselect').then(() => {
             const numbered = (n) => Array.from({ length: n }, (_, i) => ({ value: `item-${i}`, label: `Item ${String(i).padStart(2, '0')}` }));
             document.getElementById('tb-long').options = numbered(50);
@@ -85,9 +82,7 @@
             document.getElementById('tb-long-virtual').setSelected(['item-1500']);
             document.querySelectorAll('web-multiselect').forEach((el) => {
                 if (!el.id.startsWith('tb-long')) el.options = cities;
-                const log = (window.fixture.eventLog[el.id] = { select: [], change: [] });
-                el.addEventListener('select', (e) => log.select.push(e.detail.selectedValues));
-                el.addEventListener('change', (e) => log.change.push(e.detail.selectedValues));
+                attachEventRecorder(el, ['select', 'change'], { mapDetail: (detail) => detail.selectedValues });
             });
         });
 

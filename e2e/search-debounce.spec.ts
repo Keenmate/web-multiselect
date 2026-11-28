@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, loadFixture, expectUnchanged } from './fixtures';
 
 const PAGE = 'search-debounce';
 
@@ -29,18 +29,18 @@ test('with search-debounce, a burst of keystrokes collapses into one call', asyn
     // 60ms between keystrokes is well under the 300ms debounce window.
     await p.locator('.ms__input').type('abc', { delay: 60 });
 
-    // Give the debounce window time to elapse and settle.
-    await page.waitForTimeout(500);
     await expect.poll(() => calls(page, 'ms-debounced')).toBe(1);
+    // ...and no second call once the debounce window has passed.
+    expect(await expectUnchanged(() => calls(page, 'ms-debounced'), { duration: 500 })).toBe(1);
 });
 
 test('debounced call uses the latest term (single result for full query)', async ({ page }) => {
     const p = picker(page, 'ms-debounced');
     await p.locator('.ms__input').click();
     await p.locator('.ms__input').type('abc', { delay: 60 });
-    await page.waitForTimeout(500); // past the 300 ms debounce: a call for a stale term would have landed too
-
     const options = p.locator('.ms__option');
     await expect(options).toHaveCount(1);
     await expect(options.first()).toContainText('ABC');
+    // A call for a stale term would land after the 300 ms debounce and replace them.
+    await expectUnchanged(() => options.allTextContents(), { duration: 500 });
 });

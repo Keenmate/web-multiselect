@@ -34,7 +34,7 @@
 
     <script type="module">
         import '/src/index.ts';
-        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+        import { attachEventRecorder, createCallRecorder, ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         ensureFixtureHooks();
 
@@ -56,19 +56,13 @@
             }
 
             // Event capture
-            window.fixture.eventLog = { select: [], deselect: [], change: [] };
-            const events = document.getElementById('events');
-            events.addEventListener('select',   e => window.fixture.eventLog.select.push(e.detail));
-            events.addEventListener('deselect', e => window.fixture.eventLog.deselect.push(e.detail));
-            events.addEventListener('change',   e => window.fixture.eventLog.change.push(e.detail));
+            attachEventRecorder(document.getElementById('events'), ['select', 'deselect', 'change']);
 
-            // Callbacks
-            window.fixture.cb = { select: [], deselect: [], change: [] };
+            // Callbacks — the on* twins receive the event detail (the same object the event carries).
             const cb = document.getElementById('callbacks');
-            // on* twins receive the event detail (the same object the event carries).
-            cb.onSelect   = d => window.fixture.cb.select.push(d.option.value);
-            cb.onDeselect = d => window.fixture.cb.deselect.push(d.option.value);
-            cb.onChange   = d => window.fixture.cb.change.push(d.selectedOptions.length);
+            cb.onSelect   = createCallRecorder('onSelect', undefined, { mapArgs: (d) => [d.option.value] });
+            cb.onDeselect = createCallRecorder('onDeselect', undefined, { mapArgs: (d) => [d.option.value] });
+            cb.onChange   = createCallRecorder('onChange', undefined, { mapArgs: (d) => [d.selectedOptions.length] });
 
             // Replace-opts: helper exposes a function on window
             window.fixture.replaceWithColors = () => {
