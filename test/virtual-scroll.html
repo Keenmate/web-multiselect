@@ -50,6 +50,7 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         // 150 numbered items for deterministic indexing.
         const items = Array.from({ length: 150 }, (_, i) => ({
@@ -73,6 +74,8 @@
                 // Fall back to programmatic click is required after open.
             });
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

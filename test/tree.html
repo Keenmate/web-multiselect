@@ -124,6 +124,7 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         // Materialized dot-path per option; parent/level are derived from it.
         const items = [
@@ -237,6 +238,8 @@
             }
             document.getElementById('tree-navigate-virtual').options = longTree;
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

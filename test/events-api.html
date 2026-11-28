@@ -34,6 +34,9 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
 
         const fruits = [
             { value: 'apple',  label: 'Apple' },
@@ -53,25 +56,27 @@
             }
 
             // Event capture
-            window.__events = { select: [], deselect: [], change: [] };
+            window.fixture.eventLog = { select: [], deselect: [], change: [] };
             const events = document.getElementById('events');
-            events.addEventListener('select',   e => window.__events.select.push(e.detail));
-            events.addEventListener('deselect', e => window.__events.deselect.push(e.detail));
-            events.addEventListener('change',   e => window.__events.change.push(e.detail));
+            events.addEventListener('select',   e => window.fixture.eventLog.select.push(e.detail));
+            events.addEventListener('deselect', e => window.fixture.eventLog.deselect.push(e.detail));
+            events.addEventListener('change',   e => window.fixture.eventLog.change.push(e.detail));
 
             // Callbacks
-            window.__cb = { select: [], deselect: [], change: [] };
+            window.fixture.cb = { select: [], deselect: [], change: [] };
             const cb = document.getElementById('callbacks');
             // on* twins receive the event detail (the same object the event carries).
-            cb.onSelect   = d => window.__cb.select.push(d.option.value);
-            cb.onDeselect = d => window.__cb.deselect.push(d.option.value);
-            cb.onChange   = d => window.__cb.change.push(d.selectedOptions.length);
+            cb.onSelect   = d => window.fixture.cb.select.push(d.option.value);
+            cb.onDeselect = d => window.fixture.cb.deselect.push(d.option.value);
+            cb.onChange   = d => window.fixture.cb.change.push(d.selectedOptions.length);
 
             // Replace-opts: helper exposes a function on window
-            window.__replaceWithColors = () => {
+            window.fixture.replaceWithColors = () => {
                 document.getElementById('replace-opts').options = colors;
             };
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

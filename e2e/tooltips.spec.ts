@@ -1,6 +1,6 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
-const PAGE = '/test/tooltips.html';
+const PAGE = 'tooltips';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -21,7 +21,7 @@ async function openDropdown(p: Locator): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('badge tooltip becomes visible on hover (default content)', async ({ page }) => {
@@ -204,10 +204,7 @@ test('follow-cursor: option tooltip tracks the pointer as it moves along the row
 
     // Pointer near the right of the row — tooltip should follow.
     await page.mouse.move(box!.x + box!.width - 20, midY);
-    await page.waitForTimeout(50);
-    const left2 = (await tooltip.boundingBox())!.x;
-
-    expect(Math.abs(left2 - left1)).toBeGreaterThan(20);
+    await expect.poll(async () => Math.abs((await tooltip.boundingBox())!.x - left1)).toBeGreaterThan(20);
 });
 
 test('option tooltip is dismissed immediately when the list scrolls', async ({ page }) => {

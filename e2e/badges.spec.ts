@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Section 2 — badges display modes, positions, thresholds, removal.
@@ -7,7 +7,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * (rather than value) to side-step NOTES.md #1.
  */
 
-const PAGE = '/test/badges.html';
+const PAGE = 'badges';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -31,7 +31,7 @@ async function select(p: Locator, ...values: string[]): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('display modes', () => {

@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, loadFixture } from './fixtures';
 
 /**
  * Regression: the synchronous `el.options = data; el.setSelected(sel)` contract,
@@ -21,15 +21,11 @@ import { test, expect } from './fixtures';
  * reproduction of it.
  */
 
-const PAGE = '/test/sync-imperative.html';
+const PAGE = 'sync-imperative';
 
 test.describe('synchronous el.options = data; el.setSelected(sel)', () => {
-    test('data-api init runs to completion with no uncaught page errors', async ({ page }) => {
-        const errors: string[] = [];
-        page.on('pageerror', (e) => errors.push(e.message));
-
-        await page.goto(PAGE);
-        await page.waitForLoadState('networkidle');
+    test('data-api init runs to completion with no uncaught page errors', async ({ page, pageErrors }) => {
+        await loadFixture(page, PAGE);
 
         // The crash aborted the init script, so pickers declared after the throw
         // ended up with zero options. Assert the reported ones populated AND
@@ -47,11 +43,11 @@ test.describe('synchronous el.options = data; el.setSelected(sel)', () => {
         await expect(compact.locator('.ms__badge-text')).toContainText('JavaScript');
 
         // The actual signal that regressed: nothing may throw during init.
-        expect(errors, 'no uncaught page errors during init').toEqual([]);
+        expect(pageErrors, 'no uncaught page errors during init').toEqual([]);
     });
 
     test('setSelected right after options = … applies synchronously (no await, no throw)', async ({ page }) => {
-        await page.goto(PAGE);
+        await loadFixture(page, PAGE);
 
         const result = await page.evaluate(async () => {
             const el: any = document.createElement('web-multiselect');

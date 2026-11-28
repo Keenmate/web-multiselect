@@ -1,10 +1,10 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Section 6 — keyboard navigation.
  */
 
-const PAGE = '/test/keyboard.html';
+const PAGE = 'keyboard';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -20,7 +20,7 @@ function focused(p: Locator): Locator {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('basic arrow navigation', () => {

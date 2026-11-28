@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Declarative <option>/<optgroup> children (no script). The element parses them once into
@@ -9,7 +9,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * Fixture: test/declarative.html.
  */
 
-const PAGE = '/test/declarative.html';
+const PAGE = 'declarative';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -21,7 +21,7 @@ async function openDropdown(p: Locator): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('options take their value and label from the <option> children', async ({ page }) => {

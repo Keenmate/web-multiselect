@@ -25,6 +25,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   frame on the example pages).
 - `registerComponent('web-multiselect', MultiSelectElement, …)` without the `as unknown as CustomElementConstructor`
   cast (core's signature accepts the class as is).
+- Dev tooling: `@keenmate/web-components-devkit` `^1.0.0-rc17`; the e2e suite follows the rulebook's `testing.md`:
+  `e2e/fixtures.ts` extends the devkit's base test (its page-error guard replaces ours), every `test/*.html` page calls
+  `markFixtureReady()` and keeps its hooks under `window.fixture` (was `window.__*`), specs open pages with
+  `loadFixture()`, `dark-mode.spec.ts` uses the devkit's contrast helpers, and each remaining sleep says what absence it
+  proves. Touch-only specs are `*.touch.spec.ts` on the preset's `touch-chromium` / `touch-webkit` projects (were
+  `mobile` / `mobile-webkit`); `test:e2e` runs `chromium` + `touch-chromium`; `test:e2e:all` no longer caps workers
+  (the dev server binds `127.0.0.1`).
 
 ### Docs (2026-11-28)
 - README / `docs/theming.md` / `THEMING.md` name `@keenmate/base-css-variables` 2.2 (was 2.0). README browser floor:

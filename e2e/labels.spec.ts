@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, loadFixture } from './fixtures';
 
 /**
  * The `labels` property is a partial i18n map of flat `<elementType>.<name>` keys (`ariaLabels.close`,
@@ -8,7 +8,7 @@ import { test, expect } from './fixtures';
  */
 
 test('labels map overrides aria-labels with {ctx.displayValue} interpolation', async ({ page }) => {
-    await page.goto('/test/floating-panels.html');
+    await loadFixture(page, 'floating-panels');
     const p = page.locator('#popover-picker');
 
     await p.evaluate((el: any) => {
@@ -40,7 +40,7 @@ test('labels map overrides aria-labels with {ctx.displayValue} interpolation', a
  *   - tooltips.andMore              → the counter chip's native `title` (cap is 12, so 14 → "…and 2 more")
  */
 test('labels map interpolates {ctx.count} in group count, remove-hidden, and counter overflow', async ({ page }) => {
-    await page.goto('/test/labels.html');
+    await loadFixture(page, 'labels');
     const p = page.locator('#lbl-count');
 
     await p.evaluate((el: any) => {
@@ -78,7 +78,7 @@ test('labels map interpolates {ctx.count} in group count, remove-hidden, and cou
  * (core `localeChanged()` → rebuild, selection kept).
  */
 test('page-wide window.components.locale labels apply live; the instance labels win', async ({ page }) => {
-    await page.goto('/test/labels.html');
+    await loadFixture(page, 'labels');
     const p = page.locator('#lbl-count');
     const before = await p.evaluate((el: any) => el.selectedOptions.length);
 
@@ -109,7 +109,7 @@ test('page-wide window.components.locale labels apply live; the instance labels 
  * with 1234 selected → the `labels.selectedCount` badge.
  */
 test('counts in labels are locale-grouped; page-wide translateCallback gets the raw number in params.ctx', async ({ page }) => {
-    await page.goto('/test/labels.html');
+    await loadFixture(page, 'labels');
     const text = page.locator('#lbl-big .ms__badge--counter .ms__badge-text');
 
     await page.evaluate(() => { (window as any).components.locale = { locale: 'en-US' }; });
@@ -120,19 +120,19 @@ test('counts in labels are locale-grouped; page-wide translateCallback gets the 
 
     await page.evaluate(() => {
         const w = window as any;
-        w.__seen = [];
+        w.fixture.seen = [];
         w.components.locale = {
             locale: 'cs-CZ',
             translateCallback: (ctx: any) => {
                 if (ctx.component === 'web-multiselect' && ctx.key === 'web-multiselect.labels.selectedCount') {
-                    w.__seen.push({ type: typeof ctx.params.ctx?.count, value: ctx.params.ctx?.count, selected: ctx.params.ctx?.selectedCount, locale: ctx.locale });
+                    w.fixture.seen.push({ type: typeof ctx.params.ctx?.count, value: ctx.params.ctx?.count, selected: ctx.params.ctx?.selectedCount, locale: ctx.locale });
                 }
                 return undefined; // keep the default formatting
             },
         };
     });
     await expect(text).toHaveText(/^1\s234 selected$/);
-    const seen = await page.evaluate(() => (window as any).__seen);
+    const seen = await page.evaluate(() => (window as any).fixture.seen);
     expect(seen.length).toBeGreaterThan(0);
     expect(seen[0]).toEqual({ type: 'number', value: 1234, selected: 1234, locale: 'cs-CZ' });
 });
@@ -143,7 +143,7 @@ test('counts in labels are locale-grouped; page-wide translateCallback gets the 
  * Both the `{count}` label and the group-header count chip (core `formatNumber`) are grouped.
  */
 test('instance locale formats the label count and the group chip; a sibling follows the page', async ({ page }) => {
-    await page.goto('/test/labels.html');
+    await loadFixture(page, 'labels');
     await page.evaluate(() => { (window as any).components.locale = { locale: 'en-US' }; });
 
     const cs = page.locator('#lbl-loc-cs');
@@ -169,7 +169,7 @@ test('instance locale formats the label count and the group chip; a sibling foll
  * page locale, and a page-locale change still re-renders it.
  */
 test('locale="auto" is unset — follows the page locale, no rejection', async ({ page }) => {
-    await page.goto('/test/labels.html');
+    await loadFixture(page, 'labels');
     await page.evaluate(() => { (window as any).components.locale = { locale: 'en-US' }; });
 
     const cs = page.locator('#lbl-loc-cs');
@@ -193,7 +193,7 @@ test('locale="auto" is unset — follows the page locale, no rejection', async (
  * text is also what a screen reader hears.
  */
 test('text action buttons are named by their visible buttons.* text (no aria-label)', async ({ page }) => {
-    await page.goto('/test/action-buttons.html');
+    await loadFixture(page, 'action-buttons');
     const p = page.locator('#builtins');
     await p.evaluate((el: any) => { el.labels = { 'buttons.selectAll': 'Vybrat vše', 'buttons.clearSelection': 'Zrušit vše' }; });
     await p.locator('.ms__input').click();
@@ -212,7 +212,7 @@ test('text action buttons are named by their visible buttons.* text (no aria-lab
  * button's tooltip too.
  */
 test('an unset tooltips.x follows the customized ariaLabels.x twin', async ({ page }) => {
-    await page.goto('/test/labels.html');
+    await loadFixture(page, 'labels');
     const p = page.locator('#lbl-count');
     await p.evaluate((el: any) => {
         el.isBadgeTooltipsEnabled = true;
@@ -233,7 +233,7 @@ test('an unset tooltips.x follows the customized ariaLabels.x twin', async ({ pa
  * the instance `labels` still beat both. A change rebuilds the picker (selection kept).
  */
 test('element translateCallback beats the page one; null falls through; instance labels win', async ({ page }) => {
-    await page.goto('/test/labels.html');
+    await loadFixture(page, 'labels');
     const p = page.locator('#lbl-count');
     const removeHidden = p.locator('.ms__badge--more .ms__badge-remove');
     const counter = p.locator('.ms__counter');
@@ -274,7 +274,7 @@ test('element translateCallback beats the page one; null falls through; instance
  * badge that is the hidden items (`ctx.moreCount`), not the whole selection (`ctx.selectedCount`).
  */
 test('a translateCallback pluralizes on params.ctx.count (the hidden items for "+X more")', async ({ page }) => {
-    await page.goto('/test/labels.html');
+    await loadFixture(page, 'labels');
     const p = page.locator('#lbl-count');
     await p.evaluate((el: any) => {
         el.translateCallback = ({ key, params }: any) => {

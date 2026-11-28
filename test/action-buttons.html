@@ -54,6 +54,9 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
 
         const items = Array.from({ length: 8 }, (_, i) => ({
             value: `item-${i}`,
@@ -70,33 +73,33 @@
             document.getElementById('builtins').actionButtons = ['select-all', 'clear-selection'];
 
             // Custom action — increments a counter on click
-            window.__customClicks = 0;
+            window.fixture.customClicks = 0;
             document.getElementById('custom').actionButtons = [
                 {
                     id: 'click-me',
                     text: 'Click me',
                     cssClass: 'js-custom',
-                    onClick: () => { window.__customClicks++; }
+                    onClick: () => { window.fixture.customClicks++; }
                 }
             ];
 
             // Dynamic visibility + disabled
-            window.__dynamicVisible = false;
-            window.__dynamicDisabled = true;
+            window.fixture.dynamicVisible = false;
+            window.fixture.dynamicDisabled = true;
             document.getElementById('dynamic').actionButtons = [
                 {
                     id: 'maybe-visible',
                     text: 'Maybe Visible',
                     cssClass: 'js-maybe-visible',
                     onClick: () => {},
-                    getIsVisibleCallback: () => window.__dynamicVisible
+                    getIsVisibleCallback: () => window.fixture.dynamicVisible
                 },
                 {
                     id: 'maybe-disabled',
                     text: 'Maybe Disabled',
                     cssClass: 'js-maybe-disabled',
                     onClick: () => {},
-                    getIsDisabledCallback: () => window.__dynamicDisabled
+                    getIsDisabledCallback: () => window.fixture.dynamicDisabled
                 }
             ];
 
@@ -119,18 +122,18 @@
 
             // Tracker — counts per-item onSelect fires
             const tracker = document.getElementById('tracker');
-            window.__trackerSelected = [];
-            window.__trackerDeselected = [];
+            window.fixture.trackerSelected = [];
+            window.fixture.trackerDeselected = [];
             // The on* twins receive the event detail.
-            tracker.onSelect = (d) => { window.__trackerSelected.push(d.option.value); };
-            tracker.onDeselect = (d) => { window.__trackerDeselected.push(d.option.value); };
+            tracker.onSelect = (d) => { window.fixture.trackerSelected.push(d.option.value); };
+            tracker.onDeselect = (d) => { window.fixture.trackerDeselected.push(d.option.value); };
             tracker.actionButtons = [
                 { action: 'select-all', text: 'Select all' },
                 { action: 'clear-selection',  text: 'Clear all'  }
             ];
 
             // Action context — callbacks read the ctx (state + controller + element).
-            window.__ctxSeen = null;
+            window.fixture.ctxSeen = null;
             const ctxEl = document.getElementById('ctx');
             ctxEl.actionButtons = [
                 {
@@ -144,7 +147,7 @@
                     cssClass: 'js-ctx',
                     onClick: (d) => {
                         // Snapshot the detail shape, then drive the picker through the controller.
-                        window.__ctxSeen = {
+                        window.fixture.ctxSeen = {
                             selectedCount: d.selectedCount,
                             optionCount: d.optionCount,
                             isOpen: d.isOpen,
@@ -165,22 +168,22 @@
             // + onAction + beforeActionCallback, and data-action triggers in rendered content.
             const im = document.getElementById('interaction');
             im.options = items;
-            window.__im = { log: [], details: [], vetoBuiltIns: false };
+            window.fixture.im = { log: [], details: [], vetoBuiltIns: false };
             im.actionButtons = [
                 'select-all',
-                { id: 'export', text: 'Export', icon: '⇩', tooltip: 'Export the selection', onClick: () => window.__im.log.push('onClick') },
+                { id: 'export', text: 'Export', icon: '⇩', tooltip: 'Export the selection', onClick: () => window.fixture.im.log.push('onClick') },
                 { id: 'danger', text: 'Danger', isDanger: true },
                 { id: 'active', text: 'Active', getIsToggledCallback: () => true },
                 { id: 'hidden', text: 'Hidden', isVisible: false }
             ];
             im.beforeActionCallback = (d) => {
-                window.__im.log.push('before:' + d.action);
-                if (window.__im.vetoBuiltIns && d.action !== 'custom') return false;
+                window.fixture.im.log.push('before:' + d.action);
+                if (window.fixture.im.vetoBuiltIns && d.action !== 'custom') return false;
             };
-            im.onAction = (d) => window.__im.log.push('onAction:' + d.action);
+            im.onAction = (d) => window.fixture.im.log.push('onAction:' + d.action);
             im.addEventListener('action', (e) => {
-                window.__im.log.push('event:' + e.detail.action);
-                window.__im.details.push({
+                window.fixture.im.log.push('event:' + e.detail.action);
+                window.fixture.im.details.push({
                     json: JSON.parse(JSON.stringify(e.detail, (k, v) => (k === 'sourceEvent' || k === 'triggerElement' || k === 'item') ? undefined : v)),
                     hasController: typeof e.detail.controller?.selectAll === 'function',
                     elementIsHost: e.detail.element === im,
@@ -193,6 +196,8 @@
             im.renderOptionContentCallback = (ctx) =>
                 `<span>${ctx.option.label}</span> <button type="button" class="js-row-btn" data-action="custom" data-id="edit" data-kind="row">edit</button>`;
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

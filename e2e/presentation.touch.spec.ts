@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Mobile presentation + device rotation.
@@ -18,7 +18,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * Fixture: test/presentation.html.
  */
 
-const PAGE = '/test/presentation.html';
+const PAGE = 'presentation';
 
 // A phone's two orientations: same device, shorter side stays < 600 either way.
 const PHONE_PORTRAIT = { width: 412, height: 915 };
@@ -46,7 +46,7 @@ function floatingOpen(p: Locator): Locator {
 
 test.beforeEach(async ({ page }) => {
     await page.setViewportSize(PHONE_PORTRAIT);
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('presentation="auto" on a touch phone', () => {
@@ -168,7 +168,11 @@ test.describe('the phone sheet is modal (core startModalSession + .km-sheet fram
         await expect(sheet).toHaveAttribute('aria-modal', 'true');
         await sheet.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
         const box = (await sheet.boundingBox())!;
-        expect(box).toMatchObject({ x: 0, y: 0, width: PHONE_PORTRAIT.width, height: PHONE_PORTRAIT.height });
+        // Within a device pixel: WebKit at DPR 3 lays the sheet out at 914.984 of 915.
+        expect(box.x).toBeCloseTo(0, 1);
+        expect(box.y).toBeCloseTo(0, 1);
+        expect(box.width).toBeCloseTo(PHONE_PORTRAIT.width, 1);
+        expect(box.height).toBeCloseTo(PHONE_PORTRAIT.height, 1);
 
         // The page behind (another picker, the control under the sheet) is inert.
         expect(await isInert(input(picker(page, 'floating')))).toBe(true);
@@ -241,9 +245,9 @@ test.describe('closing the fullscreen sheet keeps the page scroll (core claimBac
         const watch = async () => {
             await frames();
             await page.evaluate(() => {
-                const w = window as unknown as { __scrolls: number[] };
-                w.__scrolls = [];
-                window.addEventListener('scroll', () => w.__scrolls.push(Math.round(window.scrollY)));
+                const w = window as unknown as { fixture: { scrolls: number[] } };
+                w.fixture.scrolls = [];
+                window.addEventListener('scroll', () => w.fixture.scrolls.push(Math.round(window.scrollY)));
             });
         };
         // No sheet history entry left (core claimBackEntry: a deferred history.back(), its popstate,
@@ -254,7 +258,7 @@ test.describe('closing the fullscreen sheet keeps the page scroll (core claimBac
             await expect(fullscreen(p)).toHaveCount(0);
             await expect.poll(historySettled).toBe(true);
             await frames(); // any scroll the traversal caused is dispatched by now
-            const seen = await page.evaluate(() => (window as unknown as { __scrolls: number[] }).__scrolls);
+            const seen = await page.evaluate(() => (window as unknown as { fixture: { scrolls: number[] } }).fixture.scrolls);
             return [...new Set([...seen, await scrollY()])];
         };
 

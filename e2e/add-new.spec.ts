@@ -1,13 +1,13 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
-const PAGE = '/test/add-new.html';
+const PAGE = 'add-new';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('Enter on a no-match search term invokes beforeAddCallback and selects the result', async ({ page }) => {
@@ -16,7 +16,7 @@ test('Enter on a no-match search term invokes beforeAddCallback and selects the 
     await p.locator('.ms__input').fill('Mango'); // no matches in [Apple, Banana]
     await page.keyboard.press('Enter');
 
-    const added = await page.evaluate(() => (window as any).__addedNames);
+    const added = await page.evaluate(() => (window as any).fixture.addedNames);
     expect(added).toEqual(['Mango']);
 
     // The new value should now be selected.
@@ -30,6 +30,6 @@ test('Enter on a search term that matches does NOT invoke beforeAddCallback', as
     await p.locator('.ms__input').fill('Ap'); // matches Apple
     await page.keyboard.press('Enter');
 
-    const added = await page.evaluate(() => (window as any).__addedNames);
+    const added = await page.evaluate(() => (window as any).fixture.addedNames);
     expect(added).toEqual([]);
 });

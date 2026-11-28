@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, loadFixture } from './fixtures';
 
 /**
  * Properties assigned before `<web-multiselect>` is defined (the script loads late, a framework
@@ -7,15 +7,15 @@ import { test, expect } from './fixtures';
  * component needs no rescue code of its own. Without that, the own property would shadow the
  * setter for good: the selection never applied and later writes were swallowed.
  */
-const PAGE = '/test/pre-upgrade.html';
+const PAGE = 'pre-upgrade';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await page.evaluate(() => customElements.whenDefined('web-multiselect'));
 });
 
 test('the page assigned the properties before the element was defined', async ({ page }) => {
-    expect(await page.evaluate(() => (window as any).__definedBeforeScript)).toBe(false);
+    expect(await page.evaluate(() => (window as any).fixture.definedBeforeScript)).toBe(false);
 });
 
 test('an early value is applied through the setter (JSON format)', async ({ page }) => {

@@ -37,6 +37,7 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         // 30 items so scrollToIndex(20) resolves to a real row (the repeat-click
         // regression fixture needs a scrollable list).
@@ -48,6 +49,8 @@
         customElements.whenDefined('web-multiselect').then(() => {
             document.getElementById('ms').options = items;
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

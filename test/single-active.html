@@ -37,6 +37,7 @@
     <script type="module">
         import '/src/index.ts';
         import { registerOverlay } from '@keenmate/web-components-core';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
         const panel = document.getElementById('parent-panel');
         window.parentDismissed = 0;
         window.parentOverlay = registerOverlay(() => { window.parentDismissed++; }, undefined, { getElement: () => panel });
@@ -49,6 +50,8 @@
             for (const id of ['ms-a', 'ms-b', 'alpha-1', 'alpha-2', 'beta-1', 'nested'])
                 document.getElementById(id).options = items;
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

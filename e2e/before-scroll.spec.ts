@@ -1,4 +1,4 @@
-import { test, expect, Page } from './fixtures';
+import { test, expect, Page, loadFixture } from './fixtures';
 
 /**
  * `beforeScrollCallback` (rulebook D-CA-5 / C-CA-6): the one gate of every scroll the dropdown does
@@ -6,7 +6,7 @@ import { test, expect, Page } from './fixtures';
  * the default `{ block, behavior }`. `false` skips the scroll, a partial replaces the defaults.
  * Fixture: test/before-scroll.html (each instance logs its calls in `el.scrollLog`).
  */
-const PAGE = '/test/before-scroll.html';
+const PAGE = 'before-scroll';
 
 type Entry = { source: string; value: string | null; index: number; group: string | null; options: { block: string; behavior: string }; hasContainer: boolean; containerClass: string | null; isElement: boolean };
 
@@ -23,7 +23,7 @@ async function open(page: Page, id: string): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await page.waitForFunction(() => (document.getElementById('bs-virtual') as any)?.options?.length === 60);
 });
 

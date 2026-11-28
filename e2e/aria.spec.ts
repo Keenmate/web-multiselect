@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, loadFixture } from './fixtures';
 
 /**
  * ARIA combobox / listbox (core /a11y `createActiveDescendant`): the search field is a combobox,
@@ -6,7 +6,7 @@ import { test, expect } from './fixtures';
  * keyboard highlight while focus stays in the field. Fixture: test/search.html (#filter, multi).
  */
 test('combobox + listbox roles, aria-expanded, aria-activedescendant follows the highlight', async ({ page }) => {
-    await page.goto('/test/search.html');
+    await loadFixture(page, 'search');
     const p = page.locator('#filter');
     const field = p.locator('.ms__input');
     await expect(field).toHaveAttribute('role', 'combobox');
@@ -38,7 +38,7 @@ test('combobox + listbox roles, aria-expanded, aria-activedescendant follows the
 });
 
 test('virtual list: aria-activedescendant points at a rendered row after a long jump', async ({ page }) => {
-    await page.goto('/test/virtual-scroll.html');
+    await loadFixture(page, 'virtual-scroll');
     const p = page.locator('web-multiselect').first();
     const field = p.locator('.ms__input');
     await field.click();
@@ -51,7 +51,7 @@ test('virtual list: aria-activedescendant points at a rendered row after a long 
 });
 
 test('a key a beforeKeydownCallback cancels is left alone (core does not handle keys, nor preventDefault them)', async ({ page }) => {
-    await page.goto('/test/search.html');
+    await loadFixture(page, 'search');
     const p = page.locator('#filter');
     const field = p.locator('.ms__input');
     await field.click();
@@ -63,10 +63,10 @@ test('a key a beforeKeydownCallback cancels is left alone (core does not handle 
     const before = await activeValue();
     await p.evaluate((el: any) => {
         el.beforeKeydownCallback = ({ key }: { key: string }) => (key === 'ArrowDown' ? false : undefined);
-        (window as any).__prevented = null;
-        el.addEventListener('keydown', (e: KeyboardEvent) => { (window as any).__prevented = e.defaultPrevented; });
+        (window as any).fixture.prevented = null;
+        el.addEventListener('keydown', (e: KeyboardEvent) => { (window as any).fixture.prevented = e.defaultPrevented; });
     });
     await field.press('ArrowDown');
-    expect(await page.evaluate(() => (window as any).__prevented)).toBe(false);
+    expect(await page.evaluate(() => (window as any).fixture.prevented)).toBe(false);
     expect(await activeValue()).toBe(before); // the highlight didn't move
 });

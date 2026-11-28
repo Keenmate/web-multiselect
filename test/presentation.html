@@ -11,7 +11,7 @@
 </head>
 <body>
     <h1>mobile presentation &amp; rotation</h1>
-    <p>Targeted by <code>e2e/presentation.spec.ts</code> (runs under the touch <code>mobile</code> project).</p>
+    <p>Targeted by <code>e2e/presentation.touch.spec.ts</code> (runs under the <code>touch-chromium</code> / <code>touch-webkit</code> projects).</p>
 
     <div class="fixture">
         <div class="fixture-label">auto — fullscreen on phones, reacts to rotation/resize</div>
@@ -30,6 +30,7 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         const fruits = [
             { value: 'apple',      label: 'Apple' },
@@ -44,6 +45,8 @@
                 document.getElementById(id).options = fruits;
             }
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

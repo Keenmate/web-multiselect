@@ -16,6 +16,7 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         customElements.whenDefined('web-multiselect').then(() => {
             const el = document.getElementById('parity');
@@ -26,6 +27,8 @@
             ];
             el.value = ['ts', 'py'];
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

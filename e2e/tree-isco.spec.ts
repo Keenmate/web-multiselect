@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * E2E for the "real data" setup of the examples-tree ISCO demo (fixture test/tree-isco.html): the full ISCO-08
@@ -7,7 +7,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * the tree features hold up on a real, large, deep hierarchy in a browser.
  */
 
-const PAGE = '/test/tree-isco.html';
+const PAGE = 'tree-isco';
 
 function isco(page: Page): Locator {
     return page.locator('#tree-isco');
@@ -19,7 +19,7 @@ async function openDropdown(p: Locator): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     // Wait for the fetched JSON to be applied (options loaded).
     await expect
         .poll(async () => isco(page).evaluate((el: any) => (el.options?.length ?? 0)))

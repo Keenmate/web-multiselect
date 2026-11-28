@@ -1,13 +1,13 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
-const PAGE = '/test/theming.html';
+const PAGE = 'theming';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('--ms-rem scales the input height proportionally', async ({ page }) => {

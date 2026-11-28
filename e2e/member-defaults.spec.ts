@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Member defaults (2.x BREAKING): value / label / group / icon / subtitle / disabled are
@@ -8,7 +8,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * value and label.
  */
 
-const PAGE = '/test/placeholder.html'; // loads /src/index.ts → registers the element
+const PAGE = 'placeholder'; // loads /src/index.ts → registers the element
 
 async function make(page: Page, options: unknown[], props: Record<string, unknown> = {}): Promise<Locator> {
     const id = 'md-' + Math.random().toString(36).slice(2, 8);
@@ -34,7 +34,7 @@ const CITIES = [
 ];
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('object options work with no member configuration', async ({ page }) => {

@@ -1,17 +1,17 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
-const PAGE = '/test/search-debounce.html';
+const PAGE = 'search-debounce';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
 }
 
 function calls(page: Page, id: string): Promise<number> {
-    return page.evaluate((key) => (window as any).__calls[key], id);
+    return page.evaluate((key) => (window as any).fixture.callCounts[key], id);
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('without debounce, the searchCallback fires once per keystroke', async ({ page }) => {
@@ -38,7 +38,7 @@ test('debounced call uses the latest term (single result for full query)', async
     const p = picker(page, 'ms-debounced');
     await p.locator('.ms__input').click();
     await p.locator('.ms__input').type('abc', { delay: 60 });
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(500); // past the 300 ms debounce: a call for a stale term would have landed too
 
     const options = p.locator('.ms__option');
     await expect(options).toHaveCount(1);

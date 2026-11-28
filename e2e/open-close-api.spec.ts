@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Imperative open/close API on the element: open() / close() / toggle() and the
@@ -14,14 +14,14 @@ import { test, expect, Page, Locator } from './fixtures';
  * call each method / assign the property.
  */
 
-const PAGE = '/test/open-close-api.html';
+const PAGE = 'open-close-api';
 
 const dropdown = (page: Page): Locator => page.locator('#ms .ms__dropdown');
 const isOpen = (page: Page): Promise<boolean> =>
     page.locator('#ms').evaluate((el) => (el as unknown as { isOpen: boolean }).isOpen);
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('open() from a button click opens and stays open', async ({ page }) => {
@@ -30,7 +30,7 @@ test('open() from a button click opens and stays open', async ({ page }) => {
 
     // Let the click fully settle — the regression closed it on the trailing
     // document click a tick later.
-    await page.waitForTimeout(50);
+    await page.waitForTimeout(50); // absence: the trailing document click would have closed it by now
     await expect(dropdown(page)).toBeVisible();
     expect(await isOpen(page)).toBe(true);
 });
@@ -62,7 +62,7 @@ test('scrollToIndex from a button click re-drives the open panel without closing
     // panel — the "every second click closes it" symptom. scrollTo* now arms the guard.
     for (let i = 0; i < 4; i++) {
         await page.locator('#btn-scroll').click();
-        await page.waitForTimeout(30);
+        await page.waitForTimeout(30); // absence: the click's outside-click close would have run by now
         await expect(dropdown(page)).toBeVisible();
     }
     expect(await isOpen(page)).toBe(true);
@@ -81,11 +81,11 @@ test('isOpen property setter opens and closes', async ({ page }) => {
 test('open / close events (+ onOpen / onClose twins) fire once per transition', async ({ page }) => {
     await page.locator('#ms').evaluate((el: any) => {
         const w = window as any;
-        w.__oc = [];
-        el.addEventListener('open', (e: CustomEvent) => w.__oc.push(['open', !!e.detail.controller, e.detail.presentation]));
-        el.addEventListener('close', (e: CustomEvent) => w.__oc.push(['close', !!e.detail.controller]));
-        el.onOpen = () => w.__oc.push(['onOpen']);
-        el.onClose = () => w.__oc.push(['onClose']);
+        w.fixture.oc = [];
+        el.addEventListener('open', (e: CustomEvent) => w.fixture.oc.push(['open', !!e.detail.controller, e.detail.presentation]));
+        el.addEventListener('close', (e: CustomEvent) => w.fixture.oc.push(['close', !!e.detail.controller]));
+        el.onOpen = () => w.fixture.oc.push(['onOpen']);
+        el.onClose = () => w.fixture.oc.push(['onClose']);
     });
     await page.locator('#btn-open').click();
     await expect(dropdown(page)).toBeVisible();
@@ -93,7 +93,7 @@ test('open / close events (+ onOpen / onClose twins) fire once per transition', 
     await page.locator('#btn-close').click();
     await expect(dropdown(page)).toBeHidden();
     await page.locator('#btn-close').click(); // already closed: no second event
-    expect(await page.evaluate(() => (window as any).__oc)).toEqual([
+    expect(await page.evaluate(() => (window as any).fixture.oc)).toEqual([
         ['onOpen'], ['open', true, 'floating'], ['onClose'], ['close', true],
     ]);
 });

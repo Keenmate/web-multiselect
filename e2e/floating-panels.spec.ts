@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Verifies that the dropdown, the search hint, and the selected-items popover
@@ -15,7 +15,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * bottom edge.
  */
 
-const PAGE = '/test/floating-panels.html';
+const PAGE = 'floating-panels';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -31,7 +31,7 @@ async function openDropdown(p: Locator): Promise<Locator> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('dropdown', () => {

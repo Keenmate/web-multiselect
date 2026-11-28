@@ -1,10 +1,10 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 // Shared loader (core SPEC §12.14): every loading state draws through core
 // renderLoader() — instance renderLoadingCallback > window.components.renderLoadingCallback
 // > the default .ms__loader drawn from the --ms-loader-* tokens.
 
-const PAGE = '/test/loader.html';
+const PAGE = 'loader';
 
 const picker = (page: Page, id: string): Locator => page.locator(`#${id}`);
 
@@ -16,7 +16,7 @@ async function startSearch(page: Page, term = 'ab'): Promise<Locator> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await page.waitForFunction(() => customElements.get('web-multiselect'));
 });
 
@@ -44,7 +44,7 @@ test('async search draws the default loader with role=status + labels["messages.
     expect(['0px', 'auto']).toContain(style.minHeight);
     await expect(p.locator('.ms__loading')).toHaveCount(1);
 
-    await page.evaluate(() => (window as any).__settle());
+    await page.evaluate(() => (window as any).fixture.settle());
     await expect(p.locator('.ms__loader')).toHaveCount(0);
     await expect(p.locator('.ms__loading')).toHaveCount(0);
     await expect(p.locator('.ms__option')).toHaveCount(1);
@@ -60,26 +60,26 @@ test('aria-label is the plain text of an HTML labels["messages.searching"]', asy
 
 test('the page-wide window.components.renderLoadingCallback replaces the default; cleanup runs on remove', async ({ page }) => {
     await page.evaluate(() => {
-        (window as any).__ctx = null;
-        (window as any).__cleaned = 0;
+        (window as any).fixture.ctx = null;
+        (window as any).fixture.cleaned = 0;
         (window as any).components.renderLoadingCallback = (ctx: any) => {
-            (window as any).__ctx = { component: ctx.component, context: ctx.context, label: ctx.label, isHost: ctx.element.id };
+            (window as any).fixture.ctx = { component: ctx.component, context: ctx.context, label: ctx.label, isHost: ctx.element.id };
             const dots = document.createElement('span');
             dots.className = 'page-dots';
             ctx.containerElement.appendChild(dots);
-            return () => { (window as any).__cleaned++; };
+            return () => { (window as any).fixture.cleaned++; };
         };
     });
     const p = await startSearch(page);
     await expect(p.locator('.ms__loader-slot .page-dots')).toHaveCount(1);
     await expect(p.locator('.ms__loader')).toHaveCount(0);
-    expect(await page.evaluate(() => (window as any).__ctx)).toEqual({
+    expect(await page.evaluate(() => (window as any).fixture.ctx)).toEqual({
         component: 'web-multiselect', context: 'search', label: 'Searching…', isHost: 'ms-search',
     });
 
-    await page.evaluate(() => (window as any).__settle());
+    await page.evaluate(() => (window as any).fixture.settle());
     await expect(p.locator('.page-dots')).toHaveCount(0);
-    await expect.poll(() => page.evaluate(() => (window as any).__cleaned)).toBe(1);
+    await expect.poll(() => page.evaluate(() => (window as any).fixture.cleaned)).toBe(1);
 });
 
 test('the instance renderLoadingCallback beats the page hook', async ({ page }) => {
@@ -99,9 +99,9 @@ test('the instance renderLoadingCallback beats the page hook', async ({ page }) 
 
 test('async add-new pending draws the loader (context add-new, labels["messages.addNewPending"])', async ({ page }) => {
     await page.evaluate(() => {
-        (window as any).__contexts = [];
+        (window as any).fixture.contexts = [];
         (window as any).components.renderLoadingCallback = (ctx: any) => {
-            (window as any).__contexts.push(ctx.context);
+            (window as any).fixture.contexts.push(ctx.context);
         };
     });
     const p = picker(page, 'ms-add');
@@ -111,8 +111,8 @@ test('async add-new pending draws the loader (context add-new, labels["messages.
     const slot = p.locator('.ms__add-new--loading .ms__loader-slot');
     await expect(slot).toHaveAttribute('role', 'status');
     await expect(slot).toHaveAttribute('aria-label', 'Adding "zeta"…');
-    expect(await page.evaluate(() => (window as any).__contexts)).toContain('add-new');
+    expect(await page.evaluate(() => (window as any).fixture.contexts)).toContain('add-new');
 
-    await page.evaluate(() => (window as any).__settle());
+    await page.evaluate(() => (window as any).fixture.settle());
     await expect(p.locator('.ms__add-new--loading')).toHaveCount(0);
 });

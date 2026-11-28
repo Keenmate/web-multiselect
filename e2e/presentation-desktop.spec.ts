@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Mobile presentation — the desktop half.
@@ -8,13 +8,13 @@ import { test, expect, Page, Locator } from './fixtures';
  * returns `desktop` at *any* window width for a non-touch device, so shrinking a
  * desktop window to phone-narrow dimensions keeps `presentation="auto"` on
  * the floating panel — it must never flip to the fullscreen sheet. (The touch
- * phone/rotation behavior lives in presentation.spec.ts under the `mobile`
+ * phone/rotation behavior lives in presentation.touch.spec.ts under the `mobile`
  * project.)
  *
  * Fixture: test/presentation.html.
  */
 
-const PAGE = '/test/presentation.html';
+const PAGE = 'presentation';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -33,7 +33,7 @@ function floatingOpen(p: Locator): Locator {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('presentation="auto" on a non-touch desktop', () => {

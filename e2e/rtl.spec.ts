@@ -1,13 +1,13 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
-const PAGE = '/test/rtl.html';
+const PAGE = 'rtl';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('dir="rtl" attribute adds the ms--rtl modifier class to the host container', async ({ page }) => {

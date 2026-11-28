@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Section 1 — selection & multiplicity.
@@ -7,7 +7,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * fruits (apple/banana/cherry/date) so cells are deterministic.
  */
 
-const PAGE = '/test/selection.html';
+const PAGE = 'selection';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -27,7 +27,7 @@ async function getValue(p: Locator): Promise<string | string[] | null> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('multi-select (default)', () => {
@@ -143,7 +143,7 @@ test.describe('focus stays on the input when an option is clicked', () => {
         await expect(p.locator('.ms__dropdown')).toBeHidden();
         expect(await focusOuts(p)).toBe(0);
         expect(await isInputFocused(p)).toBe(true);
-        await page.waitForTimeout(200);
+        await page.waitForTimeout(200); // absence: a focus-driven reopen would have happened by now
         await expect(p.locator('.ms__dropdown')).toBeHidden(); // the kept focus doesn't reopen it
     });
 });

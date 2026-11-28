@@ -1,6 +1,6 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
-const PAGE = '/test/events-api.html';
+const PAGE = 'events-api';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -12,7 +12,7 @@ async function openDropdown(p: Locator): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('events', () => {
@@ -21,7 +21,7 @@ test.describe('events', () => {
         await openDropdown(p);
         await p.locator('.ms__option[data-value="apple"]').click();
 
-        const ev = await page.evaluate(() => (window as any).__events.select[0]);
+        const ev = await page.evaluate(() => (window as any).fixture.eventLog.select[0]);
         expect(ev).toMatchObject({
             selectedValues: ['apple']
         });
@@ -34,7 +34,7 @@ test.describe('events', () => {
         await p.locator('.ms__option[data-value="apple"]').click();
         await p.locator('.ms__option[data-value="apple"]').click();
 
-        const events = await page.evaluate(() => (window as any).__events.deselect);
+        const events = await page.evaluate(() => (window as any).fixture.eventLog.deselect);
         expect(events).toHaveLength(1);
         expect(events[0].selectedValues).toEqual([]);
     });
@@ -45,7 +45,7 @@ test.describe('events', () => {
         await p.locator('.ms__option[data-value="apple"]').click();
         await p.locator('.ms__option[data-value="banana"]').click();
 
-        const changes = await page.evaluate(() => (window as any).__events.change);
+        const changes = await page.evaluate(() => (window as any).fixture.eventLog.change);
         expect(changes).toHaveLength(2);
         expect(changes[1].selectedValues).toEqual(['apple', 'banana']);
     });
@@ -57,7 +57,7 @@ test.describe('event handler props (on*)', () => {
         await openDropdown(p);
         await p.locator('.ms__option[data-value="apple"]').click();
 
-        const calls = await page.evaluate(() => (window as any).__cb.select);
+        const calls = await page.evaluate(() => (window as any).fixture.cb.select);
         expect(calls).toEqual(['apple']);
     });
 
@@ -67,7 +67,7 @@ test.describe('event handler props (on*)', () => {
         await p.locator('.ms__option[data-value="apple"]').click();
         await p.locator('.ms__option[data-value="cherry"]').click();
 
-        const calls = await page.evaluate(() => (window as any).__cb.change);
+        const calls = await page.evaluate(() => (window as any).fixture.cb.change);
         expect(calls).toEqual([1, 2]);
     });
 });
@@ -78,7 +78,7 @@ test.describe('options property setter', () => {
         await openDropdown(p);
         await expect(p.locator('.ms__option').first()).toContainText(/Apple/);
 
-        await page.evaluate(() => (window as any).__replaceWithColors());
+        await page.evaluate(() => (window as any).fixture.replaceWithColors());
         // Reopen if needed
         if (!(await p.locator('.ms__dropdown').isVisible())) {
             await openDropdown(p);

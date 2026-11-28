@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, loadFixture } from './fixtures';
 
 /**
  * The selected-items popover header is translatable via `labels["headers.selectedPopover"]`
@@ -8,10 +8,10 @@ import { test, expect } from './fixtures';
  * three pre-selected values.
  */
 
-const PAGE = '/test/floating-panels.html';
+const PAGE = 'floating-panels';
 
 test('labels["headers.selectedPopover"] translates the header and interpolates {ctx.count}', async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     const p = page.locator('#popover-picker');
     const badge = p.locator('.ms__badge[data-ms-action="show-selected"]');
     const header = p.locator('.ms__selected-popover-header > span');

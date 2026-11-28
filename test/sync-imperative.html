@@ -28,6 +28,7 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         const languages = [
             { value: 'js', label: 'JavaScript' },
@@ -42,6 +43,8 @@
             el.options = languages;              // reactive write (coalesces on a microtask)
             el.setSelected(['js', 'ts', 'py']);  // imperative call flushes it synchronously
         }
+
+        markFixtureReady();
     </script>
 </body>
 </html>

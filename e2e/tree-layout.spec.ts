@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * E2E for the option row-height and long-title knobs (used by tree rows, but
@@ -10,7 +10,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * Verified in a real browser because both ride computed layout.
  */
 
-const PAGE = '/test/tree.html';
+const PAGE = 'tree';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -22,7 +22,7 @@ async function openDropdown(p: Locator): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('default: long titles wrap (multi-line, not truncated)', async ({ page }) => {

@@ -106,6 +106,7 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         const items = [
             { value: 'apple',      label: 'Apple' },
@@ -126,6 +127,8 @@
                 document.getElementById(id).options = items;
             }
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

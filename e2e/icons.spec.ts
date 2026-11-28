@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, loadFixture } from './fixtures';
 
 /**
  * Option / action-button icons are data read by core `renderIcon` (SPEC §12.33): markup raw, a built-in name
@@ -15,7 +15,7 @@ const OPTIONS = [
 ];
 
 test.beforeEach(async ({ page }) => {
-    await page.goto('/test/icons.html');
+    await loadFixture(page, 'icons');
     await page.waitForFunction(() => !!customElements.get('web-multiselect'));
 });
 
@@ -51,7 +51,7 @@ test('the element hook beats the page hook; null falls through; a built-in never
             return name === 'star' ? '<b class="mine"></b>' : null;
         };
         el.options = options;
-        (window as any).__calls = calls;
+        (window as any).fixture.iconCalls = calls;
     }, OPTIONS);
     await p.locator('.ms__input').click();
     // Element hook answered 'star' → the page hook is not asked for it.
@@ -60,7 +60,7 @@ test('the element hook beats the page hook; null falls through; a built-in never
     await expect(icon(page, 'font').locator('b.page-fasolidfaflag')).toHaveCount(1);
     // Built-in stays the mask.
     await expect(icon(page, 'builtin').locator('.km-icon.ms__icon--check')).toHaveCount(1);
-    const calls: string[] = await page.evaluate(() => (window as any).__calls);
+    const calls: string[] = await page.evaluate(() => (window as any).fixture.iconCalls);
     expect(calls).toContain('el:star:web-multiselect:ms:true:word');
     expect(calls).not.toContain('page:star');
     expect(calls).toContain('page:fa-solid fa-flag');

@@ -1,6 +1,6 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
-const PAGE = '/test/form.html';
+const PAGE = 'form';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -14,7 +14,7 @@ async function selectAll(p: Locator, ...values: string[]): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('default JSON format emits a single hidden input with JSON array value', async ({ page }) => {

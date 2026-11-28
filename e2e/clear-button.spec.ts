@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Inline clear (✕) button — opt-in via `show-clear`.
@@ -11,7 +11,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * `show-clear`, plus a control without it. Each pre-loaded with three fruits.
  */
 
-const PAGE = '/test/clear-button.html';
+const PAGE = 'clear-button';
 
 const picker = (page: Page, id: string): Locator => page.locator(`#${id}`);
 const clearBtn = (p: Locator): Locator => p.locator('.ms__input-clear');
@@ -27,7 +27,7 @@ const optionByValue = (p: Locator, value: string): Locator =>
 const getValue = (p: Locator): Promise<unknown> => p.evaluate((el: any) => el.selectedValue);
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('hidden until something is selected, then appears', async ({ page }) => {

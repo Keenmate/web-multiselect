@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Cross-component "one overlay open at a time" — opening a multiselect dismisses any
@@ -8,12 +8,12 @@ import { test, expect, Page, Locator } from './fixtures';
  * Fixture: test/single-active.html — two independent multiselects side by side.
  */
 
-const PAGE = '/test/single-active.html';
+const PAGE = 'single-active';
 
 const dropdown = (p: Locator): Locator => p.locator('.ms__dropdown');
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('clicking a second multiselect closes the first', async ({ page }) => {

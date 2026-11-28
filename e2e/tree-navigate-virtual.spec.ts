@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, loadFixture } from './fixtures';
 
 /**
  * E2E for `search-mode="navigate"` on a LONG tree with virtual scrolling.
@@ -11,10 +11,10 @@ import { test, expect } from './fixtures';
  * single "Zebra" node is leaf 28.7 (~row 305 of 330).
  */
 
-const PAGE = '/test/tree.html';
+const PAGE = 'tree';
 
 test('search jumps to (and scrolls to) a match far below the fold', async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     const p = page.locator('#tree-navigate-virtual');
     const input = p.locator('.ms__input');
 
@@ -31,7 +31,7 @@ test('search jumps to (and scrolls to) a match far below the fold', async ({ pag
 });
 
 test('flat list: search jumps to (and scrolls to) a match far below the fold', async ({ page }) => {
-    await page.goto('/test/virtual-scroll.html');
+    await loadFixture(page, 'virtual-scroll');
     const p = page.locator('#vs-navigate');
     const input = p.locator('.ms__input');
 

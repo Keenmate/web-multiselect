@@ -1,6 +1,6 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
-const PAGE = '/test/placeholder.html';
+const PAGE = 'placeholder';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -11,7 +11,7 @@ function placeholder(p: Locator): Promise<string | null> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('search enabled shows the default "Search…" placeholder', async ({ page }) => {
@@ -51,7 +51,7 @@ test('emptying the option list flips to the no-data placeholder (cascade)', asyn
 test('repopulating the option list returns to the search placeholder', async ({ page }) => {
     const p = picker(page, 'ph-nodata');
     await expect(p.locator('.ms__input')).toHaveAttribute('placeholder', 'No data — pick a category first');
-    await p.evaluate((el: any) => { el.options = (window as any).__items; });
+    await p.evaluate((el: any) => { el.options = (window as any).fixture.items; });
     await expect(p.locator('.ms__input')).toHaveAttribute('placeholder', 'Search…');
 });
 
@@ -87,15 +87,15 @@ test('toggle shown: page-dictionary placeholders.search does not override the mo
 test('translateCallback translates the mode text and gets the PlaceholderContext as params.ctx', async ({ page }) => {
     const p = picker(page, 'ph-toggle');
     await p.evaluate((el: any) => {
-        (window as any).__phSeen = [];
+        (window as any).fixture.phSeen = [];
         el.translateCallback = ({ key, params }: any) => {
             if (!key.startsWith('web-multiselect.placeholders.')) return null;
-            (window as any).__phSeen.push({ key, ctxKey: params.ctx.key, searchMode: params.ctx.searchMode, count: params.ctx.count, totalCount: params.ctx.totalCount });
+            (window as any).fixture.phSeen.push({ key, ctxKey: params.ctx.key, searchMode: params.ctx.searchMode, count: params.ctx.count, totalCount: params.ctx.totalCount });
             return key === 'web-multiselect.placeholders.filter' ? `Filtrovat (${params.ctx.totalCount})` : null;
         };
     });
     await expect(p.locator('.ms__input')).toHaveAttribute('placeholder', 'Filtrovat (3)');
-    const seen = await page.evaluate(() => (window as any).__phSeen);
+    const seen = await page.evaluate(() => (window as any).fixture.phSeen);
     expect(seen).toContainEqual({ key: 'web-multiselect.placeholders.filter', ctxKey: 'placeholders.filter', searchMode: 'filter', count: 0, totalCount: 3 });
 });
 

@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Mobile (fullscreen-overlay) coverage for the features added this cycle. Runs under the
@@ -12,7 +12,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * badges (light DOM, presentation-agnostic) and are covered on desktop in badges.spec.ts.
  */
 
-const PAGE = '/test/groups.html';
+const PAGE = 'groups';
 const PHONE_PORTRAIT = { width: 412, height: 915 };
 
 const picker = (page: Page, id: string) => page.locator(`#${id}`);
@@ -36,7 +36,7 @@ const fsOption = (p: Locator, value: string) =>
 
 test.beforeEach(async ({ page }) => {
     await page.setViewportSize(PHONE_PORTRAIT);
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('cascade group header (checkbox + count) works inside the fullscreen overlay', async ({ page }) => {

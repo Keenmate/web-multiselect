@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * External search (fixture test/external-search.html, the examples-external-search ES01 / ES02
@@ -8,7 +8,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * and the index covers code + breadcrumb, not just the label.
  */
 
-const PAGE = '/test/external-search.html';
+const PAGE = 'external-search';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -19,7 +19,7 @@ async function open(p: Locator): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await page.waitForTimeout(400); // let the batched indexes build
 });
 

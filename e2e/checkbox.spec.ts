@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * The option checkbox is a custom-drawn box (native appearance removed). It reads
@@ -8,7 +8,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * via --ms-checkbox-border-width/-color.
  */
 
-const PAGE = '/test/tree.html';
+const PAGE = 'tree';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -25,7 +25,7 @@ async function openLeafCheckbox(page: Page, id: string): Promise<Locator> {
 }
 
 test('unchecked checkbox border is the control outline (--ms-input-border-color)', async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     const cb = await openLeafCheckbox(page, 'tree-sel-member');
     await expect(cb).toHaveCSS('border-top-width', '1px');
     // The open field itself shows the focus border, so resolve the outline token next to the box.
@@ -49,7 +49,7 @@ test('unchecked checkbox border is the control outline (--ms-input-border-color)
  * (16px), 1px border, 0.3rem radius (3px). See variables.css + options.css comments.
  */
 test('default scale renders the baseline box geometry', async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     const cb = await openLeafCheckbox(page, 'tree-sel-member');
     await expect(cb).toHaveCSS('width', '16px');
     await expect(cb).toHaveCSS('height', '16px');
@@ -59,7 +59,7 @@ test('default scale renders the baseline box geometry', async ({ page }) => {
 });
 
 test('--ms-checkbox-scale grows box, border-width and radius proportionally (no transform)', async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     // Set the scale on the host before opening so the first paint already carries it.
     await picker(page, 'tree-sel-member').evaluate((el) => {
         el.style.setProperty('--ms-checkbox-scale', '2');

@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * E2E for `search-mode="navigate"` on a TREE.
@@ -14,7 +14,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * Term "e" matches Apple, Pear, Vegetables, Kale (4 of 8).
  */
 
-const PAGE = '/test/tree.html';
+const PAGE = 'tree';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -26,7 +26,7 @@ const matched = (p: Locator) => p.locator('.ms__option--matched');
 const focused = (p: Locator) => p.locator('.ms__option--focused');
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('tree — navigate mode (floating)', () => {

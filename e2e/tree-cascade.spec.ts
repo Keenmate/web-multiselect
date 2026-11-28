@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * E2E for cascade checkbox mode (checkbox-mode="cascade") + the cascade value
@@ -11,7 +11,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * DOM rendering and the emitted value depends on the policy projection.
  */
 
-const PAGE = '/test/tree.html';
+const PAGE = 'tree';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -24,7 +24,7 @@ const val = (p: Locator) => p.evaluate((el: any) => el.selectedValue);
 const optAt = (p: Locator, path: string) => p.locator(`.ms__option[data-path="${path}"]`);
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('tree-cascade (rolled-up default)', () => {
@@ -98,14 +98,14 @@ test.describe('tree-cascade (rolled-up default)', () => {
         const p = picker(page, 'tree-cascade');
         // Count bubbling `change` events on the element.
         await p.evaluate((el: any) => {
-            (window as any).__changes = 0;
-            el.addEventListener('change', () => { (window as any).__changes++; });
+            (window as any).fixture.changes = 0;
+            el.addEventListener('change', () => { (window as any).fixture.changes++; });
         });
         await openDropdown(p);
 
         await p.locator('.ms__action-btn', { hasText: 'All fruit' }).click();
         expect(await val(p)).toEqual(['fruit']);           // selection actually changed
-        expect(await page.evaluate(() => (window as any).__changes)).toBe(1); // ...and announced once
+        expect(await page.evaluate(() => (window as any).fixture.changes)).toBe(1); // ...and announced once
     });
 });
 

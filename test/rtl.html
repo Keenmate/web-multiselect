@@ -56,6 +56,7 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         const items = [
             { value: 'apple',  label: 'Apple' },
@@ -70,6 +71,8 @@
             // Pre-select one so a badge renders (for badge-side assertions).
             document.getElementById('rtl-explicit').setSelected(['apple']);
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

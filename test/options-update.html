@@ -39,6 +39,7 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         // Deterministic item factory — `makeItems(5, 'x')` => x-0..x-4 with labels "X 000..".
         window.makeItems = (n, prefix = 'item') => Array.from({ length: n }, (_, i) => ({
@@ -81,6 +82,8 @@
             // #prune: same fruit seed as #churn — tests select one then remove it from the list.
             document.getElementById('prune').options = window.makeItems(8, 'fruit');
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

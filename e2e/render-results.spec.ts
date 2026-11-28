@@ -1,11 +1,11 @@
-import { test, expect } from './fixtures';
+import { test, expect, loadFixture } from './fixtures';
 
 /**
  * Render-callback results (core `renderSlotHtml`): a string is HTML, null draws the built-in content,
  * false leaves the slot empty (renderBadgeCallback: no badge). Fixture: test/search.html (#filter).
  */
 test('option content + badges: string / null / false', async ({ page }) => {
-    await page.goto('/test/search.html');
+    await loadFixture(page, 'search');
     const p = page.locator('#filter');
     await p.evaluate((el: any) => {
         el.options = [{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }, { value: 'c', label: 'Gamma' }];

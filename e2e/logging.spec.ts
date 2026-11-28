@@ -1,6 +1,6 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
-const PAGE = '/test/logging.html';
+const PAGE = 'logging';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -15,7 +15,7 @@ test('default level is silent — no logger output without explicit enable', asy
     const consoleMessages: string[] = [];
     page.on('console', m => consoleMessages.push(m.text()));
 
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     const p = picker(page, 'log-picker');
     await clickAnOption(p);
 
@@ -28,8 +28,8 @@ test('setLogLevel("debug") at runtime starts producing logs without a reload', a
     const consoleMessages: string[] = [];
     page.on('console', m => consoleMessages.push(m.text()));
 
-    await page.goto(PAGE);
-    await page.evaluate(() => (window as any).__log.setLogLevel('debug'));
+    await loadFixture(page, PAGE);
+    await page.evaluate(() => (window as any).fixture.log.setLogLevel('debug'));
 
     const p = picker(page, 'log-picker');
     await clickAnOption(p);
@@ -43,10 +43,10 @@ test('setCategoryLevel accepts bare names ("INTERACTION")', async ({ page }) => 
     const consoleMessages: string[] = [];
     page.on('console', m => consoleMessages.push(m.text()));
 
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await page.evaluate(() => {
-        (window as any).__log.setLogLevel('silent');
-        (window as any).__log.setCategoryLevel('INTERACTION', 'debug');
+        (window as any).fixture.log.setLogLevel('silent');
+        (window as any).fixture.log.setCategoryLevel('INTERACTION', 'debug');
     });
 
     const p = picker(page, 'log-picker');
@@ -57,7 +57,7 @@ test('setCategoryLevel accepts bare names ("INTERACTION")', async ({ page }) => 
 });
 
 test('show-debug-info is removed — no input, no debug panel (use logging instead)', async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     const p = picker(page, 'log-picker');
     const state = await p.evaluate(async (el: any) => {
         el.setAttribute('show-debug-info', '');

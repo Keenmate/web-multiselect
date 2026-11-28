@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * `defer` / `release()` render gate (core BlissElement). While `defer` is present the element builds NO
@@ -13,7 +13,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * Fixture: test/defer-gate.html — two deferred multiselects, released two ways.
  */
 
-const PAGE = '/test/defer-gate.html';
+const PAGE = 'defer-gate';
 
 const control = (page: Page, id: string): Locator => page.locator(`#${id} .ms__input`);
 const badge = (page: Page, id: string): Locator => page.locator(`#${id} .ms__badge`).first();
@@ -21,7 +21,7 @@ const isReady = (page: Page, id: string): Promise<boolean> =>
     page.locator(`#${id}`).evaluate((el) => (el as unknown as { isReady: boolean }).isReady);
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('holds the build while deferred — nothing rendered, not ready', async ({ page }) => {
@@ -43,7 +43,7 @@ test('release() builds once, sets the ready attribute, and fires ready exactly o
 
     // Idempotent: a second release() neither rebuilds nor re-announces.
     await page.locator('#btn-ready').click();
-    await page.waitForTimeout(50);
+    await page.waitForTimeout(50); // absence: a second rebuild / ready event would have landed by now
     await expect(page.locator('#ready-count')).toHaveText('1');
 });
 

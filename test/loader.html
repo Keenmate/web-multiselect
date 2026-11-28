@@ -11,7 +11,7 @@
 <body>
     <h1>shared loader (core SPEC §12.14)</h1>
     <p>Targeted by <code>e2e/loader.spec.ts</code>. The async <code>searchCallback</code> / <code>beforeAddCallback</code>
-       stay pending until <code>window.__settle()</code>, so the loader can be inspected.</p>
+       stay pending until <code>window.fixture.settle()</code>, so the loader can be inspected.</p>
 
     <div class="fixture">
         <div class="fixture-label">async searchCallback (held until __settle())</div>
@@ -25,9 +25,12 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
 
         const pending = [];
-        window.__settle = () => { while (pending.length) pending.shift()(); };
+        window.fixture.settle = () => { while (pending.length) pending.shift()(); };
         const hold = (value) => new Promise((resolve) => pending.push(() => resolve(value)));
 
         customElements.whenDefined('web-multiselect').then(() => {
@@ -37,6 +40,8 @@
             add.options = [{ value: 'a', label: 'Alpha' }];
             add.beforeAddCallback = ({ value }) => hold({ value, label: value });
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

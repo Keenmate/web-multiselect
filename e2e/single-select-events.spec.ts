@@ -1,6 +1,6 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
-const PAGE = '/test/single-select-events.html';
+const PAGE = 'single-select-events';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -12,7 +12,7 @@ async function openDropdown(p: Locator): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('single-select event semantics', () => {
@@ -21,7 +21,7 @@ test.describe('single-select event semantics', () => {
         await openDropdown(p);
         await p.locator('.ms__option[data-value="apple"]').click();
 
-        const ev = await page.evaluate(() => (window as any).__events);
+        const ev = await page.evaluate(() => (window as any).fixture.eventLog);
         expect(ev.select).toHaveLength(1);
         expect(ev.select[0].selectedValues).toEqual(['apple']);
         expect(ev.deselect).toHaveLength(0);
@@ -41,7 +41,7 @@ test.describe('single-select event semantics', () => {
         await openDropdown(p);
         await p.locator('.ms__option[data-value="banana"]').click();
 
-        const ev = await page.evaluate(() => (window as any).__events);
+        const ev = await page.evaluate(() => (window as any).fixture.eventLog);
 
         // Two 'select' events — one per click. Second is for B.
         expect(ev.select).toHaveLength(2);
@@ -65,10 +65,10 @@ test.describe('single-select event semantics', () => {
         const p = picker(page, 'single');
 
         await page.evaluate(() => {
-            (window as any).__bubbled = { select: [], deselect: [], change: [] };
+            (window as any).fixture.bubbled = { select: [], deselect: [], change: [] };
             const record = (kind: string) => (e: any) => {
                 if (e.target?.tagName !== 'WEB-MULTISELECT') return;
-                (window as any).__bubbled[kind].push({
+                (window as any).fixture.bubbled[kind].push({
                     bubbles: e.bubbles,
                     composed: e.composed
                 });
@@ -85,7 +85,7 @@ test.describe('single-select event semantics', () => {
         await p.locator('.ms__option[data-value="apple"]').click();
         await p.locator('.ms__input-clear').click();
 
-        const bubbled = await page.evaluate(() => (window as any).__bubbled);
+        const bubbled = await page.evaluate(() => (window as any).fixture.bubbled);
 
         expect(bubbled.select).toHaveLength(1);
         expect(bubbled.select[0]).toEqual({ bubbles: true, composed: false });
@@ -113,7 +113,7 @@ test.describe('single-select event semantics', () => {
         // Dropdown closes on the confirming click.
         await expect(p.locator('.ms__dropdown')).toBeHidden();
 
-        const ev = await page.evaluate(() => (window as any).__events);
+        const ev = await page.evaluate(() => (window as any).fixture.eventLog);
         expect(ev.select).toHaveLength(1);
         expect(ev.deselect).toHaveLength(0);
         expect(ev.change).toHaveLength(1);

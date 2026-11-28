@@ -26,6 +26,7 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         const items = [
             { value: 'apple',  label: 'Apple' },
@@ -42,6 +43,8 @@
             document.getElementById('counter-cb').getCounterCallback = ({ count }) =>
                 count === 1 ? '1 item' : `${count} items`;
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

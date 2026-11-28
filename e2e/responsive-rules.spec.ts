@@ -1,4 +1,4 @@
-import { test, expect, devices, Page, Locator } from './fixtures';
+import { test, expect, devices, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Responsive rules (core SPEC §6.7) on web-multiselect.
@@ -16,7 +16,7 @@ import { test, expect, devices, Page, Locator } from './fixtures';
  *   `breakpoint` axis (capability over width: the device stays `desktop`).
  */
 
-const PAGE = '/test/responsive.html';
+const PAGE = 'responsive';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -42,7 +42,7 @@ test.describe('phone viewport', () => {
     test.use(PHONE);
 
     test('a per-tag page rule applies to a picker with no own value', async ({ page }) => {
-        await page.goto(PAGE);
+        await loadFixture(page, PAGE);
         expect(await prop(page, 'page', 'presentation')).toBe('floating');
         expect(await prop(page, 'page', 'badgesDisplayMode')).toBe('count');
 
@@ -58,7 +58,7 @@ test.describe('phone viewport', () => {
     });
 
     test('an attribute on the instance beats the page rule', async ({ page }) => {
-        await page.goto(PAGE);
+        await loadFixture(page, PAGE);
         expect(await prop(page, 'attr', 'presentation')).toBe('auto');
         expect(await prop(page, 'attr', 'badgesDisplayMode')).toBe('partial');
 
@@ -68,7 +68,7 @@ test.describe('phone viewport', () => {
     });
 
     test('the instance responsive map beats its own attribute', async ({ page }) => {
-        await page.goto(PAGE);
+        await loadFixture(page, PAGE);
         expect(await prop(page, 'inst', 'presentation')).toBe('fullscreen');
         // keys the instance map does not name still come from the page rule
         expect(await prop(page, 'inst', 'badgesDisplayMode')).toBe('count');
@@ -80,7 +80,7 @@ test.describe('phone viewport', () => {
     });
 
     test('device axis beats the breakpoint axis on the same key; the old map shape is ignored', async ({ page }) => {
-        await page.goto(PAGE);
+        await loadFixture(page, PAGE);
         // Pixel 7: deviceClass mobile AND breakpoint mobile → device entry wins
         expect(await prop(page, 'axes', 'badgesDisplayMode')).toBe('partial');
         // `{ mobile: … }` (no axis) is ignored → the page rule's `floating` stays
@@ -88,7 +88,7 @@ test.describe('phone viewport', () => {
     });
 
     test('a property assignment becomes explicit and beats the page rule', async ({ page }) => {
-        await page.goto(PAGE);
+        await loadFixture(page, PAGE);
         expect(await prop(page, 'page', 'badgesDisplayMode')).toBe('count');
         await page.evaluate(() => { (document.getElementById('page') as any).badgesDisplayMode = 'compact'; });
         expect(await prop(page, 'page', 'badgesDisplayMode')).toBe('compact');
@@ -97,7 +97,7 @@ test.describe('phone viewport', () => {
 
 test.describe('desktop viewport', () => {
     test('the mobile-only page rule adds nothing', async ({ page }) => {
-        await page.goto(PAGE);
+        await loadFixture(page, PAGE);
         expect(await prop(page, 'page', 'presentation')).toBe('auto');
         expect(await prop(page, 'page', 'badgesDisplayMode')).toBe('badges');
         expect(await prop(page, 'inst', 'presentation')).toBe('floating');
@@ -106,7 +106,7 @@ test.describe('desktop viewport', () => {
 
     test('a narrowed desktop window hits the breakpoint axis, not the device axis', async ({ page }) => {
         await page.setViewportSize({ width: 700, height: 800 });
-        await page.goto(PAGE);
+        await loadFixture(page, PAGE);
         await expect.poll(() => prop(page, 'axes', 'badgesDisplayMode')).toBe('compact');
         // device stays desktop → the device.mobile page rule does not apply
         expect(await prop(page, 'page', 'presentation')).toBe('auto');

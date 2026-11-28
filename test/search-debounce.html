@@ -10,7 +10,7 @@
 </head>
 <body>
     <h1>search debounce</h1>
-    <p>Targeted by <code>e2e/search-debounce.spec.ts</code>. Each instance has an async <code>searchCallback</code> that counts how many times it's invoked, exposed on <code>window.__calls</code>.</p>
+    <p>Targeted by <code>e2e/search-debounce.spec.ts</code>. Each instance has an async <code>searchCallback</code> that counts how many times it's invoked, exposed on <code>window.fixture.callCounts</code>.</p>
 
     <div class="fixture">
         <div class="fixture-label">no debounce (search-debounce default 0)</div>
@@ -24,12 +24,15 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
-        window.__calls = { 'ms-immediate': 0, 'ms-debounced': 0 };
+        ensureFixtureHooks();
+
+        window.fixture.callCounts = { 'ms-immediate': 0, 'ms-debounced': 0 };
 
         function makeCallback(id) {
             return async ({ term }) => {
-                window.__calls[id] += 1;
+                window.fixture.callCounts[id] += 1;
                 // Resolve quickly with a single synthetic result for the term.
                 return term ? [{ value: term, label: term.toUpperCase() }] : [];
             };
@@ -39,6 +42,8 @@
             document.getElementById('ms-immediate').searchCallback = makeCallback('ms-immediate');
             document.getElementById('ms-debounced').searchCallback = makeCallback('ms-debounced');
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

@@ -59,6 +59,7 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         const items = [
             { value: 'a1', label: 'Apple',  group: 'Fruits' },
@@ -97,6 +98,8 @@
                         ? `<span class="js-custom-count">${ctx.selectedCount}/${ctx.selectableCount}</span>`
                         : '');
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

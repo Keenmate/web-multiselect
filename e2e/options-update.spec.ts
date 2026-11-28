@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * In-place `options` update + `refresh()`.
@@ -17,7 +17,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * Fixture: test/options-update.html.
  */
 
-const PAGE = '/test/options-update.html';
+const PAGE = 'options-update';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -33,7 +33,7 @@ function optionByValue(p: Locator, value: string): Locator {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('in-place options update keeps the dropdown open', () => {

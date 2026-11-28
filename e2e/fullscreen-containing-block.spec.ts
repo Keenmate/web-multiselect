@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Fullscreen overlay + a fixed-positioning containing block.
@@ -16,7 +16,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * the overlay on any device, so this runs under the default desktop project.
  */
 
-const PAGE = '/test/fullscreen-containing-block.html';
+const PAGE = 'fullscreen-containing-block';
 const WARN_TAG = 'the full-screen sheet is trapped in';
 
 function picker(page: Page, id: string): Locator {
@@ -27,7 +27,7 @@ test('warns once, pointing at the culprit, when a transformed ancestor mis-ancho
     const warnings: string[] = [];
     page.on('console', (msg) => { if (msg.type() === 'warning') warnings.push(msg.text()); });
 
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     const p = picker(page, 'fs-transform');
     // The --fullscreen modifier is the presentation mode (persists when closed); --visible
     // is the open flag, so the open sheet is the compound of the two.
@@ -53,7 +53,7 @@ test('stays silent when the ancestor is a plain box (sheet anchors to the viewpo
     const warnings: string[] = [];
     page.on('console', (msg) => { if (msg.type() === 'warning') warnings.push(msg.text()); });
 
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     const p = picker(page, 'fs-plain');
     await p.locator('.ms__input').click();
     await expect(p.locator('.ms__dropdown--fullscreen.ms__dropdown--visible')).toBeVisible();

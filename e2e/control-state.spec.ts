@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Control-level `disabled` / `readonly` (rulebook D-NC-16). Disabled: no interaction, not
@@ -6,13 +6,13 @@ import { test, expect, Page, Locator } from './fixtures';
  * `isEffectivelyDisabled` → `disabledChanged`). Readonly: no selection change and no
  * dropdown, but focusable and submitted.
  */
-const PAGE = '/test/control-state.html';
+const PAGE = 'control-state';
 const ms = (page: Page, id: string): Locator => page.locator(`#${id}`);
 const formData = (page: Page): Promise<Record<string, string>> =>
     page.evaluate(() => Object.fromEntries(new FormData(document.getElementById('form') as HTMLFormElement) as any));
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await page.waitForFunction(() => (document.getElementById('ms-readonly') as any)?.selectedOptions?.length === 1);
 });
 

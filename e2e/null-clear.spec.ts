@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Verification gate for the core null-clear contract migration (rc12): the element
@@ -13,7 +13,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * full control over the set→clear sequence.
  */
 
-const PAGE = '/test/placeholder.html'; // loads /src/index.ts → registers the element
+const PAGE = 'placeholder'; // loads /src/index.ts → registers the element
 
 function placeholder(p: Locator): Promise<string | null> {
     return p.locator('.ms__input').getAttribute('placeholder');
@@ -40,7 +40,7 @@ const FRUIT = [
 ];
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // ── update path (on: 'update') — cleared null forwarded verbatim ────────────────

@@ -100,6 +100,9 @@
 
     <script type="module">
         import { normalizeSearchText } from '/src/index.ts';
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
 
         const fruits = [
             { value: 'apple',      label: 'Apple' },
@@ -132,8 +135,8 @@
             // sb-index: 2000 items with a counting getSearchValueCallback, so the spec can assert
             // each item's search value is prepared once, not on every keystroke.
             const indexed = document.getElementById('sb-index');
-            window.__searchValueCalls = 0;
-            indexed.getSearchValueCallback = ({ option }) => { window.__searchValueCalls++; return option.label; };
+            window.fixture.searchValueCalls = 0;
+            indexed.getSearchValueCallback = ({ option }) => { window.fixture.searchValueCalls++; return option.label; };
             indexed.options = Array.from({ length: 2000 }, (_, i) => ({ value: String(i), label: `Položka ${i}` }));
 
             // hl-html: HTML labels — the highlight must not split an entity or a tag.
@@ -168,14 +171,14 @@
                 { value: 'pr', label: 'Praha', zip: '110 00' }
             ];
             const cb = document.getElementById('sm-callback');
-            window.__entriesRefs = [];
-            window.__callbackTerms = [];
+            window.fixture.entriesRefs = [];
+            window.fixture.callbackTerms = [];
             cb.getSearchValueCallback = ({ option: c }) => ({ title: normalizeSearchText(c.label), zip: c.zip.replace(/\s/g, '') });
             cb.getSearchTermCallback = ({ term: t, target }) =>
                 target === 'callback' ? { zip: t.replace(/\s/g, ''), text: normalizeSearchText(t) } : t;
             cb.searchCallback = ({ term, entries }) => {
-                window.__entriesRefs.push(entries);
-                window.__callbackTerms.push(term);
+                window.fixture.entriesRefs.push(entries);
+                window.fixture.callbackTerms.push(term);
                 return entries
                     .filter(e => e.searchValue.zip.startsWith(term.zip) || e.searchValue.title.includes(term.text))
                     .map(e => e.data);
@@ -204,9 +207,9 @@
 
             // min-len picker tracks calls so the spec can assert it didn't fire below threshold.
             const minLen = document.getElementById('min-len');
-            window.__minLenCalls = [];
+            window.fixture.minLenCalls = [];
             minLen.searchCallback = async ({ term }) => {
-                window.__minLenCalls.push(term);
+                window.fixture.minLenCalls.push(term);
                 return fruits.filter(f => f.label.toLowerCase().includes(term.toLowerCase()));
             };
 
@@ -222,6 +225,8 @@
                 label: `Item ${String(i).padStart(2, '0')}`
             }));
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

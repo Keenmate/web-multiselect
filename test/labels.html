@@ -43,6 +43,7 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         // Two groups of 10 → 20 options; preselect all of A (10) + 4 of B = 14 selected.
         const items = [];
@@ -72,6 +73,8 @@
                 loc.setSelected(locItems.map(o => o.value));
             }
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

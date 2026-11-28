@@ -58,6 +58,7 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         const items = [
             { value: 'apple',  label: 'Apple',  icon: '🍎', subtitle: 'A red fruit' },
@@ -99,6 +100,8 @@
             ctxEl.renderOptionContentCallback = (ctx) => out('js-ctx-opt', ctx) + `<i class="js-ctx-optdis">${ctx.isOptionDisabled}</i>`;
             ctxEl.renderBadgeContentCallback = (ctx) => out('js-ctx-badge', ctx);
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

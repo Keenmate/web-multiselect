@@ -1,6 +1,6 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
-const PAGE = '/test/custom-rendering.html';
+const PAGE = 'custom-rendering';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -17,7 +17,7 @@ async function select(p: Locator, value: string): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('renderOptionContentCallback overrides option markup', async ({ page }) => {

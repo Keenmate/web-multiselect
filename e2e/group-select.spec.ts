@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * E2E for flat-group cascade selection (group-select-mode="cascade"). The group
@@ -10,7 +10,7 @@ import { test, expect, Page, Locator } from './fixtures';
  *   Vegetables: Carrot (v1), Beet (v2), Kale (v3)
  */
 
-const PAGE = '/test/groups.html';
+const PAGE = 'groups';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -31,7 +31,7 @@ async function typeQuery(p: Locator, q: string): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('clicking an unchecked group header selects all its members (group not a value)', async ({ page }) => {
@@ -95,12 +95,12 @@ test('one change event fires per header toggle (single commit)', async ({ page }
     await openDropdown(p);
 
     await p.evaluate((el: any) => {
-        (window as any).__changes = 0;
-        el.addEventListener('change', () => { (window as any).__changes++; });
+        (window as any).fixture.changes = 0;
+        el.addEventListener('change', () => { (window as any).fixture.changes++; });
     });
     await groupLabel(p, 'Fruits').click();
 
-    expect(await page.evaluate(() => (window as any).__changes)).toBe(1);
+    expect(await page.evaluate(() => (window as any).fixture.changes)).toBe(1);
 });
 
 test('cascade acts on the visible (filtered) members only', async ({ page }) => {

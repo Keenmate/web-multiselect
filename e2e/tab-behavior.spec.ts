@@ -1,11 +1,11 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * tab-behavior (what Tab / Shift+Tab selects before focus moves on) and the single-select
  * default of keep-search-on-close (cleared), in a form-like page.
  */
 
-const PAGE = '/test/tab-behavior.html';
+const PAGE = 'tab-behavior';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -16,7 +16,7 @@ function input(p: Locator): Locator {
 }
 
 async function events(page: Page, id: string): Promise<{ select: string[][]; change: string[][] }> {
-    return page.evaluate((key) => (window as any).__events[key], id);
+    return page.evaluate((key) => (window as any).fixture.eventLog[key], id);
 }
 
 async function selectedValues(p: Locator): Promise<string[]> {
@@ -31,7 +31,7 @@ async function tabInto(page: Page, fromId: string, p: Locator): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await page.waitForFunction(() => (document.getElementById('tb-single') as any)?.options?.length === 5
         && (document.getElementById('tb-long-virtual') as any)?.selectedOptions?.length === 1);
 });

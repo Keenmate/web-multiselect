@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, getRenderedContrast, getRelativeLuminance, getRgbaColors, loadFixture } from './fixtures';
 
 /**
  * Basic dark-mode contrast checks.
@@ -18,7 +18,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * Fixture: test/dark-mode.html.
  */
 
-const PAGE = '/test/dark-mode.html';
+const PAGE = 'dark-mode';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -32,99 +32,8 @@ function options(p: Locator): Locator {
     return p.locator('.ms__option');
 }
 
-/**
- * Parse a computed-style color string into [r, g, b, a] (0-255 RGB, 0-1 alpha).
- * Handles `rgb(...)` / `rgba(...)` and the modern `color(srgb r g b / a)` form that
- * Chrome returns for `color-mix()` results.
- */
-function parseColor(s: string): [number, number, number, number] {
-    const rgbMatch = s.match(/rgba?\(\s*([\d.]+)\s*,?\s*([\d.]+)\s*,?\s*([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)/);
-    if (rgbMatch) {
-        return [Number(rgbMatch[1]), Number(rgbMatch[2]), Number(rgbMatch[3]), rgbMatch[4] !== undefined ? Number(rgbMatch[4]) : 1];
-    }
-    const srgbMatch = s.match(/color\(\s*srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\s*\)/);
-    if (srgbMatch) {
-        return [
-            Math.round(Number(srgbMatch[1]) * 255),
-            Math.round(Number(srgbMatch[2]) * 255),
-            Math.round(Number(srgbMatch[3]) * 255),
-            srgbMatch[4] !== undefined ? Number(srgbMatch[4]) : 1
-        ];
-    }
-    throw new Error(`Unparseable color: ${s}`);
-}
-
-/** Composite `fg` over `bg` (both 0-255 RGB(A)) using normal alpha blending. */
-function compositeOver(fg: [number, number, number, number], bg: [number, number, number, number]): [number, number, number] {
-    const a = fg[3];
-    return [
-        Math.round(fg[0] * a + bg[0] * (1 - a)),
-        Math.round(fg[1] * a + bg[1] * (1 - a)),
-        Math.round(fg[2] * a + bg[2] * (1 - a))
-    ];
-}
-
-/** WCAG 2.1 relative luminance of an [r, g, b] color (0-255). */
-function relativeLuminance(rgb: [number, number, number]): number {
-    const [r, g, b] = rgb.map(c => {
-        const s = c / 255;
-        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-/** WCAG contrast ratio between two [r, g, b] colors. */
-function contrastRatio(a: [number, number, number], b: [number, number, number]): number {
-    const la = relativeLuminance(a);
-    const lb = relativeLuminance(b);
-    const [lighter, darker] = la > lb ? [la, lb] : [lb, la];
-    return (lighter + 0.05) / (darker + 0.05);
-}
-
-/**
- * Computed colors as `rgba(…)`. The contract's formulas (`color-mix(in oklch, …)`, relative
- * colors) serialize as `oklch(…)` / `color(srgb …)`; painting one pixel on a canvas converts any
- * CSS color to 8-bit sRGB.
- */
-function toRgba(scope: Locator, colors: string[]): Promise<string[]> {
-    return scope.evaluate((_el, list) => {
-        const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
-        return list.map((c) => {
-            ctx.clearRect(0, 0, 1, 1);
-            ctx.fillStyle = c;
-            ctx.fillRect(0, 0, 1, 1);
-            const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
-            return `rgba(${r}, ${g}, ${b}, ${a / 255})`;
-        });
-    }, colors);
-}
-
-/**
- * Read the effective text-over-rendered-background contrast of a hovered/focused option.
- * Composites the option's (possibly semi-transparent) background over the dropdown's
- * background so we measure what the eye actually sees, not just the inline color values.
- */
-async function measureOptionContrast(option: Locator, dropdown: Locator): Promise<number> {
-    const [optionStyles, dropdownBg] = await Promise.all([
-        option.evaluate(el => {
-            const cs = getComputedStyle(el);
-            return { color: cs.color, bg: cs.backgroundColor };
-        }),
-        dropdown.evaluate(el => getComputedStyle(el).backgroundColor)
-    ]);
-    const [color, bg, ddBg] = await toRgba(option, [optionStyles.color, optionStyles.bg, dropdownBg]);
-    const text = parseColor(color);
-    const optionBg = parseColor(bg);
-    const baseBg = parseColor(ddBg);
-    // Composite option bg over dropdown bg (handles semi-transparent option highlights),
-    // then composite text over the result (handles semi-transparent text, rare but possible).
-    const effectiveBg = compositeOver(optionBg, baseBg);
-    const effectiveText = compositeOver(text, [...effectiveBg, 1]);
-    return contrastRatio(effectiveText, effectiveBg);
-}
-
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('option hover state stays readable on a dark page', async ({ page }) => {
@@ -135,7 +44,7 @@ test('option hover state stays readable on a dark page', async ({ page }) => {
     const firstOption = options(p).first();
     await firstOption.hover();
 
-    const ratio = await measureOptionContrast(firstOption, p.locator('.ms__dropdown'));
+    const ratio = await getRenderedContrast(firstOption);
     // WCAG AA for non-text UI components is 3:1. Body-text AA is 4.5:1.
     // Hover state should clear the lower bar; if it doesn't, the option is illegible.
     expect(ratio, `hover contrast ratio was ${ratio.toFixed(2)}:1 — needs at least 3:1`).toBeGreaterThanOrEqual(3);
@@ -157,7 +66,7 @@ test('option hover stays readable when only the page declares color-scheme: dark
     const firstOption = options(p).first();
     await firstOption.hover();
 
-    const ratio = await measureOptionContrast(firstOption, p.locator('.ms__dropdown'));
+    const ratio = await getRenderedContrast(firstOption);
     expect(ratio, `hover contrast ratio was ${ratio.toFixed(2)}:1 — needs at least 3:1`).toBeGreaterThanOrEqual(3);
 });
 
@@ -174,7 +83,7 @@ test('option hover state stays readable with only minimal dark-theme overrides',
     const firstOption = options(p).first();
     await firstOption.hover();
 
-    const ratio = await measureOptionContrast(firstOption, p.locator('.ms__dropdown'));
+    const ratio = await getRenderedContrast(firstOption);
     expect(ratio, `hover contrast ratio was ${ratio.toFixed(2)}:1 — needs at least 3:1`).toBeGreaterThanOrEqual(3);
 });
 
@@ -189,7 +98,7 @@ test('keyboard-focused option stays readable on a dark page', async ({ page }) =
     const focused = p.locator('.ms__option--focused');
     await expect(focused).toHaveCount(1);
 
-    const ratio = await measureOptionContrast(focused, p.locator('.ms__dropdown'));
+    const ratio = await getRenderedContrast(focused);
     expect(ratio, `keyboard-focused contrast ratio was ${ratio.toFixed(2)}:1 — needs at least 3:1`).toBeGreaterThanOrEqual(3);
 });
 
@@ -205,7 +114,7 @@ test('selected option stays readable on a dark page', async ({ page }) => {
     const selected = p.locator('.ms__option--selected').first();
     await expect(selected).toHaveCount(1);
 
-    const ratio = await measureOptionContrast(selected, p.locator('.ms__dropdown'));
+    const ratio = await getRenderedContrast(selected);
     expect(ratio, `selected contrast ratio was ${ratio.toFixed(2)}:1 — needs at least 3:1`).toBeGreaterThanOrEqual(3);
 });
 
@@ -219,20 +128,19 @@ test('selected option stays readable on a dark page', async ({ page }) => {
 // If the dark-mode.css selectors don't fire, the picker renders light and the
 // "is rendering dark" assertion fails — that's the regression gate.
 
-const SIGNALS_PAGE = '/test/dark-mode-signals.html';
+const SIGNALS_PAGE = 'dark-mode-signals';
 
 /** Returns the relative luminance (0-1) of the rendered input background. */
 async function inputBgLuminance(p: Locator): Promise<number> {
     // The field background lives on the wrapper shell (the <input> itself is transparent).
     const wrapper = p.locator('.ms__input-wrapper');
-    const [bgString] = await toRgba(wrapper, [await wrapper.evaluate(el => getComputedStyle(el).backgroundColor)]);
-    const [r, g, b] = parseColor(bgString);
-    return relativeLuminance([r, g, b]);
+    const [bgString] = await getRgbaColors(wrapper, [await wrapper.evaluate(el => getComputedStyle(el).backgroundColor)]);
+    return getRelativeLuminance(bgString);
 }
 
 test.describe('framework class + per-instance signals', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto(SIGNALS_PAGE);
+        await loadFixture(page, SIGNALS_PAGE);
     });
 
     test('per-instance data-theme="dark" forces the host to render dark on a light page', async ({ page }) => {
@@ -294,7 +202,7 @@ test.describe('framework class + per-instance signals', () => {
         const firstOption = options(p).first();
         await firstOption.hover();
 
-        const ratio = await measureOptionContrast(firstOption, p.locator('.ms__dropdown'));
+        const ratio = await getRenderedContrast(firstOption);
         expect(ratio, `hover contrast was ${ratio.toFixed(2)}:1 — needs at least 3:1`).toBeGreaterThanOrEqual(3);
     });
 });

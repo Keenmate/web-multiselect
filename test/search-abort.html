@@ -10,7 +10,7 @@
 </head>
 <body>
     <h1>search abort</h1>
-    <p>Targeted by <code>e2e/search-abort.spec.ts</code>. The <code>searchCallback</code> resolves after a delay and rejects with an <code>AbortError</code> when its <code>AbortSignal</code> fires; <code>window.__aborted</code> counts cancellations.</p>
+    <p>Targeted by <code>e2e/search-abort.spec.ts</code>. The <code>searchCallback</code> resolves after a delay and rejects with an <code>AbortError</code> when its <code>AbortSignal</code> fires; <code>window.fixture.aborted</code> counts cancellations.</p>
 
     <div class="fixture">
         <div class="fixture-label">async searchCallback wired to AbortSignal (no debounce)</div>
@@ -19,22 +19,25 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
-        window.__aborted = 0;
-        window.__started = 0; // requests made
-        // window.__searchDelay overrides the 300 ms delay per test.
+        ensureFixtureHooks();
+
+        window.fixture.aborted = 0;
+        window.fixture.started = 0; // requests made
+        // window.fixture.searchDelay overrides the 300 ms delay per test.
 
         // Resolve after `delay` ms, but reject early (and count) if the signal aborts.
         function slowSearch({ term, signal }) {
-            window.__started += 1;
+            window.fixture.started += 1;
             return new Promise((resolve, reject) => {
                 const timer = setTimeout(() => {
                     resolve(term ? [{ value: term, label: term.toUpperCase() }] : []);
-                }, window.__searchDelay ?? 300);
+                }, window.fixture.searchDelay ?? 300);
 
                 signal?.addEventListener('abort', () => {
                     clearTimeout(timer);
-                    window.__aborted += 1;
+                    window.fixture.aborted += 1;
                     reject(new DOMException('Aborted', 'AbortError'));
                 });
             });
@@ -43,6 +46,8 @@
         customElements.whenDefined('web-multiselect').then(() => {
             document.getElementById('ms-abort').searchCallback = slowSearch;
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

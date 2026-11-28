@@ -27,7 +27,8 @@
 
     <script>
         // Runs while the tag is still undefined: plain own properties on HTMLElement instances.
-        window.__definedBeforeScript = !!customElements.get('web-multiselect');
+        // The page makes window.fixture itself; markFixtureReady() adds the recorder lists to it.
+        window.fixture = { definedBeforeScript: !!customElements.get('web-multiselect') };
         const items = [
             { value: 'apple',  label: 'Apple' },
             { value: 'banana', label: 'Banana' },
@@ -39,6 +40,9 @@
     </script>
     <script type="module">
         import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        markFixtureReady();
     </script>
 </body>
 </html>

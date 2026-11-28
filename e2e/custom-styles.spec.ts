@@ -1,6 +1,6 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
-const PAGE = '/test/custom-styles.html';
+const PAGE = 'custom-styles';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -18,7 +18,7 @@ function borderColor(p: Locator): Promise<string> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // Border color transitions over 0.15s, so poll rather than reading a single frame.
@@ -98,6 +98,6 @@ test('dev-mode lint: custom CSS setting an unknown --ms-* variable warns once, w
     expect(warnings[0]).toContain('--ms-input-border-color');
     // A refresh with the same variable doesn't repeat it.
     await p.evaluate(el => el.setAttribute('custom-styles', ':host { --ms-input-border-colour: blue; }'));
-    await page.waitForTimeout(100);
+    await page.waitForTimeout(100); // absence: a repeated warning would have been logged by now
     expect(warnings.length).toBe(1);
 });

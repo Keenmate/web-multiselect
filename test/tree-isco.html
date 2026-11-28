@@ -24,6 +24,7 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         // path "2.22.221.2211"; selectable = only the 4-digit unit groups (leaves)
         const isco = await (await fetch('/examples-data/isco08.json')).json();
@@ -36,6 +37,8 @@
         };
         el.getBadgeTooltipCallback = ({ option }) => option.fullTitle || option.label;
         el.options = isco;
+
+        markFixtureReady();
     </script>
 </body>
 </html>

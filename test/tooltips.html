@@ -101,6 +101,7 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         const items = [
             { value: 'apple',  label: 'Apple',  description: 'A red fruit' },
@@ -134,6 +135,8 @@
             maxTt.getOptionTooltipCallback = ({ option }) =>
                 `${option.label} — ${option.description}, a long sentence that must wrap well past one hundred and twenty pixels`;
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

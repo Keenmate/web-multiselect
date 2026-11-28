@@ -1,6 +1,6 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
-const PAGE = '/test/action-buttons.html';
+const PAGE = 'action-buttons';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -12,7 +12,7 @@ async function openDropdown(p: Locator): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('built-in actions', () => {
@@ -50,7 +50,7 @@ test.describe('custom action', () => {
         await openDropdown(p);
 
         await p.locator('.ms__action-btn.js-custom').click();
-        const clicks = await page.evaluate(() => (window as any).__customClicks);
+        const clicks = await page.evaluate(() => (window as any).fixture.customClicks);
         expect(clicks).toBe(1);
     });
 });
@@ -100,7 +100,7 @@ test.describe('action context', () => {
         // drives the picker via d.controller.setSelected(..., { notify: true }).
         await p.locator('.ms__action-btn.js-ctx').click();
 
-        const seen = await page.evaluate(() => (window as any).__ctxSeen);
+        const seen = await page.evaluate(() => (window as any).fixture.ctxSeen);
         expect(seen).toMatchObject({
             selectedCount: 0,
             optionCount: 8,
@@ -129,7 +129,7 @@ test.describe('per-item callbacks fire on bulk operations', () => {
 
         await p.locator('.ms__action-btn[data-action="select-all"]').click();
 
-        const selected = await page.evaluate(() => (window as any).__trackerSelected);
+        const selected = await page.evaluate(() => (window as any).fixture.trackerSelected);
         // Assert the payload, not just the fire count — a length-only check passes
         // on 8 `undefined`s, which is exactly how a stale handler signature hides.
         expect([...selected].sort()).toEqual(
@@ -143,10 +143,10 @@ test.describe('per-item callbacks fire on bulk operations', () => {
 
         await p.locator('.ms__action-btn[data-action="select-all"]').click();
         // Reset counter so we only measure clear-selection's contribution.
-        await page.evaluate(() => { (window as any).__trackerDeselected = []; });
+        await page.evaluate(() => { (window as any).fixture.trackerDeselected = []; });
         await p.locator('.ms__action-btn[data-action="clear-selection"]').click();
 
-        const deselected = await page.evaluate(() => (window as any).__trackerDeselected);
+        const deselected = await page.evaluate(() => (window as any).fixture.trackerDeselected);
         expect([...deselected].sort()).toEqual(
             Array.from({ length: 8 }, (_, i) => `item-${i}`).sort()
         );
@@ -188,8 +188,8 @@ test.describe('interaction model (core action items)', () => {
         const p = picker(page, 'interaction');
         await openDropdown(p);
         await p.locator('.ms__action-btn[data-id="export"]').click();
-        await expect.poll(() => page.evaluate(() => (window as any).__im.log)).toEqual(['before:custom', 'onClick', 'onAction:custom', 'event:custom']);
-        const [seen] = await page.evaluate(() => (window as any).__im.details);
+        await expect.poll(() => page.evaluate(() => (window as any).fixture.im.log)).toEqual(['before:custom', 'onClick', 'onAction:custom', 'event:custom']);
+        const [seen] = await page.evaluate(() => (window as any).fixture.im.details);
         expect(seen.json).toMatchObject({ action: 'custom', id: 'export', source: 'action-buttons', dataset: {}, selectedCount: 0, optionCount: 8 });
         // controller / element are non-enumerable: present on the detail, absent from JSON.
         expect(seen.hasController).toBe(true);
@@ -203,8 +203,8 @@ test.describe('interaction model (core action items)', () => {
         const p = picker(page, 'interaction');
         await openDropdown(p);
         await p.locator('.ms__action-btn[data-action="select-all"]').click();
-        await expect.poll(() => page.evaluate(() => (window as any).__im.details.length)).toBe(1);
-        const [seen] = await page.evaluate(() => (window as any).__im.details);
+        await expect.poll(() => page.evaluate(() => (window as any).fixture.im.details.length)).toBe(1);
+        const [seen] = await page.evaluate(() => (window as any).fixture.im.details);
         expect(seen.json.action).toBe('select-all');
         expect(seen.selectedAtEvent).toBe(8);
         expect(seen.json.selectedCount).toBe(8);
@@ -212,11 +212,11 @@ test.describe('interaction model (core action items)', () => {
 
     test('beforeActionCallback returning false cancels the event and the built-in', async ({ page }) => {
         const p = picker(page, 'interaction');
-        await page.evaluate(() => { (window as any).__im.vetoBuiltIns = true; });
+        await page.evaluate(() => { (window as any).fixture.im.vetoBuiltIns = true; });
         await openDropdown(p);
         await p.locator('.ms__action-btn[data-action="select-all"]').click();
-        await page.waitForTimeout(50);
-        expect(await page.evaluate(() => (window as any).__im.log)).toEqual(['before:select-all']);
+        await page.waitForTimeout(50); // absence: a vetoed action would have run (onClick, onAction, event) by now
+        expect(await page.evaluate(() => (window as any).fixture.im.log)).toEqual(['before:select-all']);
         expect(await p.evaluate((el: any) => el.selectedValue)).toEqual([]);
     });
 
@@ -224,8 +224,8 @@ test.describe('interaction model (core action items)', () => {
         const p = picker(page, 'interaction');
         await openDropdown(p);
         await p.locator('.ms__option[data-value="item-2"] .js-row-btn').click();
-        await expect.poll(() => page.evaluate(() => (window as any).__im.details.length)).toBe(1);
-        const [seen] = await page.evaluate(() => (window as any).__im.details);
+        await expect.poll(() => page.evaluate(() => (window as any).fixture.im.details.length)).toBe(1);
+        const [seen] = await page.evaluate(() => (window as any).fixture.im.details);
         expect(seen.json).toMatchObject({ action: 'custom', id: 'edit', source: 'option', dataset: { kind: 'row' }, option: { value: 'item-2' } });
         expect(await p.evaluate((el: any) => el.selectedValue)).toEqual([]);
     });

@@ -1,11 +1,11 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * `required` + `min-selected-count` / `max-selected-count` form validity through core (SPEC §6.6, C-CA-41)
  * (fixture: test/required-validity.html).
  */
 
-const PAGE = '/test/required-validity.html';
+const PAGE = 'required-validity';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -22,7 +22,7 @@ const setSelected = (p: Locator, values: string[]) =>
     p.evaluate(async (el: any, v) => { el.setSelected(v); await el.whenSettled(); }, values);
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await expect(picker(page, 'fsreq')).toHaveAttribute('ready');
 });
 

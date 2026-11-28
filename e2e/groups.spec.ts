@@ -1,6 +1,6 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
-const PAGE = '/test/groups.html';
+const PAGE = 'groups';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -12,7 +12,7 @@ async function openDropdown(p: Locator): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('group-member produces grouped headers + options', async ({ page }) => {

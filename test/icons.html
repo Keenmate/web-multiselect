@@ -31,6 +31,7 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         customElements.whenDefined('web-multiselect').then(() => {
             document.getElementById('ms-own').options = [
@@ -43,6 +44,8 @@
                 { value: 'b', label: 'B' }
             ];
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

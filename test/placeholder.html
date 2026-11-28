@@ -48,6 +48,9 @@
     </div>
     <script type="module">
         import '/src/index.ts';
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
 
         const items = [
             { value: 'apple',  label: 'Apple' },
@@ -63,9 +66,11 @@
             // ph-nodata intentionally stays empty to show the no-data placeholder.
 
             // Expose the data + a batch helper for the live-update tests.
-            window.__items = items;
-            window.__setAttrs = (id, attrs) => document.getElementById(id).setProperties(attrs);
+            window.fixture.items = items;
+            window.fixture.setAttrs = (id, attrs) => document.getElementById(id).setProperties(attrs);
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

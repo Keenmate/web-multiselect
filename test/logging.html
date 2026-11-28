@@ -20,6 +20,9 @@
     <script type="module">
         import '/src/index.ts';
         import { enableLogging, disableLogging, setLogLevel, setCategoryLevel } from '/src/logger.ts';
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
 
         const items = [
             { value: 'apple',  label: 'Apple' },
@@ -31,7 +34,9 @@
         });
 
         // Expose helpers to the test.
-        window.__log = { enableLogging, disableLogging, setLogLevel, setCategoryLevel };
+        window.fixture.log = { enableLogging, disableLogging, setLogLevel, setCategoryLevel };
+
+        markFixtureReady();
     </script>
 </body>
 </html>

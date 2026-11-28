@@ -63,6 +63,7 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         // Deterministic seed: 8 fruits. Stable across runs/machines.
         const fruits = [
@@ -89,6 +90,8 @@
             // value + late-set options; see NOTES.md.)
             document.getElementById('popover-picker').options = fruits;
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

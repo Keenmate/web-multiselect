@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Section 5 — virtual scrolling.
@@ -6,7 +6,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * Fixture: test/virtual-scroll.html. 150 deterministic numbered items.
  */
 
-const PAGE = '/test/virtual-scroll.html';
+const PAGE = 'virtual-scroll';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -18,7 +18,7 @@ async function openDropdown(p: Locator): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('virtual scroll activation', () => {
@@ -91,9 +91,7 @@ test.describe('search resets scroll position', () => {
         // still over the virtual-scroll threshold. "Item 0" matches 100 items
         // (000-099), keeping virtual scroll active.
         await p.locator('.ms__input').fill('Item 0');
-        await page.waitForTimeout(50);
-        const afterSearch = await scroller.evaluate(el => el.scrollTop);
-        expect(afterSearch).toBe(0);
+        await expect.poll(() => scroller.evaluate(el => el.scrollTop)).toBe(0);
     });
 });
 

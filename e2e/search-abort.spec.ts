@@ -1,15 +1,15 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
-const PAGE = '/test/search-abort.html';
+const PAGE = 'search-abort';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
 }
 
-const aborted = (page: Page): Promise<number> => page.evaluate(() => (window as any).__aborted);
+const aborted = (page: Page): Promise<number> => page.evaluate(() => (window as any).fixture.aborted);
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('a newer search aborts the previous in-flight request', async ({ page }) => {
@@ -39,13 +39,13 @@ test('destroying the element aborts the in-flight request', async ({ page }) => 
     // The abort runs in removedCallback() — once the removal is confirmed at the next animation
     // frame. Under a loaded run that frame can come later than the fixture's 300 ms delay, so the
     // request resolved first and there was nothing left to abort: keep it in flight longer.
-    await page.evaluate(() => { (window as any).__searchDelay = 10_000; });
+    await page.evaluate(() => { (window as any).fixture.searchDelay = 10_000; });
     const p = picker(page, 'ms-abort');
     await p.locator('.ms__input').click();
     await p.locator('.ms__input').type('a', { delay: 0 });
 
     // Remove the element while the request is still in flight → its signal should abort.
-    await expect.poll(() => page.evaluate(() => (window as any).__started)).toBe(1);
+    await expect.poll(() => page.evaluate(() => (window as any).fixture.started)).toBe(1);
     await p.evaluate((el) => el.remove());
     await expect.poll(() => aborted(page)).toBe(1);
 });

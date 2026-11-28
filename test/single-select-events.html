@@ -25,6 +25,9 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
 
         const fruits = [
             { value: 'apple',  label: 'Apple' },
@@ -36,11 +39,13 @@
             const el = document.getElementById('single');
             el.options = fruits;
 
-            window.__events = { select: [], deselect: [], change: [] };
-            el.addEventListener('select',   e => window.__events.select.push(e.detail));
-            el.addEventListener('deselect', e => window.__events.deselect.push(e.detail));
-            el.addEventListener('change',   e => window.__events.change.push(e.detail));
+            window.fixture.eventLog = { select: [], deselect: [], change: [] };
+            el.addEventListener('select',   e => window.fixture.eventLog.select.push(e.detail));
+            el.addEventListener('deselect', e => window.fixture.eventLog.deselect.push(e.detail));
+            el.addEventListener('change',   e => window.fixture.eventLog.change.push(e.detail));
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

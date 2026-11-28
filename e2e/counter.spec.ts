@@ -1,6 +1,6 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
-const PAGE = '/test/counter.html';
+const PAGE = 'counter';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -14,7 +14,7 @@ async function select(p: Locator, ...values: string[]): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('show-counter displays a badge next to the toggle when count > 0', async ({ page }) => {

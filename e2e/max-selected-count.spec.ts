@@ -1,8 +1,8 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /** `max-selected-count` — a limit on the user's picks (fixture: test/max-selected-count.html). */
 
-const PAGE = '/test/max-selected-count.html';
+const PAGE = 'max-selected-count';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -20,7 +20,7 @@ async function pick(p: Locator, labels: string[]): Promise<void> {
 const selected = (p: Locator) => p.evaluate((el: any) => el.selectedValue);
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await expect(picker(page, 'limit').locator('.ms__input')).toHaveAttribute('placeholder', 'Select up to 5 more');
 });
 

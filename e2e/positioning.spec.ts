@@ -1,11 +1,11 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Section 4 (remaining) — dropdown positioning concerns.
  * The overflow-escape tests live in floating-panels.spec.ts.
  */
 
-const PAGE = '/test/positioning.html';
+const PAGE = 'positioning';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -19,7 +19,7 @@ async function openDropdown(p: Locator): Promise<Locator> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('default placement', () => {
@@ -217,7 +217,7 @@ test.describe('containing-block drift detection', () => {
         page.on('console', (m) => {
             if (m.text().includes('away from where the library positioned it')) warnings.push(m.text());
         });
-        await page.goto(PAGE); // re-navigate so the listener sees load-time warnings too
+        await loadFixture(page, PAGE); // re-navigate so the listener sees load-time warnings too
 
         const p = picker(page, 'transform-anchored');
         const dropdown = await openDropdown(p);

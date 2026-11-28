@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Section 3 — search behavior.
@@ -6,7 +6,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * Fixture: test/search.html.
  */
 
-const PAGE = '/test/search.html';
+const PAGE = 'search';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -26,7 +26,7 @@ function visibleOptions(p: Locator): Locator {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('filter mode (default)', () => {
@@ -712,12 +712,12 @@ test.describe('min-search-length (with async searchCallback)', () => {
         await input(p).fill('c'); // 1 char — under threshold
         // Give any async work time to settle.
         await page.waitForTimeout(150);
-        const callsAfterOne = await page.evaluate(() => (window as any).__minLenCalls.length);
+        const callsAfterOne = await page.evaluate(() => (window as any).fixture.minLenCalls.length);
         expect(callsAfterOne).toBe(0);
 
         await input(p).fill('ch'); // 2 chars — threshold met
         await expect(visibleOptions(p)).toHaveCount(1);
-        const callsAfterTwo = await page.evaluate(() => (window as any).__minLenCalls.length);
+        const callsAfterTwo = await page.evaluate(() => (window as any).fixture.minLenCalls.length);
         expect(callsAfterTwo).toBeGreaterThan(0);
     });
 });
@@ -850,7 +850,7 @@ test.describe('search-behavior: prepared search values', () => {
     test('each item is prepared once, not per keystroke; replacing options re-prepares', async ({ page }) => {
         const p = picker(page, 'sb-index');
         await openDropdown(p);
-        const calls = () => page.evaluate(() => (window as any).__searchValueCalls as number);
+        const calls = () => page.evaluate(() => (window as any).fixture.searchValueCalls as number);
 
         for (const term of ['p', 'po', 'pol', 'polo', 'polozka 19']) {
             await input(p).fill(term);
@@ -956,9 +956,9 @@ test.describe('getSearchTermCallback', () => {
         const info = await page.evaluate(() => {
             const w = window as any;
             return {
-                sameEntries: w.__entriesRefs.every((e: unknown) => e === w.__entriesRefs[0]),
-                calls: w.__entriesRefs.length,
-                lastTerm: w.__callbackTerms[w.__callbackTerms.length - 1],
+                sameEntries: w.fixture.entriesRefs.every((e: unknown) => e === w.fixture.entriesRefs[0]),
+                calls: w.fixture.entriesRefs.length,
+                lastTerm: w.fixture.callbackTerms[w.fixture.callbackTerms.length - 1],
             };
         });
         expect(info.calls).toBeGreaterThanOrEqual(2);

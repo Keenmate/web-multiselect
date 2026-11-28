@@ -111,6 +111,7 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         const fruits = [
             { value: 'apple',      label: 'Apple' },
@@ -159,6 +160,8 @@
             document.getElementById('order-custom').selectedOrderCompareCallback =
                 ({ a, b }) => b.price - a.price;
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

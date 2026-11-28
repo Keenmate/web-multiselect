@@ -19,6 +19,9 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
 
         const items = [
             { value: 'apple',  label: 'Apple' },
@@ -28,12 +31,14 @@
         customElements.whenDefined('web-multiselect').then(() => {
             const adder = document.getElementById('adder');
             adder.options = items;
-            window.__addedNames = [];
+            window.fixture.addedNames = [];
             adder.beforeAddCallback = ({ value }) => {
-                window.__addedNames.push(value);
+                window.fixture.addedNames.push(value);
                 return { value: value.toLowerCase(), label: value };
             };
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>
