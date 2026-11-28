@@ -4733,12 +4733,12 @@ export class MultiSelectEngine<T = any> {
             content.push(searchWrapper);
         }
 
-        // The ✕ is core's masked --base-icon-close (km-sheet-close), the same close the
-        // selected-items sheet gets.
+        // The ✕ is the icon `close` (core renderIcon through the host: `el.icons.close` / page icons).
         const { header, close } = createSheetHeader({
             content,
             closeLabel: this.labels.text('ariaLabels.close'),
             closeCallback: () => this.closeWith('close-button'),
+            host: this.hostEl(),
         });
         header.classList.add('ms__fullscreen-header');
         header.classList.toggle('ms__fullscreen-header--no-search', !this.options.isSearchEnabled);
@@ -5134,7 +5134,11 @@ export class MultiSelectEngine<T = any> {
         if (isSheet) this.adoptSheetChrome(this.selectedPopover);
         this.selectedPopover.querySelector('.ms__selected-popover-header')?.classList.toggle('km-sheet-header', isSheet);
         this.selectedPopover.querySelector('.ms__selected-popover-header > span')?.classList.toggle('km-sheet-title', isSheet);
-        this.selectedPopover.querySelector('.ms__selected-popover-close')?.classList.toggle('km-sheet-close', isSheet);
+        // As the phone sheet the button is core's km-sheet-close chip drawing its OWN icon (`closePopover`,
+        // core km-sheet-close--icon), so `el.icons.closePopover` replaces it in both presentations.
+        const closeButton = this.selectedPopover.querySelector('.ms__selected-popover-close');
+        closeButton?.classList.toggle('km-sheet-close', isSheet);
+        closeButton?.classList.toggle('km-sheet-close--icon', isSheet);
     }
 
     /** The UI strings (core `/locale`, rulebook D-NC-24): flat `<elementType>.<name>` keys; instance

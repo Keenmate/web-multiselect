@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (rulebook C-CA-35: `render*` = markup, `get*` = text; sibling of `getBadgeDisplayCallback`). Its ctx type
   `SelectedContentRenderContext` → `SelectedDisplayContext`. No alias: rename the property and the type import.
 
+### Added — the sheet close button follows `icons` (core 1.0.0-rc28 `createSheetHeader({ host })`) (2026-11-28)
+- The phone dropdown sheet's ✕ is the icon `close` and the selected-items sheet's ✕ draws `closePopover` (core `renderIcon`): `el.icons` / `window.components.icons` / the icon hooks replace it;
+  unset → the same built-in ✕ as before (the `--*-sheet-close-icon` variable still applies).
+
 ### Added — `renderLoadingCallback` ctx gets `labels` / `isReadonly` / `isDisabled` (core 1.0.0-rc28) (2026-11-28)
 - The loader hook (instance and page-wide `window.components.renderLoadingCallback`) now receives the same render state as
   every other render callback: `ctx.labels.text(key)` / `.html(key)`, `ctx.isReadonly`, `ctx.isDisabled` (the effective

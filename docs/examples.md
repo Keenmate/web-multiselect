@@ -89,7 +89,8 @@ property / JSON attribute, or page-wide with `window.components.icons`:
 | `toggle` | the dropdown chevron (rotated by `--ms-toggle-rotate-closed` / `-open`; a pre-oriented glyph sets both to `0deg`) |
 | `clearSelection` | the inline clear ✕ in the field (`show-clear`) |
 | `removeItem` | the ✕ on a badge (an item, the "+N more" badge, the count / compact badge) |
-| `closePopover` | the ✕ of the floating selected-items popover (the phone sheet's ✕ is core's sheet close) |
+| `closePopover` | the ✕ of the selected-items popover (floating and as the phone sheet) |
+| `close` | the ✕ of the phone full-screen dropdown sheet (core sheet header; built-in `close` glyph, `--ms-sheet-close-icon`) |
 | `clearSearch` | the ✕ in the phone sheet's search field |
 | `navigateMode` / `filterMode` | the phone sheet's search-mode toggle (shows the current mode) |
 | `prevMatch` / `nextMatch` | the phone sheet's match navigator (rotated like the chevron) |

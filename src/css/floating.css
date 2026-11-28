@@ -726,9 +726,9 @@
   color: var(--ms-selected-popover-close-color-hover);
 }
 
-/* ms's `closePopover` icon (core renderIcon) — the floating popover only; as the phone sheet the
-   button is core's km-sheet-close (its ::before draws the ✕), so the ms icon hides. */
-.ms__selected-popover-close > :is(*, .km-icon) {
+/* ms's `closePopover` icon (core renderIcon) — the floating popover; as the phone sheet the button is
+   core's km-sheet-close chip with km-sheet-close--icon (core sizes the icon, no mask ::before). */
+.ms__selected-popover-close:not(.km-sheet-close) > :is(*, .km-icon) {
   display: block;
   flex: none;
   width: var(--ms-selected-popover-close-icon-size);
@@ -738,10 +738,6 @@
   font-size: var(--ms-selected-popover-close-icon-size);
   line-height: 1;
   text-align: center;
-}
-
-.ms__selected-popover-close.km-sheet-close > * {
-  display: none;
 }
 
 .ms__selected-popover-body {
