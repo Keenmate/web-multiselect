@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, loadFixture, attachEventRecorder, getRecordedEvents } from './fixtures';
 
 /**
  * Inline clear (✕) button — opt-in via `show-clear`.
@@ -56,12 +56,9 @@ test('clicking ✕ fires a single change event', async ({ page }) => {
     await openDropdown(p);
     await optionByValue(p, 'apple').click();
 
-    await p.evaluate((el) => {
-        (window as unknown as { changes: number }).changes = 0;
-        el.addEventListener('change', () => ((window as unknown as { changes: number }).changes += 1));
-    });
+    await attachEventRecorder(p, ['change']);
     await clearBtn(p).click();
-    expect(await page.evaluate(() => (window as unknown as { changes: number }).changes)).toBe(1);
+    expect(await getRecordedEvents(page, 'change')).toHaveLength(1);
 });
 
 test('✕ does not open the dropdown when clearing with it closed', async ({ page }) => {
