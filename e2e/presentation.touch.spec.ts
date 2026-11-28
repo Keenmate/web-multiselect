@@ -343,7 +343,7 @@ test.describe('the phone sheet header + close animation (core createSheetHeader 
         await expect(header).toHaveCount(1);
         expect(await header.evaluate((h) => Array.from(h.children).map((c) => c.className))).toEqual([
             'ms__fullscreen-search-wrapper',
-            'km-sheet-close ms__fullscreen-close',
+            'km-sheet-close km-sheet-close--icon ms__fullscreen-close', // the ✕ is the icon "close" (core rc28)
         ]);
         await expect(header.locator('.km-sheet-close')).toHaveAttribute('aria-label', 'Close');
     });
