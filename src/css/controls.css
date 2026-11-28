@@ -46,6 +46,9 @@
 .ms__input {
   flex: 1 1 auto;
   min-width: 0; /* let the input shrink so text clips instead of overflowing the row */
+  /* Clipped text ends in "…" while the field isn't focused (focused = normal scrolling); the
+     full text shows in the field-text hover tooltip. Applies to the placeholder (count summary) too. */
+  text-overflow: ellipsis;
   box-sizing: border-box;
   font-family: inherit; /* Form elements don't inherit font by default */
   height: 100%;

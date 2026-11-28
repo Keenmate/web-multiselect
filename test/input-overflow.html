@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Test — field text overflow</title>
+    <link rel="stylesheet" href="test-fixtures.css">
+    <style>
+        web-multiselect { display: block; width: 180px; }
+        #ov-wide { width: 600px; }
+        #ov-count { width: 110px; }
+    </style>
+</head>
+<body>
+    <h1>field text overflow</h1>
+    <p>Targeted by <code>e2e/input-overflow.spec.ts</code>. Text too long for the field ends in an ellipsis; hovering the field shows the full text in a tooltip (not while it fits, the dropdown is open or the input is focused).</p>
+
+    <div class="fixture">
+        <div class="fixture-label">single · long selection, narrow field (clipped)</div>
+        <web-multiselect id="ov-long" multiple="false" value-member="value" display-value-member="label"></web-multiselect>
+    </div>
+
+    <div class="fixture">
+        <div class="fixture-label">single · short selection (fits)</div>
+        <web-multiselect id="ov-short" multiple="false" value-member="value" display-value-member="label"></web-multiselect>
+    </div>
+
+    <div class="fixture">
+        <div class="fixture-label">single · long selection, wide field (fits)</div>
+        <web-multiselect id="ov-wide" multiple="false" value-member="value" display-value-member="label"></web-multiselect>
+    </div>
+
+    <div class="fixture">
+        <div class="fixture-label">single · long selection, disabled (tooltip kept)</div>
+        <web-multiselect id="ov-disabled" multiple="false" disabled value-member="value" display-value-member="label"></web-multiselect>
+    </div>
+
+    <div class="fixture">
+        <div class="fixture-label">multiple · count summary in the placeholder, narrow field (clipped)</div>
+        <web-multiselect id="ov-count" badges-display-mode="count" value-member="value" display-value-member="label"
+            labels='{"labels.selectedCount": "{ctx.count} items picked out of the list"}'></web-multiselect>
+    </div>
+
+    <script type="module">
+        import '/src/index.ts';
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
+        const items = [
+            { value: 'short', label: 'Kiwi' },
+            { value: 'long',  label: 'Extraordinarily long option label that cannot fit the field' }
+        ];
+
+        customElements.whenDefined('web-multiselect').then(() => {
+            for (const id of ['ov-long', 'ov-short', 'ov-wide', 'ov-disabled']) {
+                const el = document.getElementById(id);
+                el.options = items;
+                el.setSelected([id === 'ov-short' ? 'short' : 'long']);
+            }
+            const count = document.getElementById('ov-count');
+            count.options = items;
+            count.setSelected(['short', 'long']);
+            window.fixture.longLabel = items[1].label;
+        });
+
+        markFixtureReady();
+    </script>
+</body>
+</html>

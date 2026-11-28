@@ -12,6 +12,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (rulebook C-CA-35: `render*` = markup, `get*` = text; sibling of `getBadgeDisplayCallback`). Its ctx type
   `SelectedContentRenderContext` → `SelectedDisplayContext`. No alias: rename the property and the type import.
 
+### Added — long field text: ellipsis + a tooltip with the full text (2026-11-28)
+- Text too long for the field (the single-mode selection / `getSelectedDisplayCallback` text, the closed count
+  summary) ends in `…` (`text-overflow: ellipsis`) while the field isn't focused; focused, it scrolls as before.
+- Hovering a clipped field shows the full text in a tooltip (the badge-tooltip look, `--ms-tooltip-*`; top, 6px,
+  300ms show delay — the same as web-daterangepicker). None when the text fits, while the dropdown is open, while the
+  input is focused (typing), in the phone sheet or on a no-hover device; kept on `disabled` / `readonly`. The clip is
+  checked at every show, so a value / display / width change needs no observer.
+
 ### Added — the sheet close button follows `icons` (core 1.0.0-rc28 `createSheetHeader({ host })`) (2026-11-28)
 - The phone dropdown sheet's ✕ is the icon `close` and the selected-items sheet's ✕ draws `closePopover` (core `renderIcon`): `el.icons` / `window.components.icons` / the icon hooks replace it;
   unset → the same built-in ✕ as before (the `--*-sheet-close-icon` variable still applies).

@@ -8,7 +8,7 @@
 // the fixed-position containing-block heuristic and the drift measurement; this file
 // keeps only the multiselect-branded warning copy (see warnDrift). No direct
 // `@floating-ui/dom` dependency: core owns the one pinned version.
-import { anchor, createTooltip, createPopover, findOverlayContainer, type PopoverCloseReason, type Placement, type TooltipHandle, type PopoverHandle, type DriftReport, type AnchorOptions } from '@keenmate/web-components-core/positioning';
+import { anchor, createTooltip, createPopover, findOverlayContainer, type PopoverCloseReason, type Placement, type TooltipHandle, type TooltipOptions, type PopoverHandle, type DriftReport, type AnchorOptions } from '@keenmate/web-components-core/positioning';
 // Fullscreen-overlay primitives (SPEC §12.9) — shared with any component that swaps a
 // floating panel for a full-viewport sheet on phones (daterangepicker's fullscreen calendar).
 import { renderLoader, adoptStyles, SHEET_CHROME_CSS, startModalSession, createPresentationContext, withComponentContext, runBeforeCallbackEager, runBeforeCallbackSync, scrollIntoContainer, findScrollContainer, createFormInputs, formatFormValue, createAsyncRunner, createId, readCssLengthPx, readScrollBehavior, observeTextInput, isImeEnter, escapeHtml, renderIcon, renderSlotHtml, announce, animateOut, createSheetHeader, type AnimateOutHandle, type FormInputs, type PresentationContext, type BeforeCallbackResult, type ModalSession, type ModalDismissReason } from '@keenmate/web-components-core';
@@ -94,6 +94,9 @@ import {
     type CascadeSelectPolicy,
     type NodeCheckState
 } from './tree/cascade';
+
+/** Tracked-tooltip id of the field-text tooltip (the full text of a clipped field). */
+const INPUT_TOOLTIP_ID = 'input-text';
 
 /**
  * The dropdown engine behind `<web-multiselect>`. Exported for standalone use only — consumers of
@@ -226,6 +229,8 @@ export class MultiSelectEngine<T = any> {
 
     // All hover tooltips (badge text, badge-remove buttons, action buttons), keyed by id.
     private tooltips = new Map<string, TooltipHandle>();
+    // Lazily created canvas for measuring the field placeholder (field-text tooltip clip check).
+    private fieldMeasureCanvas?: HTMLCanvasElement;
 
     // Full-label reveal shown when a clipped row's info button is tapped (fullscreen
     // only). A manually-controlled popover — NOT a hover tooltip — so it stays put
@@ -1172,6 +1177,9 @@ export class MultiSelectEngine<T = any> {
         wrapper.appendChild(inputWrapper);
         wrapper.appendChild(this.badgesContainer);
         this.element.appendChild(wrapper);
+
+        // Field text cut by the ellipsis → the full text in a hover tooltip.
+        this.attachInputTooltip();
 
         // The dropdown, hint, and popover are appended to the CONTAINER (the shadow
         // root / body), not under the .ms--rtl element — so they can't inherit RTL
@@ -2147,6 +2155,13 @@ export class MultiSelectEngine<T = any> {
     }
 
     private renderBadges(): void {
+        this.renderBadgesAndField();
+        // The field text may have changed under a shown field-text tooltip: re-resolve it
+        // (hides it when the new text fits).
+        this.tooltips.get(INPUT_TOOLTIP_ID)?.refresh();
+    }
+
+    private renderBadgesAndField(): void {
         // Keep the inline clear (✕) in sync with the current selection on every refresh.
         this.updateClearButton();
 
@@ -2322,6 +2337,8 @@ export class MultiSelectEngine<T = any> {
         });
 
         this.input.addEventListener('focus', () => {
+            // Focused = typing / scrolling the text: the field-text tooltip steps aside.
+            this.tooltips.get(INPUT_TOOLTIP_ID)?.hide();
             // Open on focus only if not already open and didn't just close via click
             // This handles keyboard navigation (Tab key)
             if (!this.#isOpen && !this.justClosedViaClick) {
@@ -4047,6 +4064,7 @@ export class MultiSelectEngine<T = any> {
         // A sheet still animating out (closed a moment ago) is hidden now, before the reopen.
         this.completeSheetExit();
         this.#isOpen = true;
+        this.tooltips.get(INPUT_TOOLTIP_ID)?.hide();
         this.element.classList.add('ms--open');
         // Open unanchored (the panel shows, so the first render measures it); positionDropdown()
         // anchors it after the render.
@@ -5949,7 +5967,8 @@ export class MultiSelectEngine<T = any> {
     private spawnTooltip(spec: {
         id: string;
         trigger: HTMLElement;
-        content: string | HTMLElement;
+        /** Static content, or resolved at every show (`null` / `''` = no tooltip that time). */
+        content: TooltipOptions['content'];
         beforeShowCallback?: () => void;
         /** Override placement (default: `badgeTooltipPlacement`). */
         placement?: Placement;
@@ -5986,6 +6005,54 @@ export class MultiSelectEngine<T = any> {
             beforeShowCallback: spec.beforeShowCallback
         });
         this.tooltips.set(spec.id, tooltip);
+    }
+
+    /**
+     * Hover tooltip on the field showing the full text when the input clips it (the CSS
+     * ellipsis). Resolved lazily at every show (and on {@link renderBadges}), so value /
+     * display / width changes need no observer: no tooltip when the text fits, while the
+     * dropdown is open, while the input is focused (typing), in the fullscreen sheet or on a
+     * no-hover device (ellipsis only). Kept on disabled / readonly: reading the value helps.
+     */
+    private attachInputTooltip(): void {
+        this.spawnTooltip({
+            id: INPUT_TOOLTIP_ID,
+            trigger: this.inputWrapper,
+            content: () => this.getClippedFieldText(),
+            // Same look / timing as web-daterangepicker's field-text tooltip.
+            placement: 'top',
+            offsetDistance: 6,
+            showDelay: 300
+        });
+    }
+
+    /** Hide the field-text tooltip now (the host is being detached — `disconnect()`). */
+    hideFieldTooltip(): void {
+        this.tooltips.get(INPUT_TOOLTIP_ID)?.hide();
+    }
+
+    /** The field's full text when it is clipped and nobody is typing; `null` = no field tooltip. */
+    private getClippedFieldText(): string | null {
+        const input = this.input;
+        if (!input || this.#isOpen || this.presentationMode === 'fullscreen' || input.matches(':focus')) return null;
+        // No hover on this device (touch): ellipsis only.
+        if (typeof matchMedia === 'function' && matchMedia('(hover: none)').matches) return null;
+        // The value (single-mode selection / getSelectedDisplayCallback) or, when empty, the
+        // placeholder (the closed count summary). A placeholder has no scrollWidth — measure it.
+        const text = input.value || input.placeholder;
+        if (!text) return null;
+        const available = input.clientWidth;
+        const needed = input.value ? input.scrollWidth : this.measureFieldText(text);
+        return needed > available + 1 ? text : null;
+    }
+
+    /** Rendered width of `text` in the field input's font (placeholder clip check). */
+    private measureFieldText(text: string): number {
+        const ctx = (this.fieldMeasureCanvas ??= document.createElement('canvas')).getContext('2d');
+        if (!ctx) return 0;
+        const style = getComputedStyle(this.input);
+        ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        return ctx.measureText(text).width;
     }
 
     private destroyAllTooltips(): void {

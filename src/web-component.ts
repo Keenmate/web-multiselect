@@ -535,6 +535,7 @@ export class MultiSelectElement<T = any> extends BlissElement<MultiSelectEvents,
    */
   protected override disconnect(): void {
     this.#picker?.close();
+    this.#picker?.hideFieldTooltip();
   }
 
   /** Still detached a frame after disconnect (core): a removal — hold the state, release the picker. */

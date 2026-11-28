@@ -171,6 +171,7 @@ When a row is marked `✓`/`△`, the **Spec** column points at the file under
 | `badge-tooltip-placement` / `-delay` / `-offset`              | ✗      |      |         |
 | Tooltips use `position:fixed` (escape overflow)               | ✓      | `tooltips.spec.ts`           | `tooltips.html`           |
 | `--ms-tooltip-width` / `-min-width` / `-max-width` (+ option twins) take effect | ✓ | `tooltips.spec.ts`           | `tooltips.html`           |
+| Clipped field text: ellipsis + full-text hover tooltip; none when it fits / widened / focused-open; kept disabled; count placeholder | ✓ | `input-overflow.spec.ts` | `input-overflow.html` |
 
 ## 13. Custom rendering
 
