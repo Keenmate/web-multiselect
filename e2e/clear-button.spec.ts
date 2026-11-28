@@ -111,3 +111,22 @@ test('no ✕ rendered without show-clear even when selected', async ({ page }) =
     expect(await getValue(p)).toEqual(['apple']);
     await expect(clearBtn(p)).toBeHidden();
 });
+
+test('✕ box hugs its glyph (+ a small hover rim) and the glyph matches the toggle chevron', async ({ page }) => {
+    const p = picker(page, 'ms-clear-single');
+    await openDropdown(p);
+    await optionByValue(p, 'banana').click();
+    await expect(clearBtn(p)).toBeVisible();
+
+    // Layout sizes (offsetWidth), not bounding boxes: the chevron rotates on open / close, and a
+    // mid-transition rotated box reads wider than the glyph.
+    const sizes = await p.evaluate((el: HTMLElement) => {
+        const root = el.shadowRoot ?? el;
+        const w = (sel: string): number => (root.querySelector(sel) as HTMLElement).offsetWidth;
+        return { box: w('.ms__input-clear'), glyph: w('.ms__input-clear > *'), toggle: w('.ms__toggle > *') };
+    });
+    // Default 1.6rem glyph + 0.4rem rim = 20px; the old fixed box was 24px.
+    expect(sizes.box).toBeLessThan(24);
+    expect(Math.abs(sizes.box - (sizes.glyph + 4))).toBeLessThanOrEqual(1);
+    expect(Math.abs(sizes.glyph - sizes.toggle)).toBeLessThanOrEqual(1);
+});

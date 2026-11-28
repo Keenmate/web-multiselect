@@ -2302,12 +2302,12 @@
     {
       "name": "ms-input-clear-icon-size",
       "category": "input",
-      "usage": "Input clear button icon size"
+      "usage": "Input clear (✕) glyph size (default: the toggle chevron size, --ms-toggle-icon-size)"
     },
     {
       "name": "ms-input-clear-size",
       "category": "input",
-      "usage": "Input clear button box size"
+      "usage": "Input clear (✕) button box size (default: the glyph + a 0.2rem hover rim per side)"
     },
     {
       "name": "ms-input-gap",

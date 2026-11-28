@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.0.0-rc05] - 2026-11-27
 
+### Changed — the input's ✕ hugs its glyph and matches the toggle chevron (2026-11-28)
+- `--ms-input-clear-icon-size` now defaults to `var(--ms-toggle-icon-size)` (1.6rem, was 1.4rem), so the ✕ reads at
+  the chevron's weight; `--ms-input-clear-size` defaults to the glyph + 0.4rem (20px, was a fixed 2.4rem / 24px box),
+  leaving a small hover rim instead of ~11px of empty space beside the ✕ in narrow fields. Both variables still
+  override independently. The count-clear / badge-remove ✕s keep their own variables.
+
 ### BREAKING — `renderSelectedContentCallback` → `getSelectedDisplayCallback` (2026-11-28)
 - The single-select display callback returns plain text (it becomes the input value), so it is a `get*` callback
   (rulebook C-CA-35: `render*` = markup, `get*` = text; sibling of `getBadgeDisplayCallback`). Its ctx type

@@ -333,8 +333,11 @@
   /* ==========================================================================
      INPUT CLEAR (✕)
      ========================================================================== */
-  --ms-input-clear-size: calc(2.4 * var(--ms-rem));
-  --ms-input-clear-icon-size: calc(1.4 * var(--ms-rem));
+  /* The ✕ glyph draws at the toggle chevron's size (same visual weight), and the button box
+     hugs it: glyph + a 0.2rem hover rim per side (20px by default), so narrow fields don't lose
+     ~11px of empty space around the ✕. Override either variable independently. */
+  --ms-input-clear-icon-size: var(--ms-toggle-icon-size);
+  --ms-input-clear-size: calc(var(--ms-input-clear-icon-size) + 0.4 * var(--ms-rem));
   --ms-input-clear-color: var(--base-input-icon-color, var(--ms-text-secondary));
   --ms-input-clear-bg-hover: var(--base-input-icon-bg-hover, var(--ms-primary-bg));
   --ms-input-clear-border-radius: var(--ms-border-radius); /* matches the input; square when radius is 0 */
@@ -736,8 +739,8 @@
   --ms-badge-remove-border: none;
   --ms-badge-remove-font-size: calc(var(--base-font-size-xs, 1.2) * var(--ms-rem));
   --ms-badge-remove-box-shadow-focus: 0 0 0 2px color-mix(in srgb, var(--ms-accent-color) 50%, transparent);
-  /* Matches the input-clear / count-clear ✕ glyphs (also 1.4×rem) so all three read at the
-     same size; the old 1.0×rem was fine for the default stroke `x` but rendered a filled
+  /* Matches the count-clear ✕ glyph (also 1.4×rem) so both read at the same size (the
+     input-row ✕ follows the toggle chevron instead, 1.6×rem); the old 1.0×rem was fine for the default stroke `x` but rendered a filled
      custom --base-icon-remove glyph (square-with-x) too small inside the mask box. */
   --ms-badge-remove-icon-size: calc(1.4 * var(--ms-rem));
   /* SVG X glyph (Lucide `x`) — rendered via mask so it inherits --ms-badge-remove-color via
