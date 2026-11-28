@@ -23,7 +23,7 @@
     </div>
 
     <div class="fixture">
-        <div class="fixture-label">#cb — getIsDisabledCallback reading window.disabledIds (callback-state + refresh())</div>
+        <div class="fixture-label">#cb — getIsDisabledCallback reading window.fixture.disabledIds (callback-state + refresh())</div>
         <web-multiselect id="cb" value-member="value" display-value-member="label"></web-multiselect>
     </div>
 
@@ -39,19 +39,21 @@
 
     <script type="module">
         import '/src/index.ts';
-        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
 
         // Deterministic item factory — `makeItems(5, 'x')` => x-0..x-4 with labels "X 000..".
-        window.makeItems = (n, prefix = 'item') => Array.from({ length: n }, (_, i) => ({
+        window.fixture.makeItems = (n, prefix = 'item') => Array.from({ length: n }, (_, i) => ({
             value: `${prefix}-${i}`,
             label: `${prefix.toUpperCase()} ${String(i).padStart(3, '0')}`
         }));
 
         // External state the #cb callback reads — tests mutate it then call el.refresh().
-        window.disabledIds = new Set();
+        window.fixture.disabledIds = new Set();
 
         customElements.whenDefined('web-multiselect').then(() => {
-            const base = window.makeItems(8, 'fruit');
+            const base = window.fixture.makeItems(8, 'fruit');
 
             // #churn: mirror a Lit-style parent that hands a brand-new array identity on
             // every render. Here the trigger is the component's own `change` event, so each
@@ -73,14 +75,14 @@
 
             // #cb: disabled derived purely from external state (no `disabled` field on data).
             const cb = document.getElementById('cb');
-            cb.getIsDisabledCallback = ({ option }) => window.disabledIds.has(option.value);
-            cb.options = window.makeItems(6, 'opt');
+            cb.getIsDisabledCallback = ({ option }) => window.fixture.disabledIds.has(option.value);
+            cb.options = window.fixture.makeItems(6, 'opt');
 
             // #vs: start SMALL (below threshold → normal render); tests grow it in place.
-            document.getElementById('vs').options = window.makeItems(10, 'row');
+            document.getElementById('vs').options = window.fixture.makeItems(10, 'row');
 
             // #prune: same fruit seed as #churn — tests select one then remove it from the list.
-            document.getElementById('prune').options = window.makeItems(8, 'fruit');
+            document.getElementById('prune').options = window.fixture.makeItems(8, 'fruit');
         });
 
         markFixtureReady();

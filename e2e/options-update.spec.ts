@@ -99,7 +99,7 @@ test.describe('refresh() re-renders without re-ingesting', () => {
 
         // Nothing about the option DATA changes — only external state the callback reads.
         await p.evaluate((el: any) => {
-            (window as any).disabledIds.add('opt-2');
+            (window as any).fixture.disabledIds.add('opt-2');
             el.refresh();
         });
 
@@ -107,7 +107,7 @@ test.describe('refresh() re-renders without re-ingesting', () => {
 
         // And it reverses — refresh is a pure recompute, not a latch.
         await p.evaluate((el: any) => {
-            (window as any).disabledIds.delete('opt-2');
+            (window as any).fixture.disabledIds.delete('opt-2');
             el.refresh();
         });
         await expect(optionByValue(p, 'opt-2')).not.toHaveClass(/ms__option--disabled/);
@@ -141,7 +141,7 @@ test.describe('stale-selection policy when the option set is replaced', () => {
 
         // Replace with a list that no longer contains fruit-2.
         await p.evaluate((el: any) => {
-            el.options = (window as any).makeItems(8, 'fruit').filter((o: any) => o.value !== 'fruit-2');
+            el.options = (window as any).fixture.makeItems(8, 'fruit').filter((o: any) => o.value !== 'fruit-2');
         });
 
         // Kept: still reported by getValue even though it's no longer an option.
@@ -160,7 +160,7 @@ test.describe('stale-selection policy when the option set is replaced', () => {
             for (const type of ['select', 'deselect', 'change']) {
                 el.addEventListener(type, () => seen.push(type));
             }
-            el.options = (window as any).makeItems(8, 'fruit').filter((o: any) => o.value !== 'fruit-2');
+            el.options = (window as any).fixture.makeItems(8, 'fruit').filter((o: any) => o.value !== 'fruit-2');
             await new Promise((r) => requestAnimationFrame(r));
             return { seen, value: el.selectedValue };
         });
@@ -175,7 +175,7 @@ test.describe('stale-selection policy when the option set is replaced', () => {
         await expect(p.locator('.ms__dropdown')).toBeVisible();
         await optionByValue(p, 'fruit-3').click();
         await p.evaluate((el: any) => {
-            el.options = (window as any).makeItems(8, 'fruit').filter((o: any) => o.value !== 'fruit-2');
+            el.options = (window as any).fixture.makeItems(8, 'fruit').filter((o: any) => o.value !== 'fruit-2');
         });
         expect(await p.evaluate((el: any) => el.selectedValue)).toEqual(['fruit-3']);
     });
@@ -188,12 +188,12 @@ test.describe('virtual scroll', () => {
         // Seeded with 10 (< threshold 50) → normal render.
         await expect(p.locator('.ms__dropdown--virtual')).toHaveCount(0);
 
-        await p.evaluate((el: any) => { el.options = (window as any).makeItems(200, 'row'); });
+        await p.evaluate((el: any) => { el.options = (window as any).fixture.makeItems(200, 'row'); });
         await expect(p.locator('.ms__dropdown')).toBeVisible();          // did not close
         await expect(p.locator('.ms__dropdown--virtual')).toHaveCount(1); // crossed → virtual
 
         // Shrink back below threshold in place → virtual torn down, still open.
-        await p.evaluate((el: any) => { el.options = (window as any).makeItems(10, 'row'); });
+        await p.evaluate((el: any) => { el.options = (window as any).fixture.makeItems(10, 'row'); });
         await expect(p.locator('.ms__dropdown')).toBeVisible();
         await expect(p.locator('.ms__dropdown--virtual')).toHaveCount(0);
     });
@@ -203,7 +203,7 @@ test.describe('5000-option performance / in-place proof', () => {
     test('repeated full-array reassignment stays open, keeps selection, and is fast', async ({ page }) => {
         const p = picker(page, 'vs');
 
-        await p.evaluate((el: any) => { el.options = (window as any).makeItems(5000, 'big'); });
+        await p.evaluate((el: any) => { el.options = (window as any).fixture.makeItems(5000, 'big'); });
         await openDropdown(p);
         await expect(p.locator('.ms__dropdown--virtual')).toHaveCount(1);
 
@@ -214,7 +214,7 @@ test.describe('5000-option performance / in-place proof', () => {
         // Churn: hand a fresh 5000-item array 20× (what a re-rendering parent does). Pre-fix
         // each assignment was a full teardown+rebuild; now it's an in-place update.
         const elapsed = await p.evaluate((el: any) => {
-            const make = (window as any).makeItems;
+            const make = (window as any).fixture.makeItems;
             const t0 = performance.now();
             for (let i = 0; i < 20; i++) {
                 el.options = make(5000, 'big');

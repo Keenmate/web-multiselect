@@ -28,7 +28,7 @@
     </div>
 
     <p>Nested: <code>nested</code> sits inside <code>#parent-panel</code>, an open overlay registered
-    with core (<code>window.parentOverlay</code>). Opening it must not dismiss the parent; closing the
+    with core (<code>window.fixture.parentOverlay</code>). Opening it must not dismiss the parent; closing the
     parent closes it.</p>
     <div id="parent-panel" class="fixture">
         <web-multiselect id="nested" value-member="value" display-value-member="label"></web-multiselect>
@@ -37,10 +37,12 @@
     <script type="module">
         import '/src/index.ts';
         import { registerOverlay } from '@keenmate/web-components-core';
-        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
         const panel = document.getElementById('parent-panel');
-        window.parentDismissed = 0;
-        window.parentOverlay = registerOverlay(() => { window.parentDismissed++; }, undefined, { getElement: () => panel });
+        window.fixture.parentDismissed = 0;
+        window.fixture.parentOverlay = registerOverlay(() => { window.fixture.parentDismissed++; }, undefined, { getElement: () => panel });
         const items = [
             { value: 'apple',  label: 'Apple' },
             { value: 'banana', label: 'Banana' },
