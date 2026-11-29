@@ -70,7 +70,7 @@ Custom-styled checkbox within options.
 | **Hover** | `:hover:not(:disabled)` | `--ms-checkbox-hover-border-color` |
 | **Checked** | `:checked` | `--ms-checkbox-checked-bg`, `--ms-checkbox-checked-border`, `--ms-checkbox-checkmark-color` |
 | **Checked + Hover** | `:checked:hover:not(:disabled)` | `--ms-checkbox-checked-bg-hover`, `--ms-checkbox-checked-border-color-hover` |
-| **Focus** | `:focus-visible` | *(uses `--ms-checkbox-checked-bg` for outline)* |
+| **Focus** | `:focus-visible` | `--ms-focus-outline` |
 | **Disabled** | `:disabled` | `--ms-checkbox-disabled-bg`, `--ms-checkbox-disabled-border` (empty box), `--ms-disabled-input-opacity` |
 | **Checked + Disabled** | `:checked:disabled` | *(keeps the checked fill and mark, dimmed by `--ms-disabled-input-opacity`)* |
 

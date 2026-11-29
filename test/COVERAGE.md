@@ -226,6 +226,7 @@ When a row is marked `✓`/`△`, the **Spec** column points at the file under
 | Individual `--ms-*` variable overrides                        | ✓      | `theming.spec.ts`            | `theming.html`            |
 | `--base-*` theme variables flow through                       | ✓      | `theming.spec.ts`            | `theming.html`            |
 | `--base-hover-bg` drives `--ms-primary-bg` (option hover)     | ✓      | `theming.spec.ts`            | `theming.html`            |
+| Focus marks use `--ms-focus-color` (a navy accent's field border + option ring lifted to 3:1 on a dark page) | ✓ | `dark-mode.spec.ts` | `dark-mode.html` |
 | `customStylesCallback` injects valid Shadow-DOM styles        | ✓      | `custom-rendering.spec.ts`   | `custom-rendering.html`   |
 | `custom-styles` / `customStyles` / `getCustomStylesCallback` + page-wide `window.components['web-multiselect'].customStyles` | ✓ | `custom-styles.spec.ts` | `custom-styles.html` |
 | An `@import` in custom CSS applies and is linked once in `<head>` (fonts), released when cleared (core rc20) | ✓ | `custom-styles.spec.ts` | `custom-styles.html` + `custom-styles-import.css` |

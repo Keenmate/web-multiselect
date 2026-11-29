@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.0.0-rc05] - 2026-11-27
 
+### Changed — focus marks readable with any primary (base-css-variables 2.3.0) (2026-11-29)
+- New `--ms-focus-color` (= `--base-focused-outline-color`, else the contract's formula on `--ms-accent-color`: the
+  accent moved toward white / black just far enough for 3:1, so a navy primary's dark-mode ring goes from ~1.4:1 to
+  ~5.8:1) + `--ms-focus-outline` / `--ms-focus-outline-offset`. Every keyboard-focus mark draws with it instead of the
+  raw accent: the field (`--ms-input-border-focus` + `--ms-input-box-shadow-focus`, now a solid ring — border + ring =
+  one 2px line, no 5% halo; the fullscreen search too), the focused option ring (2px, was 1px), the badge / count ✕
+  ring (`--ms-badge-remove-box-shadow-focus`, was 50% accent), the checkbox, and the sheet close
+  (`--ms-sheet-close-focus-color` unset → `--km-sheet-close-focus-color` → `--ms-focus-color`).
+- The action buttons, the input ✕, the option info button, the sheet search clear / mode toggle and the popover close
+  get a `:focus-visible` mark (`--ms-focus-outline`, inset) instead of the browser default.
+- `@keenmate/base-css-variables` devDependency `^2.3.0`. The standalone `--ms-accent-text-color` fallback follows
+  the contract's new 4.5:1 limit (`--base-primary-text-color`), so badge text / add-new / info icon match with and
+  without the contract (a navy accent's dark-mode text goes from ~2.5:1 to ~6:1).
+
 ### Changed — the input's ✕ hugs its glyph and matches the toggle chevron (2026-11-28)
 - `--ms-input-clear-icon-size` now defaults to `var(--ms-toggle-icon-size)` (1.6rem, was 1.4rem), so the ✕ reads at
   the chevron's weight; `--ms-input-clear-size` defaults to the glyph + 0.4rem (20px, was a fixed 2.4rem / 24px box),

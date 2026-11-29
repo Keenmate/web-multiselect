@@ -322,6 +322,15 @@
   border-color: var(--ms-action-button-toggled-color);
 }
 
+/* Keyboard focus on the dropdown / sheet buttons: the readable focus outline (--ms-focus-outline,
+   base-css-variables 2.3.0), drawn inset so the dropdown's overflow never clips it. The badge ✕ has
+   its own ring (badges.css); core draws the sheet close's. */
+:is(.ms__action-btn, .ms__input-clear, .ms__option-info, .ms__fullscreen-search-clear,
+    .ms__fullscreen-mode-toggle, .ms__selected-popover-close:not(.km-sheet-close)):focus-visible {
+  outline: var(--ms-focus-outline);
+  outline-offset: var(--ms-focus-outline-offset);
+}
+
 .ms__action-btn:disabled,
 .ms__action-btn[disabled] {
   opacity: var(--ms-disabled-opacity);

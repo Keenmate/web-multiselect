@@ -57,7 +57,7 @@ Override individual sizing variables for specific adjustments:
 
 ## Base CSS variables integration
 
-The component reads the token names of **`@keenmate/base-css-variables` 2.2** (`--base-primary-color`, `--base-on-primary-text-color`, `--base-input-text-color`, `--base-selected-*`, `--base-focused-*`, …). Load that layer, or define the `--base-*` tokens yourself, and every Keenmate component on the page follows the same theme.
+The component reads the token names of **`@keenmate/base-css-variables` 2.3** (`--base-primary-color`, `--base-on-primary-text-color`, `--base-input-text-color`, `--base-selected-*`, `--base-focused-*`, `--base-focused-outline-color`, …). Load that layer, or define the `--base-*` tokens yourself, and every Keenmate component on the page follows the same theme.
 
 The **Keenmate Theme Designer** at [theme-designer.keenmate.dev](https://theme-designer.keenmate.dev) is an optional tool for exploring and generating `--base-*` values:
 
@@ -103,11 +103,11 @@ shared `--base-selected-bg` / `--base-selected-bg-hover` / `--base-selected-text
 `--base-selected-outline` and `--base-focused-text-color` / `--base-focused-outline`
 tokens (borders are outline shorthands drawn inset), so a selected / focused option matches a
 selected / focused row in the Keenmate tree components. Defaults: selected = 10% accent tint,
-no ring; focused = hover fill + `1px solid` accent inset ring.
+no ring; focused = hover fill + `2px solid` focus-color (`--ms-focus-color`) inset ring.
 
 **Exception — the focused background.** The contract marks focus with the ring alone
 (`--base-focused-bg: transparent`), which suits a tree, where focus is a cursor. In a
-combobox the focused option is what Enter / Tab will pick, and with a single result its 1px
+combobox the focused option is what Enter / Tab will pick, and with a single result its
 ring lands on the panel border and disappears. So `--ms-option-bg-focused` uses the hover fill
 (`--ms-option-bg-hover`) and does not read `--base-focused-bg`; set `--ms-option-bg-focused`
 to change it.
@@ -247,8 +247,11 @@ For the complete list of all available CSS variables, see [`src/css/variables.cs
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `--ms-accent-color` | `var(--base-primary-color, #3b82f6)` | Accent (selection, focus, checked state). Standalone (no contract) its hover, tint, text and on-accent text are derived from it. With the contract loaded, override it together with `--ms-text-color-on-accent`: the text on accent fills (checkbox tick, counter, badge ×) follows `--base-on-primary-text-color`, which is picked for the *base* primary, not for your accent |
+| `--ms-focus-color` | `var(--base-focused-outline-color, <accent moved toward white / black just far enough for 3:1>)` | Keyboard-focus color: every focus mark (field ring, option ring, badge ✕, buttons, sheet close) draws with it, never with the raw accent (base-css-variables 2.3.0) |
+| `--ms-focus-outline` | `var(--base-focused-outline, var(--base-outline-width, 2px) solid var(--ms-focus-color))` | Focus outline of the dropdown / sheet buttons and the checkbox |
+| `--ms-focus-outline-offset` | `calc(-1 * var(--base-outline-width, 2px))` | Inset offset for focus outlines |
 | `--ms-accent-color-hover` | `var(--base-primary-color-hover, <accent 15% toward black / white>)` | Accent on hover |
-| `--ms-accent-text-color` | `var(--base-primary-text-color, <accent 45% toward black / 25% toward white>)` | The accent as text (badge text, add-new row, fullscreen info icon) |
+| `--ms-accent-text-color` | `var(--base-primary-text-color, <accent 45% toward black / 25% toward white, held to 4.5:1>)` | The accent as text (badge text, add-new row, fullscreen info icon) |
 | `--ms-accent-color-light` | `var(--base-primary-bg-subtle, <accent 10% / 20%>)` | Accent tint (badges, "+N more") |
 | `--ms-main-bg` | `var(--base-main-bg, light-dark(#ffffff, #1e293b))` | Main surface; the standalone source of the surfaces, borders and text levels below |
 | `--ms-shadow-color` | `var(--base-shadow-color, light-dark(rgba(0,0,0,.15), rgba(0,0,0,.4)))` | Shadow tint (hint, dropdown, tooltip, message) |
@@ -266,8 +269,8 @@ For the complete list of all available CSS variables, see [`src/css/variables.cs
 | `--ms-input-border-color` | `var(--base-input-border-color, <text mixed 45% / 35% into the bg>)` | Control outline color (stronger than the divider); also action buttons and the count pill |
 | `--ms-input-border` | `var(--base-input-border, var(--ms-border-width) solid var(--ms-input-border-color))` | Input border |
 | `--ms-input-border-hover` | `var(--base-input-border-hover, … var(--ms-accent-color))` | Border on hover |
-| `--ms-input-border-focus` | `var(--base-input-border-focus, … var(--ms-accent-color))` | Border when focused |
-| `--ms-input-box-shadow-focus` | `var(--base-input-box-shadow-focus, 0 0 0 3px <accent 5%>)` | Focus halo |
+| `--ms-input-border-focus` | `var(--base-input-border-focus, … var(--ms-focus-color))` | Border when focused |
+| `--ms-input-box-shadow-focus` | `var(--base-input-box-shadow-focus, 0 0 0 <outline width − border width> var(--ms-focus-color))` | Focus ring outside the border (border + ring = one 2px line) |
 | `--ms-input-padding-h` | `calc(1.2 * var(--ms-rem))` | Inline padding of the field |
 | `--ms-input-height` | `calc(var(--base-input-size-md-height, 3.5) * var(--ms-rem))` | Field height |
 | `--ms-input-font-size` | `calc(var(--base-font-size-sm, 1.4) * var(--ms-rem))` | Input font size |
@@ -293,8 +296,8 @@ For the complete list of all available CSS variables, see [`src/css/variables.cs
 | `--ms-option-bg-selected-focused` | `var(--ms-option-bg-selected)` | Selected + focused background (focus ring drawn on top) |
 | `--ms-option-bg-focused` | `var(--ms-option-bg-hover)` | Focused option background (keyboard) — the hover fill under the ring; deliberately not `--base-focused-bg` (see the exception above) |
 | `--ms-option-color-focused` | `var(--base-focused-text-color, currentColor)` | Focused option text color |
-| `--ms-option-outline-focused` | `var(--base-focused-outline, 1px solid <accent>)` | Focused option ring (outline shorthand, drawn inset) |
-| `--ms-option-focus-outline-offset` | `calc(-1 * var(--base-outline-width, 1px))` | Inset offset for the focus/selected ring (keep = minus the ring width; follows `--base-outline-width`) |
+| `--ms-option-outline-focused` | `var(--base-focused-outline, 2px solid var(--ms-option-outline-color-focused))` (that defaults to `--ms-focus-color`) | Focused option ring (outline shorthand, drawn inset) |
+| `--ms-option-focus-outline-offset` | `var(--ms-focus-outline-offset)` | Inset offset for the focus/selected ring (keep = minus the ring width; follows `--base-outline-width`) |
 | `--ms-option-bg-matched` | (accent 8%) | Matched option background (navigate mode) |
 | `--ms-option-color-matched` | `inherit` | Matched option text color |
 
@@ -404,7 +407,7 @@ the toggle mirrors the close's effective size / edge nudge, whichever layer set 
 | `--ms-sheet-close-bg` / `-bg-hover` | `--km-sheet-close-bg` / `-bg-hover` | Chip background (rest / hover) |
 | `--ms-sheet-close-border` / `-border-radius` | `--km-sheet-close-border` / `-border-radius` | Chip border — e.g. `1px solid …` + `8px` for a bordered "button" close |
 | `--ms-sheet-close-edge-nudge` | `--km-sheet-close-edge-nudge` | How far the close slides toward the trailing edge |
-| `--ms-sheet-close-focus-color` | `--km-sheet-close-focus-color` | Close chip focus outline color |
+| `--ms-sheet-close-focus-color` | `--km-sheet-close-focus-color` | Close chip focus outline color (unset: `--ms-focus-color`) |
 
 The close's tap target always reaches into the sheet's top-trailing corner (core's `::after`), so bordering the chip
 doesn't shrink what's clickable. The ✕ glyph is core's `--base-icon-close` (`--km-sheet-close-icon` page-wide).

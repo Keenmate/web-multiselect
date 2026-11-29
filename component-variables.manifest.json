@@ -66,7 +66,7 @@
     {
       "name": "base-outline-width",
       "required": false,
-      "usage": "Shared item-ring thickness; the inset offset follows it (drives --ms-option-focus-outline-offset and the fallback ring width)"
+      "usage": "Focus-ring thickness (2px); the inset offset follows it (drives --ms-focus-outline-offset, the field ring and the fallback ring widths)"
     },
     {
       "name": "base-selected-bg",
@@ -96,7 +96,12 @@
     {
       "name": "base-focused-outline",
       "required": false,
-      "usage": "Shared keyboard-focused item ring, outline shorthand drawn inset (drives --ms-option-outline-focused)"
+      "usage": "Shared keyboard-focused item ring, outline shorthand drawn inset (drives --ms-focus-outline / --ms-option-outline-focused)"
+    },
+    {
+      "name": "base-focused-outline-color",
+      "required": false,
+      "usage": "Keyboard-focus color, the primary held to 3:1 on every surface (drives --ms-focus-color: field ring, option ring, badge ✕, buttons, sheet close)"
     },
     {
       "name": "base-disabled-bg",
@@ -136,12 +141,12 @@
     {
       "name": "base-input-box-shadow-focus",
       "required": false,
-      "usage": "Focus halo around the input (and the fullscreen search)"
+      "usage": "Focus ring around the input (and the fullscreen search): border + ring = one 2px line"
     },
     {
       "name": "base-input-shadow-color-focus",
       "required": false,
-      "usage": "Focus halo tone (fallback when --base-input-box-shadow-focus is absent)"
+      "usage": "Focus ring tone (fallback when --base-input-box-shadow-focus is absent)"
     },
     {
       "name": "base-input-border-hover",
@@ -491,6 +496,21 @@
       "usage": "Primary accent color"
     },
     {
+      "name": "ms-focus-color",
+      "category": "accent",
+      "usage": "Keyboard-focus color: --base-focused-outline-color, else the contract's formula on --ms-accent-color (moved just far enough for 3:1). Every focus mark draws with it"
+    },
+    {
+      "name": "ms-focus-outline",
+      "category": "accent",
+      "usage": "Keyboard-focus outline shorthand (reads --base-focused-outline; default 2px solid --ms-focus-color) for the dropdown / sheet buttons and the checkbox"
+    },
+    {
+      "name": "ms-focus-outline-offset",
+      "category": "accent",
+      "usage": "Inset offset for focus outlines (minus --base-outline-width)"
+    },
+    {
       "name": "ms-accent-color-hover",
       "category": "accent",
       "usage": "Accent color on hover"
@@ -588,7 +608,7 @@
     {
       "name": "ms-input-box-shadow-focus",
       "category": "input",
-      "usage": "Focus halo (reads --base-input-box-shadow-focus)"
+      "usage": "Focus ring outside the focus border (reads --base-input-box-shadow-focus; default a --ms-focus-color ring, border + ring = 2px)"
     },
     {
       "name": "ms-input-border-hover",
@@ -598,7 +618,7 @@
     {
       "name": "ms-input-border-focus",
       "category": "input",
-      "usage": "Input border when focused"
+      "usage": "Input border when focused (reads --base-input-border-focus; default --ms-focus-color)"
     },
     {
       "name": "ms-input-placeholder-color",
@@ -933,12 +953,12 @@
     {
       "name": "ms-option-outline-focused",
       "category": "option",
-      "usage": "Option focus ring (inset outline shorthand); reads --base-focused-outline (default 1px solid accent)"
+      "usage": "Option focus ring (inset outline shorthand); reads --base-focused-outline (default 2px solid --ms-option-outline-color-focused)"
     },
     {
       "name": "ms-option-focus-outline-offset",
       "category": "option",
-      "usage": "Inset offset for the option focus/selected ring (keep = minus ring width; follows --base-outline-width)"
+      "usage": "Inset offset for the option focus/selected ring (default --ms-focus-outline-offset = minus --base-outline-width)"
     },
     {
       "name": "ms-option-bg-matched",
@@ -1000,7 +1020,7 @@
     {
       "name": "ms-option-outline-color-focused",
       "category": "option",
-      "usage": "Focus outline color, used only when --base-focused-outline is absent"
+      "usage": "Focus outline color (default --ms-focus-color), used only when --base-focused-outline is absent"
     },
     {
       "name": "ms-option-color-matched",
@@ -1416,7 +1436,7 @@
     {
       "name": "ms-badge-remove-box-shadow-focus",
       "category": "badge",
-      "usage": "Badge remove button focus shadow"
+      "usage": "Badge remove button focus ring (default 2px --ms-focus-color)"
     },
     {
       "name": "ms-icon-remove",
@@ -2076,7 +2096,7 @@
       "name": "ms-sheet-close-focus-color",
       "category": "sheet",
       "input": true,
-      "usage": "Phone sheet bar: close chip focus outline colour. A sheet is a panel that covers the page on a phone (the fullscreen dropdown / selected-items popover). Unset by default; maps onto core's --_km-sheet-close-focus-color (then --km-sheet-close-focus-color, then the --base-* default)"
+      "usage": "Phone sheet bar: close chip focus outline colour. A sheet is a panel that covers the page on a phone (the fullscreen dropdown / selected-items popover). Unset by default; maps onto core's --_km-sheet-close-focus-color (then --km-sheet-close-focus-color, then --ms-focus-color)"
     },
     {
       "name": "ms-fullscreen-info-bg-hover",

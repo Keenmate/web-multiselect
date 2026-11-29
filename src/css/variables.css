@@ -81,6 +81,16 @@
   --ms-accent-color: var(--base-primary-color, #3b82f6);
   --ms-accent-color-hover: var(--base-primary-color-hover, light-dark(color-mix(in srgb, black 15%, var(--ms-accent-color)), color-mix(in srgb, white 15%, var(--ms-accent-color))));
 
+  /* Keyboard-focus color (base-css-variables 2.3.0): the contract's --base-focused-outline-color — the
+     primary moved toward white (dark) / black (light) just far enough for 3:1 on every default surface —
+     else the same formula on --ms-accent-color, so a standalone accent override stays readable too.
+     Every focus mark (field ring, focused option, badge ✕, buttons, sheet close) draws with it; never
+     with the raw accent. */
+  --ms-focus-color: var(--base-focused-outline-color, light-dark(color(from color(from var(--ms-accent-color) srgb-linear calc(r * min(1, 0.235 / (0.2126 * r + 0.7152 * g + 0.0722 * b))) calc(g * min(1, 0.235 / (0.2126 * r + 0.7152 * g + 0.0722 * b))) calc(b * min(1, 0.235 / (0.2126 * r + 0.7152 * g + 0.0722 * b)))) srgb r g b), color(from color(from color(from oklch(from var(--ms-accent-color) max(l, 0.72) c h) srgb clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1)) srgb-linear calc(r + (1 - r) * clamp(0, (0.33 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)) calc(g + (1 - g) * clamp(0, (0.33 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)) calc(b + (1 - b) * clamp(0, (0.33 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1))) srgb r g b)));
+  /* Keyboard-focus outline (drawn inset: offset = minus the width, so nothing shifts or clips). */
+  --ms-focus-outline: var(--base-focused-outline, var(--base-outline-width, 2px) solid var(--ms-focus-color));
+  --ms-focus-outline-offset: calc(-1 * var(--base-outline-width, 2px));
+
   /* Surface + shadow inputs (contract defaults) — the derived colors below mix from them. */
   --ms-main-bg: var(--base-main-bg, light-dark(#ffffff, #1e293b));
   --ms-shadow-color: var(--base-shadow-color, light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.4)));
@@ -89,9 +99,10 @@
      20% (dark), as the contract's --base-primary-bg-subtle. */
   --ms-accent-color-light: var(--base-primary-bg-subtle, light-dark(color-mix(in srgb, var(--ms-accent-color) 10%, transparent), color-mix(in srgb, var(--ms-accent-color) 20%, transparent)));
   /* The accent as TEXT on a surface or its own tint (badge text, add-new row, info icon):
-     the accent 45% toward black (light) / 25% toward white (dark). The raw accent is too
+     the accent 45% toward black (light) / 25% toward white (dark), then held to 4.5:1 (the contract's
+     2.3.0 limit: luminance <= 0.15 light / >= 0.38 dark). The raw accent is too
      light for text (sky on its tint is about 2.5:1). */
-  --ms-accent-text-color: var(--base-primary-text-color, light-dark(color-mix(in srgb, black 45%, var(--ms-accent-color)), color-mix(in srgb, white 25%, var(--ms-accent-color))));
+  --ms-accent-text-color: var(--base-primary-text-color, light-dark(color(from color(from color-mix(in srgb, black 45%, var(--ms-accent-color)) srgb-linear calc(r * min(1, 0.15 / (0.2126 * r + 0.7152 * g + 0.0722 * b))) calc(g * min(1, 0.15 / (0.2126 * r + 0.7152 * g + 0.0722 * b))) calc(b * min(1, 0.15 / (0.2126 * r + 0.7152 * g + 0.0722 * b)))) srgb r g b), color(from color(from color(from oklch(from color-mix(in srgb, white 25%, var(--ms-accent-color)) max(l, 0.7) c h) srgb clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1)) srgb-linear calc(r + (1 - r) * clamp(0, (0.38 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)) calc(g + (1 - g) * clamp(0, (0.38 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)) calc(b + (1 - b) * clamp(0, (0.38 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1))) srgb r g b)));
 
   /* Text Color Levels: text-color-1 mixed into the main bg (55% / 40%), as the contract.
      text-color-on-accent is the text drawn ON the accent fill, black or white by APCA contrast
@@ -132,9 +143,9 @@
   --ms-input-border-color: var(--base-input-border-color, light-dark(color-mix(in srgb, var(--ms-text-color-1) 45%, var(--ms-main-bg)), color-mix(in srgb, var(--ms-text-color-1) 35%, var(--ms-main-bg))));
   --ms-input-border: var(--base-input-border, var(--ms-border-width) solid var(--ms-input-border-color));
   --ms-input-border-hover: var(--base-input-border-hover, var(--ms-border-width) solid var(--ms-accent-color));
-  --ms-input-border-focus: var(--base-input-border-focus, var(--ms-border-width) solid var(--ms-accent-color));
-  /* Soft halo around the focused field — the same one pure-admin's inputs show. */
-  --ms-input-box-shadow-focus: var(--base-input-box-shadow-focus, 0 0 0 3px var(--base-input-shadow-color-focus, color-mix(in srgb, var(--ms-accent-color) 5%, transparent)));
+  --ms-input-border-focus: var(--base-input-border-focus, var(--ms-border-width) solid var(--ms-focus-color));
+  /* Ring outside the focus-colored border: border + ring = one 2px line (base-css-variables 2.3.0). */
+  --ms-input-box-shadow-focus: var(--base-input-box-shadow-focus, 0 0 0 calc(var(--base-outline-width, 2px) - var(--ms-border-width)) var(--base-input-shadow-color-focus, var(--ms-focus-color)));
   --ms-input-placeholder-color: var(--base-input-placeholder-color, var(--ms-text-color-3));
   --ms-input-bg-disabled: var(--base-input-bg-disabled, var(--ms-disabled-bg));
 
@@ -201,7 +212,7 @@
      --base-focused-bg. Override --ms-option-bg-focused to change it. */
   --ms-option-bg-focused: var(--ms-option-bg-hover);
   --ms-option-color-focused: var(--base-focused-text-color, currentColor);
-  --ms-option-outline-color-focused: var(--ms-accent-color);
+  --ms-option-outline-color-focused: var(--ms-focus-color);
   --ms-option-bg-selected: var(--base-selected-bg, var(--ms-accent-color-light));
   --ms-option-bg-selected-hover: var(--base-selected-bg-hover, var(--ms-option-bg-selected));
   --ms-option-color-selected: var(--base-selected-text-color, currentColor);
@@ -393,7 +404,8 @@
        --ms-sheet-close-bg: var(--ms-input-bg);
      The close's tap target reaches into the sheet's top-trailing corner (core ::after), so
      bordering the chip doesn't shrink what's clickable; --ms-sheet-close-edge-nudge slides it
-     toward the edge. */
+     toward the edge. Exception: the close's focus color falls back (after --km-sheet-close-focus-color)
+     to --ms-focus-color, so the ring follows --ms-accent-color, not core's --base-primary-color. */
   --_km-sheet-header-gap: var(--ms-sheet-header-gap);
   --_km-sheet-header-padding-block: var(--ms-sheet-header-padding-block);
   --_km-sheet-header-padding-inline: var(--ms-sheet-header-padding-inline);
@@ -412,7 +424,7 @@
   --_km-sheet-close-border: var(--ms-sheet-close-border);
   --_km-sheet-close-border-radius: var(--ms-sheet-close-border-radius);
   --_km-sheet-close-edge-nudge: var(--ms-sheet-close-edge-nudge);
-  --_km-sheet-close-focus-color: var(--ms-sheet-close-focus-color);
+  --_km-sheet-close-focus-color: var(--ms-sheet-close-focus-color, var(--km-sheet-close-focus-color, var(--ms-focus-color)));
   /* The EFFECTIVE sheet geometry, re-read for the dropdown's own layout around core's bar
      (floating.css: the search row's min-height, the mode toggle's edge alignment): the same
      3-layer chain + base-token defaults as core's SHEET_CHROME_CSS, so it stays aligned whatever
@@ -545,8 +557,8 @@
      rows use the fixed `--_ms-option-height` instead. */
   --ms-option-min-height: auto;
   /* Rings are drawn INSET: keep the offset equal to minus the ring width. */
-  --ms-option-outline-focused: var(--base-focused-outline, var(--base-outline-width, 1px) solid var(--ms-option-outline-color-focused));
-  --ms-option-focus-outline-offset: calc(-1 * var(--base-outline-width, 1px));
+  --ms-option-outline-focused: var(--base-focused-outline, var(--base-outline-width, 2px) solid var(--ms-option-outline-color-focused));
+  --ms-option-focus-outline-offset: var(--ms-focus-outline-offset);
   --ms-option-outline-selected: var(--base-selected-outline, none);
   --ms-option-border-matched: 3px solid var(--ms-option-border-matched-color);
 
@@ -701,7 +713,7 @@
   --ms-badge-remove-width: calc(2.7 * var(--ms-rem));
   --ms-badge-remove-border: none;
   --ms-badge-remove-font-size: calc(var(--base-font-size-xs, 1.2) * var(--ms-rem));
-  --ms-badge-remove-box-shadow-focus: 0 0 0 2px color-mix(in srgb, var(--ms-accent-color) 50%, transparent);
+  --ms-badge-remove-box-shadow-focus: 0 0 0 var(--base-outline-width, 2px) var(--ms-focus-color);
   /* Matches the count-clear ✕ glyph (also 1.4×rem) so both read at the same size (the
      input-row ✕ follows the toggle chevron instead, 1.6×rem); the old 1.0×rem was fine for the default stroke `x` but rendered a filled
      custom --base-icon-remove glyph (square-with-x) too small inside the mask box. */

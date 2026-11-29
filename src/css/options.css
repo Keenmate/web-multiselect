@@ -407,7 +407,7 @@
 
 /* Focus state (accessibility) */
 .ms__checkbox:focus-visible {
-  outline: 2px solid var(--ms-checkbox-checked-bg);
+  outline: var(--ms-focus-outline);
   outline-offset: 2px;
 }
 

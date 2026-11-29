@@ -64,7 +64,8 @@ Input field variables (defaults):
 --ms-input-bg: var(--base-input-bg, var(--ms-main-bg))              /* Input background */
 --ms-input-color: var(--base-input-text-color, var(--ms-text-color-1))  /* Input text color */
 --ms-input-border-color: var(--base-input-border-color, <--ms-text-color-1 mixed into --ms-main-bg>)
---ms-input-border-focus: var(--base-input-border-focus, var(--ms-border-width) solid var(--ms-accent-color))
+--ms-input-border-focus: var(--base-input-border-focus, var(--ms-border-width) solid var(--ms-focus-color))
+--ms-focus-color: var(--base-focused-outline-color, <accent held to 3:1>)  /* Every focus mark; never the raw accent */
 --ms-input-padding-h: calc(1.2 * var(--ms-rem))                     /* Horizontal padding */
 --ms-input-font-size: calc(var(--base-font-size-sm, 1.4) * var(--ms-rem))  /* Text size */
 --ms-input-border-radius: var(--ms-border-radius-md)                /* Border radius */

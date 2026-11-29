@@ -206,3 +206,41 @@ test.describe('framework class + per-instance signals', () => {
         expect(ratio, `hover contrast was ${ratio.toFixed(2)}:1 — needs at least 3:1`).toBeGreaterThanOrEqual(3);
     });
 });
+
+test.describe('focus marks (base-css-variables 2.3.0 focus color)', () => {
+    // A navy accent on a dark page: the raw accent is ~1.4:1 on the field — the focus marks must use
+    // --ms-focus-color (the accent lifted just far enough for 3:1), never the raw accent.
+    async function contrastOn(p: Locator, selector: string, prop: string): Promise<number> {
+        return p.evaluate((host: HTMLElement, [sel, cssProp]) => {
+            const el = host.shadowRoot!.querySelector(sel) as HTMLElement;
+            const toRgb = (c: string) => {
+                const cv = document.createElement('canvas');
+                cv.width = cv.height = 1;
+                const ctx = cv.getContext('2d')!;
+                ctx.fillStyle = c;
+                ctx.fillRect(0, 0, 1, 1);
+                return Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)).map((v) => v / 255);
+            };
+            const lum = (rgb: number[]) => {
+                const [r, g, b] = rgb.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            };
+            const mark = lum(toRgb(getComputedStyle(el).getPropertyValue(cssProp)));
+            const bg = lum(toRgb(getComputedStyle(host).getPropertyValue('--ms-main-bg')));
+            return (Math.max(mark, bg) + 0.05) / (Math.min(mark, bg) + 0.05);
+        }, [selector, prop] as const);
+    }
+
+    test('a navy accent: the field border and the focused option ring are lifted to 3:1', async ({ page }) => {
+        const p = picker(page, 'ms-dark-auto');
+        await p.evaluate((el: HTMLElement) => el.style.setProperty('--ms-accent-color', '#1e3a8a'));
+        await input(p).focus();
+        await page.keyboard.press('ArrowDown');
+        await expect(p.locator('.ms__option--focused')).toHaveCount(1);
+        const field = await contrastOn(p, '.ms__input-wrapper', 'border-top-color');
+        expect(field, `field focus border ${field.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
+        const option = await contrastOn(p, '.ms__option--focused', 'outline-color');
+        expect(option, `option focus ring ${option.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
+        await expect(p.locator('.ms__option--focused')).toHaveCSS('outline-width', '2px');
+    });
+});
