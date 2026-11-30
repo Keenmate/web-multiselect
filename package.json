@@ -37,7 +37,7 @@
     "docs/examples.md",
     "docs/accessibility.md",
     "component-variables.manifest.json",
-    "release-notes",
+    "release-notes/3.0.0-rc05.md",
     "custom-elements.json",
     "web-types.json",
     "vscode.html-custom-data.json",
