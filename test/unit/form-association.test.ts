@@ -1,4 +1,5 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
+import { cleanup, mount, resetPageState, stubElementInternals } from '@keenmate/web-components-core/testing';
 import '../../src/index'; // registers <web-multiselect> (core registerComponent)
 
 /**
@@ -12,15 +13,14 @@ import '../../src/index'; // registers <web-multiselect> (core registerComponent
  * wrapper's `.form` polyfill (reading the old, accidentally-public field) died.
  *
  * jsdom does not wire real form association (`ElementInternals.form` is always
- * undefined), so the happy path is modelled by stubbing `attachInternals`.
+ * undefined), so the happy path is modelled with core's `stubElementInternals`.
  */
 
 let el: any;
 
 afterEach(() => {
-    el?.remove();
-    el = undefined;
-    vi.restoreAllMocks();
+    cleanup();
+    resetPageState();
 });
 
 describe('<web-multiselect> form association', () => {
@@ -34,26 +34,22 @@ describe('<web-multiselect> form association', () => {
     it('resolves the associated <form> through ElementInternals', () => {
         el = document.createElement('web-multiselect');
         const form = document.createElement('form');
-        // jsdom leaves ElementInternals.form undefined; shadow attachInternals to model it.
-        (el as any).attachInternals = () => ({ form });
+        // jsdom leaves ElementInternals.form undefined; stub the internals to model it.
+        stubElementInternals(el, { form });
         expect(el.form).toBe(form);
         // event.target.form — the exact shape LiveView reads — resolves too.
         const evt = { target: el } as unknown as { target: { form: HTMLFormElement | null } };
         expect(evt.target.form).toBe(form);
     });
 
-    it('does not attach internals itself (core owns the single attachInternals)', () => {
+    it('does not attach internals itself (core owns the single attachInternals)', async () => {
         el = document.createElement('web-multiselect');
-        let calls = 0;
         const form = document.createElement('form');
-        (el as any).attachInternals = () => {
-            calls += 1;
-            return { form };
-        };
-        document.body.appendChild(el); // construct + connect (core attaches for :state(ready))
+        const internals = stubElementInternals(el, { form });
+        await mount(el); // construct + connect (core attaches for :state(ready))
         void el.form;
         void el.form;
         expect(el.form).toBe(form);
-        expect(calls).toBe(1); // memoized — attached exactly once, by core
+        expect(internals.attachCount).toBe(1); // memoized — attached exactly once, by core
     });
 });

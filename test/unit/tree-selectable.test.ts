@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { cleanup, mount, resetPageState } from '@keenmate/web-components-core/testing';
 import '../../src/index'; // registers <web-multiselect> (core registerComponent)
 
 /**
@@ -35,19 +36,20 @@ function arrowDown() {
     input().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
 }
 
-afterEach(() => el?.remove());
+afterEach(() => {
+    cleanup();
+    resetPageState();
+});
 
 describe('tree selectability — via member', () => {
-    beforeEach(() => {
-        el = document.createElement('web-multiselect');
-        el.setAttribute('value-member', 'value');
-        el.setAttribute('display-value-member', 'label');
-        el.setAttribute('path-member', 'path');
-        el.setAttribute('is-selectable-member', 'selectable');
-        el.setAttribute('multiple', 'true');
-        el.setAttribute('show-checkboxes', 'true');
-        document.body.appendChild(el);
-        el.options = TREE;
+    beforeEach(async () => {
+        el = await mount('web-multiselect', {
+            attrs: {
+                'value-member': 'value', 'display-value-member': 'label', 'path-member': 'path',
+                'is-selectable-member': 'selectable', multiple: 'true', 'show-checkboxes': 'true',
+            },
+            props: { options: TREE },
+        });
     });
 
     it('marks non-selectable rows with the hook class and data attribute', () => {
@@ -86,17 +88,16 @@ describe('tree selectability — via member', () => {
 });
 
 describe('tree selectability — via callback (leaves only)', () => {
-    beforeEach(() => {
-        el = document.createElement('web-multiselect');
-        el.valueMember = 'value';
-        el.displayValueMember = 'label';
-        el.pathMember = 'path';
-        el.setAttribute('multiple', 'true');
-        el.setAttribute('show-checkboxes', 'true');
-        // Only leaves are selectable — the callback sees derived hasChildren.
-        el.getIsSelectableCallback = ({ node }: any) => !node.hasChildren;
-        document.body.appendChild(el);
-        el.options = TREE;
+    beforeEach(async () => {
+        el = await mount('web-multiselect', {
+            attrs: { multiple: 'true', 'show-checkboxes': 'true' },
+            props: {
+                valueMember: 'value', displayValueMember: 'label', pathMember: 'path',
+                // Only leaves are selectable — the callback sees derived hasChildren.
+                getIsSelectableCallback: ({ node }: any) => !node.hasChildren,
+                options: TREE,
+            },
+        });
     });
 
     it('makes every branch non-selectable and every leaf selectable', () => {

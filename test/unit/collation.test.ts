@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { cleanup, mount, onCleanup, resetPageState } from '@keenmate/web-components-core/testing';
 import { MultiSelectEngine } from '../../src/multiselect';
 import { createLTree } from '../../src/tree/ltree';
 import { ENGINE_DEFAULTS } from './engine-defaults';
@@ -13,23 +14,23 @@ let host: HTMLDivElement;
 let instance: MultiSelectEngine<any> | undefined;
 
 function orderedLabels(opts: Partial<MultiSelectConfig<any>>, labels: string[]): string[] {
-    instance = new MultiSelectEngine(host, {
+    const created = new MultiSelectEngine(host, {
         ...ENGINE_DEFAULTS, valueMember: 'value', displayValueMember: 'label',
         options: labels.map((label) => ({ value: label, label })),
         initialSelection: labels, selectedOrder: 'label-asc', ...opts,
     });
+    onCleanup(() => created.destroy());
+    instance = created;
     return (instance as any).getOrderedSelectedOptions().map((o: any) => o.label);
 }
 
-beforeEach(() => {
-    host = document.createElement('div');
-    document.body.appendChild(host);
+beforeEach(async () => {
+    host = await mount('div');
 });
 
 afterEach(() => {
-    instance?.destroy();
-    instance = undefined;
-    host.remove();
+    cleanup();
+    resetPageState();
 });
 
 describe('selectedOrder label sort uses the locale collation', () => {

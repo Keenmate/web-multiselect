@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { cleanup, mount, nextTask, onCleanup, resetPageState, wait } from '@keenmate/web-components-core/testing';
 import { MultiSelectEngine } from '../../src/multiselect';
 import { ENGINE_DEFAULTS } from './engine-defaults';
 import type { MultiSelectConfig } from '../../src/types';
@@ -16,7 +17,6 @@ function deferred<T>(): Deferred<T> {
     const promise = new Promise<T>((r) => { resolve = r; });
     return { promise, resolve };
 }
-const flush = () => new Promise((r) => setTimeout(r, 0));
 
 const ITEMS = [
     { value: 'a', label: 'Alpha' },
@@ -28,19 +28,19 @@ let host: HTMLDivElement;
 let instance: MultiSelectEngine<any> | undefined;
 
 function make(opts: Partial<MultiSelectConfig<any>> = {}): any {
-    instance = new MultiSelectEngine(host, { ...ENGINE_DEFAULTS, valueMember: 'value', displayValueMember: 'label', options: [...ITEMS], ...opts });
+    const created = new MultiSelectEngine(host, { ...ENGINE_DEFAULTS, valueMember: 'value', displayValueMember: 'label', options: [...ITEMS], ...opts });
+    onCleanup(() => created.destroy());
+    instance = created;
     return instance as any;
 }
 
-beforeEach(() => {
-    host = document.createElement('div');
-    document.body.appendChild(host);
+beforeEach(async () => {
+    host = await mount('div');
 });
 
 afterEach(() => {
-    instance?.destroy();
-    instance = undefined;
-    host.remove();
+    cleanup();
+    resetPageState();
 });
 
 describe('async search loader', () => {
@@ -68,7 +68,7 @@ describe('async search loader', () => {
         const ms = make({ searchCallback: searchCallback as any, searchDebounce: 20, minSearchLength: 0 });
         void ms.handleSearch('abc');
         ms.clearSearch();
-        await new Promise((r) => setTimeout(r, 40));
+        await wait(40);
         expect(searchCallback).not.toHaveBeenCalled();
     });
 });
@@ -119,7 +119,6 @@ describe('a torn-down engine', () => {
         const ms = make({ beforeSelectCallback: (() => d.promise) as any, onSelect, onChange });
         const pendingSelect = ms.interactiveSelect(ITEMS[0], 'option');
         ms.destroy();
-        instance = undefined;
         d.resolve(undefined);
         expect(await pendingSelect).toBe(false);
         expect(onSelect).not.toHaveBeenCalled();
@@ -134,7 +133,6 @@ describe('a torn-down engine', () => {
         expect(onOpen).toHaveBeenCalledTimes(1);
         ms.destroy();
         ms.destroy(); // idempotent
-        instance = undefined;
         expect(onClose).toHaveBeenCalledTimes(1);
     });
 });
@@ -146,12 +144,12 @@ describe('interaction state', () => {
         const trigger = document.createElement('button');
         trigger.dataset.action = 'details';
         ms.activateActionTrigger(trigger, new MouseEvent('click'));
-        await flush(); // core runAction is async
+        await nextTask(); // core runAction is async
         expect(onAction).not.toHaveBeenCalled();
 
         ms.setDisabled(false); // control: the same trigger runs once enabled
         ms.activateActionTrigger(trigger, new MouseEvent('click'));
-        await flush();
+        await nextTask();
         expect(onAction).toHaveBeenCalledTimes(1);
     });
 });

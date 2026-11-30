@@ -1,8 +1,9 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { resetPageState } from '@keenmate/web-components-core/testing';
 import { setCategoryLevel, resetLogging, enableLogging, uiLogger, dataLogger } from '../../src/logger';
 
 describe('logger shim', () => {
-    afterEach(() => resetLogging());
+    afterEach(() => resetPageState());
 
     it('setCategoryLevel(cat, null) clears that category back to the default (warn)', () => {
         setCategoryLevel('MULTISELECT:UI', 'debug');

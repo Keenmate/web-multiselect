@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { cleanup, mount, resetPageState } from '@keenmate/web-components-core/testing';
 import '../../src/index'; // registers <web-multiselect> (core registerComponent)
 
 /**
@@ -13,7 +14,10 @@ const ITEMS = [
 
 let el: any;
 
-afterEach(() => el?.remove());
+afterEach(() => {
+    cleanup();
+    resetPageState();
+});
 
 function inputValue(): string {
     return (el.shadowRoot.querySelector('.ms__input') as HTMLInputElement).value;
@@ -21,13 +25,8 @@ function inputValue(): string {
 
 async function setup(configure: (el: any) => void) {
     el = document.createElement('web-multiselect');
-    el.setAttribute('multiple', 'false');
-    el.setAttribute('value-member', 'value');
-    el.setAttribute('display-value-member', 'label');
-    document.body.appendChild(el);
     configure(el);
-    el.options = ITEMS;
-    await el.whenSettled();
+    await mount(el, { attrs: { multiple: 'false', 'value-member': 'value', 'display-value-member': 'label' }, props: { options: ITEMS } });
     el.setSelected(['cz']);
     await el.whenSettled();
 }

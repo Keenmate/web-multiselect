@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { cleanup, mount, resetPageState } from '@keenmate/web-components-core/testing';
 import '../../src/index'; // registers <web-multiselect> (core registerComponent)
 import { MultiSelectEngine } from '../../src/multiselect';
 
@@ -29,16 +30,13 @@ function input(): HTMLInputElement {
     return el.shadowRoot.querySelector('.ms__input') as HTMLInputElement;
 }
 
-beforeEach(() => {
-    el = document.createElement('web-multiselect');
-    el.setAttribute('value-member', 'value');
-    el.setAttribute('display-value-member', 'label');
-    document.body.appendChild(el);
-    el.options = ITEMS;
+beforeEach(async () => {
+    el = await mount('web-multiselect', { attrs: { 'value-member': 'value', 'display-value-member': 'label' }, props: { options: ITEMS } });
 });
 
 afterEach(() => {
-    el.remove();
+    cleanup();
+    resetPageState();
     vi.restoreAllMocks();
 });
 

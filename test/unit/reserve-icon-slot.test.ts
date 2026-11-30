@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { cleanup, mount, nextTick, resetPageState } from '@keenmate/web-components-core/testing';
 import '../../src/index'; // registers <web-multiselect> (core registerComponent)
 
 /**
@@ -33,30 +34,30 @@ function iconSpan(row: HTMLElement) {
     return row.querySelector('.ms__option-icon');
 }
 
-afterEach(() => el?.remove());
+afterEach(() => {
+    cleanup();
+    resetPageState();
+});
 
 describe('reserve-icon-slot — flat list', () => {
-    function build(reserve: boolean) {
-        el = document.createElement('web-multiselect');
-        el.setAttribute('value-member', 'value');
-        el.setAttribute('display-value-member', 'label');
-        el.setAttribute('icon-member', 'icon');
-        if (reserve) el.setAttribute('reserve-icon-slot', 'true');
-        document.body.appendChild(el);
-        el.options = FLAT;
+    async function build(reserve: boolean) {
+        el = await mount('web-multiselect', {
+            attrs: { 'value-member': 'value', 'display-value-member': 'label', 'icon-member': 'icon', 'reserve-icon-slot': reserve ? 'true' : null },
+            props: { options: FLAT },
+        });
         el.open(); // options render into the dropdown only while it's open
     }
 
-    it('default: icon-less rows render NO icon slot', () => {
-        build(false);
+    it('default: icon-less rows render NO icon slot', async () => {
+        await build(false);
         const [apple, banana, cherry] = rows();
         expect(iconSpan(apple)).not.toBeNull();
         expect(iconSpan(banana)).toBeNull();
         expect(iconSpan(cherry)).not.toBeNull();
     });
 
-    it('reserved: every row renders a slot; icon-less ones are empty placeholders', () => {
-        build(true);
+    it('reserved: every row renders a slot; icon-less ones are empty placeholders', async () => {
+        await build(true);
         const [apple, banana, cherry] = rows();
         // icon'd rows keep the real icon (not the empty modifier)
         expect(iconSpan(apple)).not.toBeNull();
@@ -72,31 +73,29 @@ describe('reserve-icon-slot — flat list', () => {
     });
 
     it('applies in place — flipping the attribute live re-renders without rebuild', async () => {
-        build(false);
+        await build(false);
         expect(iconSpan(rows()[1])).toBeNull();            // Banana: no slot
         el.setAttribute('reserve-icon-slot', 'true');
-        await Promise.resolve();                           // attribute reactivity is microtask-coalesced
+        await nextTick();                           // attribute reactivity is microtask-coalesced
         const slot = iconSpan(rows()[1]);
         expect(slot).not.toBeNull();
         expect(slot!.classList.contains('ms__option-icon--empty')).toBe(true);
         // and back off again
         el.setAttribute('reserve-icon-slot', 'false');
-        await Promise.resolve();
+        await nextTick();
         expect(iconSpan(rows()[1])).toBeNull();
     });
 });
 
 describe('reserve-icon-slot — tree mode', () => {
-    function build(reserve: boolean) {
-        el = document.createElement('web-multiselect');
-        el.setAttribute('value-member', 'value');
-        el.setAttribute('display-value-member', 'label');
-        el.setAttribute('path-member', 'path');
-        el.setAttribute('icon-member', 'icon');
-        el.setAttribute('multiple', 'true');
-        if (reserve) el.setAttribute('reserve-icon-slot', 'true');
-        document.body.appendChild(el);
-        el.options = TREE;
+    async function build(reserve: boolean) {
+        el = await mount('web-multiselect', {
+            attrs: {
+                'value-member': 'value', 'display-value-member': 'label', 'path-member': 'path', 'icon-member': 'icon',
+                multiple: 'true', 'reserve-icon-slot': reserve ? 'true' : null,
+            },
+            props: { options: TREE },
+        });
         el.open();
     }
 
@@ -104,14 +103,14 @@ describe('reserve-icon-slot — tree mode', () => {
         return rows().find(r => r.dataset.path === path)!;
     }
 
-    it('default: icon-less tree node renders no slot', () => {
-        build(false);
+    it('default: icon-less tree node renders no slot', async () => {
+        await build(false);
         expect(iconSpan(rowByPath('1.1'))).toBeNull();
         expect(iconSpan(rowByPath('1'))).not.toBeNull();
     });
 
-    it('reserved: icon-less tree node gets an empty placeholder slot', () => {
-        build(true);
+    it('reserved: icon-less tree node gets an empty placeholder slot', async () => {
+        await build(true);
         const slot = iconSpan(rowByPath('1.1'));
         expect(slot).not.toBeNull();
         expect(slot!.classList.contains('ms__option-icon--empty')).toBe(true);

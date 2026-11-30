@@ -1,4 +1,5 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
+import { captureConsole, cleanup, mount, resetPageState } from '@keenmate/web-components-core/testing';
 import '../../src/index'; // registers <web-multiselect> (core registerComponent)
 
 /**
@@ -16,17 +17,16 @@ import '../../src/index'; // registers <web-multiselect> (core registerComponent
 describe('element custom-CSS lint (guard under vitest)', () => {
     let el: any;
     afterEach(() => {
-        el?.remove();
-        vi.restoreAllMocks();
+        cleanup();
+        resetPageState();
     });
 
     it('does not warn when the stylesheet has no ground truth (empty inlined CSS)', async () => {
-        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-        el = document.createElement('web-multiselect');
-        document.body.appendChild(el);
+        const log = captureConsole(['warn']);
+        el = await mount('web-multiselect');
         el.getCustomStylesCallback = () => '.x { --ms-obviously-not-real: 1px; }';
         await el.whenSettled();
         expect(el.shadowRoot.querySelector('.ms-custom-styles')?.textContent).toContain('--ms-obviously-not-real');
-        expect(warn.mock.calls.flat().map(String).filter((w) => w.includes('--ms-obviously-not-real'))).toHaveLength(0);
+        expect(log.records.flatMap((r) => r.args).map(String).filter((w) => w.includes('--ms-obviously-not-real'))).toHaveLength(0);
     });
 });

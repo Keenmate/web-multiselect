@@ -1,6 +1,12 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { cleanup, listen, mount, resetPageState } from '@keenmate/web-components-core/testing';
 import '../../src/index'; // registers <web-multiselect> (core registerComponent)
 import { parseDefaultValue } from '../../src/converters';
+
+afterEach(() => {
+    cleanup();
+    resetPageState();
+});
 
 /**
  * `value` attribute / `defaultValue` property — the initial selection (native
@@ -36,43 +42,28 @@ describe('parseDefaultValue', () => {
 
 describe('<web-multiselect value> → initial selection', () => {
     let el: any;
-    afterEach(() => { el?.remove(); el = undefined; });
 
     const OPTIONS = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }, { value: 'c', label: 'C' }];
 
     it('value attribute (text format) selects on first build; defaultValue property mirrors it', async () => {
-        el = document.createElement('web-multiselect');
-        el.setAttribute('value-format', 'text');
-        el.setAttribute('value', 'a,c');
-        el.options = OPTIONS;
-        document.body.appendChild(el);
-        await el.whenSettled();
+        el = await mount('web-multiselect', { attrs: { 'value-format': 'text', value: 'a,c' }, props: { options: OPTIONS } });
         expect(el.selectedValue).toEqual(['a', 'c']);
         expect(el.defaultValue).toBe('a,c');
     });
 
     it('defaultValue property (array) selects on build', async () => {
-        el = document.createElement('web-multiselect');
-        el.options = OPTIONS;
-        el.defaultValue = ['b'];
-        document.body.appendChild(el);
-        await el.whenSettled();
+        el = await mount('web-multiselect', { props: { options: OPTIONS, defaultValue: ['b'] } });
         expect(el.selectedValue).toEqual(['b']);
     });
 });
 
 describe('el.value — the submitted value (get/set)', () => {
     let el: any;
-    afterEach(() => { el?.remove(); el = undefined; });
 
     const OPTIONS = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }, { value: 'c', label: 'C' }];
 
     async function make(attrs: Record<string, string>): Promise<any> {
-        el = document.createElement('web-multiselect');
-        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-        el.options = OPTIONS;
-        document.body.appendChild(el);
-        await el.whenSettled();
+        el = await mount('web-multiselect', { attrs, props: { options: OPTIONS } });
         return el;
     }
     const hidden = () => Array.from(el.querySelectorAll('input[type=hidden]')) as HTMLInputElement[];
@@ -110,55 +101,43 @@ describe('el.value — the submitted value (get/set)', () => {
     });
 
     it('getValueFormatCallback wins (one field, also for array)', async () => {
-        el = document.createElement('web-multiselect');
-        el.setAttribute('name', 'f');
-        el.setAttribute('value-format', 'array');
-        el.options = OPTIONS;
-        el.getValueFormatCallback = (ctx: any) => ctx.selectedValues.join('+');
-        el.defaultValue = ['a', 'b'];
-        document.body.appendChild(el);
-        await el.whenSettled();
+        el = await mount('web-multiselect', {
+            attrs: { name: 'f', 'value-format': 'array' },
+            props: { options: OPTIONS, getValueFormatCallback: (ctx: any) => ctx.selectedValues.join('+'), defaultValue: ['a', 'b'] },
+        });
         expect(el.value).toBe('a+b');
         expect(hidden().map((i) => `${i.name}=${i.value}`)).toEqual(['f=a+b']);
     });
 
     it('a throwing getValueFormatCallback: empty string submitted, value-format-error + twin, recovery', async () => {
         el = document.createElement('web-multiselect');
-        el.setAttribute('name', 'f');
-        el.options = OPTIONS;
-        el.defaultValue = ['a'];
         const boom = new Error('boom');
-        el.getValueFormatCallback = () => { throw boom; };
-        const details: any[] = [];
-        const twins: any[] = [];
-        el.addEventListener('value-format-error', (e: CustomEvent) => details.push(e.detail));
-        el.onValueFormatError = (d: any) => twins.push(d);
-        document.body.appendChild(el);
-        await el.whenSettled();
+        const spy = listen(el, 'value-format-error', { withTwins: true });
+        await mount(el, { attrs: { name: 'f' }, props: { options: OPTIONS, defaultValue: ['a'], getValueFormatCallback: () => { throw boom; } } });
+        const twins = () => spy.log.filter((e) => e.kind === 'twin').map((e) => e.detail);
         expect(el.value).toBe('');
         expect(hidden().map((i) => `${i.name}=${i.value}`)).toEqual(['f=']);
-        expect(details.length).toBeGreaterThan(0);
-        expect(details.at(-1).error).toBe(boom);
-        expect(details.at(-1).value).toEqual(['a']);
-        expect(twins.at(-1)).toBe(details.at(-1));
+        expect(spy.count).toBeGreaterThan(0);
+        expect((spy.lastDetail as any).error).toBe(boom);
+        expect((spy.lastDetail as any).value).toEqual(['a']);
+        expect(twins().at(-1)).toBe(spy.lastDetail);
 
         // A working callback recovers on the next format.
-        const count = details.length;
+        const count = spy.count;
         el.getValueFormatCallback = (ctx: any) => ctx.selectedValues.join('+');
         await el.whenSettled();
         el.value = '["a","b"]';
         expect(el.value).toBe('a+b');
         expect(hidden().map((i) => `${i.name}=${i.value}`)).toEqual(['f=a+b']);
-        expect(details.length).toBe(count);
+        expect(spy.count).toBe(count);
     });
 
     it('setter is silent (no change event)', async () => {
         await make({});
-        let changes = 0;
-        el.addEventListener('change', () => changes++);
+        const changes = listen(el, 'change');
         el.value = '["a"]';
         expect(el.selectedValue).toEqual(['a']);
-        expect(changes).toBe(0);
+        expect(changes.count).toBe(0);
     });
 
     it('assigned before the build: returned in the submitted form and applied on the first build', async () => {
@@ -166,9 +145,7 @@ describe('el.value — the submitted value (get/set)', () => {
         el.setAttribute('value-format', 'text');
         el.value = 'b,c';
         expect(el.value).toBe('b,c');
-        el.options = OPTIONS;
-        document.body.appendChild(el);
-        await el.whenSettled();
+        await mount(el, { props: { options: OPTIONS } });
         expect(el.selectedValue).toEqual(['b', 'c']);
         expect(el.value).toBe('b,c');
     });
@@ -176,32 +153,24 @@ describe('el.value — the submitted value (get/set)', () => {
 
 describe('el.options — live after the build (core getLiveValue)', () => {
     let el: any;
-    afterEach(() => { el?.remove(); el = undefined; });
 
     it('returns the assigned array before the build, the live list after', async () => {
         el = document.createElement('web-multiselect');
         const opts = [{ value: 'a', label: 'A' }];
         el.options = opts;
         expect(el.options).toBe(opts);
-        document.body.appendChild(el);
-        await el.whenSettled();
+        await mount(el);
         expect(el.options).toEqual(opts);
         expect(el.options).toBe(el.controller.options);
     });
 
     it('reflects options fed by data-options (not the property)', async () => {
-        el = document.createElement('web-multiselect');
-        el.setAttribute('data-options', '[{"value":"x","label":"X"}]');
-        document.body.appendChild(el);
-        await el.whenSettled();
+        el = await mount('web-multiselect', { attrs: { 'data-options': '[{"value":"x","label":"X"}]' } });
         expect(el.options.map((o: any) => o.value)).toEqual(['x']);
     });
 
     it('a pending write is returned until it lands', async () => {
-        el = document.createElement('web-multiselect');
-        el.options = [{ value: 'a', label: 'A' }];
-        document.body.appendChild(el);
-        await el.whenSettled();
+        el = await mount('web-multiselect', { props: { options: [{ value: 'a', label: 'A' }] } });
         const next = [{ value: 'b', label: 'B' }];
         el.options = next;
         expect(el.options).toBe(next);

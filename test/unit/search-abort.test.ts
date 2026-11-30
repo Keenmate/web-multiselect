@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { cleanup, mount, nextTask, onCleanup, resetPageState } from '@keenmate/web-components-core/testing';
 import { MultiSelectEngine } from '../../src/multiselect';
 import { ENGINE_DEFAULTS } from './engine-defaults';
 import type { MultiSelectConfig } from '../../src/types';
@@ -15,9 +16,6 @@ function deferred<T>(): Deferred<T> {
     const promise = new Promise<T>((r) => { resolve = r; });
     return { promise, resolve };
 }
-
-// Flush pending microtasks (await points inside performAsyncSearch).
-const flush = () => new Promise((r) => setTimeout(r, 0));
 
 let host: HTMLDivElement;
 let instance: MultiSelectEngine<any> | undefined;
@@ -40,7 +38,9 @@ function make(): void {
         searchCallback: searchCallback as any,
         minSearchLength: 0
     };
-    instance = new MultiSelectEngine(host, { ...ENGINE_DEFAULTS, ...opts });
+    const created = new MultiSelectEngine(host, { ...ENGINE_DEFAULTS, ...opts });
+    onCleanup(() => created.destroy());
+    instance = created;
 }
 
 function type(value: string): Promise<void> {
@@ -51,15 +51,13 @@ function filtered(): any[] {
     return (instance as any).filteredOptions;
 }
 
-beforeEach(() => {
-    host = document.createElement('div');
-    document.body.appendChild(host);
+beforeEach(async () => {
+    host = await mount('div');
 });
 
 afterEach(() => {
-    instance?.destroy();
-    instance = undefined;
-    host.remove();
+    cleanup();
+    resetPageState();
 });
 
 describe('searchCallback AbortSignal', () => {
@@ -86,12 +84,12 @@ describe('searchCallback AbortSignal', () => {
 
         // Late-resolving the aborted request must not clobber the options.
         deferreds[0].resolve([{ value: 'stale', label: 'Stale' }]);
-        await flush();
+        await nextTask();
         expect(filtered().some((o) => o.value === 'stale')).toBe(false);
 
         // The live request's results are applied.
         deferreds[1].resolve([{ value: 'fresh', label: 'Fresh' }]);
-        await flush();
+        await nextTask();
         expect(filtered().map((o) => o.value)).toEqual(['fresh']);
     });
 
@@ -101,7 +99,6 @@ describe('searchCallback AbortSignal', () => {
         expect(signals[0].aborted).toBe(false);
         instance!.destroy();
         expect(signals[0].aborted).toBe(true);
-        instance = undefined; // already destroyed; skip afterEach teardown
     });
 
     it('aborts the in-flight request when the term drops below min-search-length', () => {
@@ -113,13 +110,15 @@ describe('searchCallback AbortSignal', () => {
             deferreds.push(d);
             return d.promise;
         });
-        instance = new MultiSelectEngine(host, {
+        const created = new MultiSelectEngine(host, {
             ...ENGINE_DEFAULTS,
             valueMember: 'value',
             displayValueMember: 'label',
             searchCallback: searchCallback as any,
             minSearchLength: 2
         });
+        onCleanup(() => created.destroy());
+        instance = created;
 
         void type('ab');  // meets min length → request fires
         expect(signals[0].aborted).toBe(false);

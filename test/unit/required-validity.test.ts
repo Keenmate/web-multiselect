@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { cleanup, mount, onCleanup, resetPageState } from '@keenmate/web-components-core/testing';
 import { MultiSelectEngine } from '../../src/multiselect';
 import { ENGINE_DEFAULTS } from './engine-defaults';
 import type { MultiSelectConfig } from '../../src/types';
@@ -17,18 +18,18 @@ let host: HTMLDivElement;
 let engine: MultiSelectEngine<any> | undefined;
 
 function make(opts: Partial<MultiSelectConfig<any>> = {}): HTMLInputElement {
-    engine = new MultiSelectEngine(host, { ...ENGINE_DEFAULTS, ...BASE, ...opts });
+    const created = new MultiSelectEngine(host, { ...ENGINE_DEFAULTS, ...BASE, ...opts });
+    onCleanup(() => created.destroy());
+    engine = created;
     return host.querySelector('.ms__input') as HTMLInputElement;
 }
 
-beforeEach(() => {
-    host = document.createElement('div');
-    document.body.appendChild(host);
+beforeEach(async () => {
+    host = await mount('div');
 });
 afterEach(() => {
-    engine?.destroy();
-    engine = undefined;
-    host.remove();
+    cleanup();
+    resetPageState();
 });
 
 describe('count validity', () => {

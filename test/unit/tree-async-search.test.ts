@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { cleanup, mount, nextTask, nextTick, resetPageState } from '@keenmate/web-components-core/testing';
 import '../../src/index'; // registers <web-multiselect> (core registerComponent)
 
 /**
@@ -30,25 +31,28 @@ async function type(value: string) {
     input().value = value;
     input().dispatchEvent(new Event('input', { bubbles: true }));
     // let the async searchCallback + render settle
-    await new Promise(r => setTimeout(r, 0));
-    await Promise.resolve();
+    await nextTask();
+    await nextTick();
 }
 
-beforeEach(() => {
-    el = document.createElement('web-multiselect');
-    el.setAttribute('value-member', 'value');
-    el.setAttribute('display-value-member', 'label');
-    el.setAttribute('path-member', 'path');
-    document.body.appendChild(el);
-    el.options = TREE;
-    // Externalized search: return matches by value from a trivial "index".
-    el.searchCallback = async ({ term }: { term: string }) => {
-        const t = term.toLowerCase();
-        return TREE.filter(o => o.label.toLowerCase().includes(t));
-    };
+beforeEach(async () => {
+    el = await mount('web-multiselect', {
+        attrs: { 'value-member': 'value', 'display-value-member': 'label', 'path-member': 'path' },
+        props: {
+            options: TREE,
+            // Externalized search: return matches by value from a trivial "index".
+            searchCallback: async ({ term }: { term: string }) => {
+                const t = term.toLowerCase();
+                return TREE.filter(o => o.label.toLowerCase().includes(t));
+            },
+        },
+    });
 });
 
-afterEach(() => el.remove());
+afterEach(() => {
+    cleanup();
+    resetPageState();
+});
 
 describe('tree mode — external searchCallback', () => {
     it('rebuilds the tree from returned matches, keeping ancestors', async () => {

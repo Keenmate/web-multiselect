@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { cleanup, mount, resetPageState } from '@keenmate/web-components-core/testing';
 import '../../src/index'; // registers <web-multiselect> (core registerComponent)
 
 /**
@@ -23,27 +24,26 @@ const ITEMS = [
 ];
 
 let el: any;
-afterEach(() => el?.remove());
+afterEach(() => {
+    cleanup();
+    resetPageState();
+});
 
-function mount(attrs: Record<string, string> = {}): any {
-    el = document.createElement('web-multiselect');
-    el.setAttribute('value-member', 'value');
-    el.setAttribute('display-value-member', 'label');
-    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-    document.body.appendChild(el);
+async function setup(attrs: Record<string, string> = {}): Promise<any> {
+    el = await mount('web-multiselect', { attrs: { 'value-member': 'value', 'display-value-member': 'label', ...attrs } });
     return el;
 }
 
 describe('synchronous imperative API after a property write', () => {
-    it('setSelected right after options = … applies without awaiting', () => {
-        mount();
+    it('setSelected right after options = … applies without awaiting', async () => {
+        await setup();
         el.options = ITEMS;
         el.setSelected(['js', 'ts', 'py']); // no await — must not throw
         expect(el.selectedOptions.map((o: any) => o.value)).toEqual(['js', 'ts', 'py']);
     });
 
-    it('compact mode renders the picked option, not undefined (the original crash)', () => {
-        mount({ 'badges-threshold': '5', 'badges-display-mode': 'compact' });
+    it('compact mode renders the picked option, not undefined (the original crash)', async () => {
+        await setup({ 'badges-threshold': '5', 'badges-display-mode': 'compact' });
         el.options = ITEMS;
         el.setSelected(['js', 'ts', 'py']);
         const badges = el.shadowRoot.querySelector('.ms__badges')?.textContent ?? '';
@@ -51,8 +51,8 @@ describe('synchronous imperative API after a property write', () => {
         expect(badges).not.toContain('undefined');
     });
 
-    it('partial mode renders visible badges + a "+N more" badge synchronously', () => {
-        mount({
+    it('partial mode renders visible badges + a "+N more" badge synchronously', async () => {
+        await setup({
             'badges-threshold': '3',
             'badges-threshold-mode': 'partial',
             'max-visible-badge-count': '3'
@@ -65,8 +65,8 @@ describe('synchronous imperative API after a property write', () => {
         expect(badges).not.toContain('undefined');
     });
 
-    it('getValue reflects a selection made right after options =', () => {
-        mount();
+    it('getValue reflects a selection made right after options =', async () => {
+        await setup();
         el.options = ITEMS;
         el.setSelected(['py']);
         expect(el.selectedValue).toEqual(['py']);

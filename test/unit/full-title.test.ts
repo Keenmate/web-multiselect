@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { cleanup, mount, resetPageState } from '@keenmate/web-components-core/testing';
 import '../../src/index'; // registers <web-multiselect> (core registerComponent)
 
 /**
@@ -24,20 +25,17 @@ function badgeTexts(): string[] {
 }
 
 async function setup(attrs: Record<string, string> = {}) {
-    el = document.createElement('web-multiselect');
-    el.setAttribute('value-member', 'value');
-    el.setAttribute('display-value-member', 'label');
-    el.setAttribute('full-title-member', 'fullTitle');
-    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-    document.body.appendChild(el);
-    el.options = ITEMS;
-    // Setting a property coalesces into a microtask reinit; wait for the picker
-    // to rebuild with the options before selecting/reading (core async model).
-    await el.whenSettled();
+    el = await mount('web-multiselect', {
+        attrs: { 'value-member': 'value', 'display-value-member': 'label', 'full-title-member': 'fullTitle', ...attrs },
+        props: { options: ITEMS },
+    });
     el.setSelected(['apple', 'plain']);
 }
 
-afterEach(() => el?.remove());
+afterEach(() => {
+    cleanup();
+    resetPageState();
+});
 
 describe('badge full title', () => {
     it('shows the full title on badges when show-badge-full-title is on', async () => {
@@ -58,15 +56,10 @@ describe('badge full title', () => {
     });
 
     it('lets an explicit getBadgeDisplayCallback win over the full title', async () => {
-        el = document.createElement('web-multiselect');
-        el.setAttribute('value-member', 'value');
-        el.setAttribute('display-value-member', 'label');
-        el.setAttribute('full-title-member', 'fullTitle');
-        el.setAttribute('show-badge-full-title', 'true');
-        document.body.appendChild(el);
-        el.getBadgeDisplayCallback = ({ option }: any) => `#${option.value}`;
-        el.options = ITEMS;
-        await el.whenSettled();
+        el = await mount('web-multiselect', {
+            attrs: { 'value-member': 'value', 'display-value-member': 'label', 'full-title-member': 'fullTitle', 'show-badge-full-title': 'true' },
+            props: { getBadgeDisplayCallback: ({ option }: any) => `#${option.value}`, options: ITEMS },
+        });
         el.setSelected(['apple']);
         expect(badgeTexts()).toContain('#apple');
     });

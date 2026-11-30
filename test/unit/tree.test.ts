@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { cleanup, mount, nextTick, resetPageState } from '@keenmate/web-components-core/testing';
 import '../../src/index'; // registers <web-multiselect> (core registerComponent)
 
 /**
@@ -29,19 +30,20 @@ function input(): HTMLInputElement {
 async function type(value: string) {
     input().value = value;
     input().dispatchEvent(new Event('input', { bubbles: true }));
-    await Promise.resolve();
+    await nextTick();
 }
 
-beforeEach(() => {
-    el = document.createElement('web-multiselect');
-    el.setAttribute('value-member', 'value');
-    el.setAttribute('display-value-member', 'label');
-    el.setAttribute('path-member', 'path');
-    document.body.appendChild(el);
-    el.options = TREE;
+beforeEach(async () => {
+    el = await mount('web-multiselect', {
+        attrs: { 'value-member': 'value', 'display-value-member': 'label', 'path-member': 'path' },
+        props: { options: TREE },
+    });
 });
 
-afterEach(() => el.remove());
+afterEach(() => {
+    cleanup();
+    resetPageState();
+});
 
 describe('tree mode — rendering', () => {
     it('renders every node as a tree row in depth-first order', () => {
@@ -89,13 +91,10 @@ describe('tree mode — search keeps ancestors', () => {
 
 describe('tree mode — enabled via JS property (not just attribute)', () => {
     it('renders a tree when pathMember is set as a property', async () => {
-        const el2: any = document.createElement('web-multiselect');
-        el2.valueMember = 'value';
-        el2.displayValueMember = 'label';
-        el2.pathMember = 'path'; // property, not setAttribute
-        document.body.appendChild(el2);
-        el2.options = TREE;
-        await el2.whenSettled();
+        const el2: any = await mount('web-multiselect', {
+            // pathMember as a property, not setAttribute
+            props: { valueMember: 'value', displayValueMember: 'label', pathMember: 'path', options: TREE },
+        });
 
         const paths = Array.from(el2.shadowRoot.querySelectorAll('.ms__option--tree')).map(
             (r: any) => r.dataset.path
@@ -103,7 +102,6 @@ describe('tree mode — enabled via JS property (not just attribute)', () => {
         expect(paths).toEqual(['1', '1.1', '1.1.1', '1.2', '2']);
         // reflected to the attribute so it survives re-parse
         expect(el2.getAttribute('path-member')).toBe('path');
-        el2.remove();
     });
 });
 

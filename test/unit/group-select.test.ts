@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { cleanup, mount, resetPageState } from '@keenmate/web-components-core/testing';
 import '../../src/index'; // registers <web-multiselect> (core registerComponent)
 
 /**
@@ -23,17 +24,17 @@ const groupBox = (name: string) =>
 const optContent = (value: string) =>
     sr().querySelector(`.ms__option[data-value="${value}"] .ms__option-content`) as HTMLElement;
 
-beforeEach(() => {
-    el = document.createElement('web-multiselect');
-    el.setAttribute('value-member', 'value');
-    el.setAttribute('display-value-member', 'label');
-    el.setAttribute('group-member', 'group');
-    el.setAttribute('group-select-mode', 'cascade');
-    document.body.appendChild(el);
-    el.options = ITEMS;
+beforeEach(async () => {
+    el = await mount('web-multiselect', {
+        attrs: { 'value-member': 'value', 'display-value-member': 'label', 'group-member': 'group', 'group-select-mode': 'cascade' },
+        props: { options: ITEMS },
+    });
 });
 
-afterEach(() => el.remove());
+afterEach(() => {
+    cleanup();
+    resetPageState();
+});
 
 describe('flat-group cascade — group-select-mode="cascade"', () => {
     it('renders a tristate checkbox on each group header', () => {
@@ -70,27 +71,22 @@ describe('flat-group cascade — group-select-mode="cascade"', () => {
 });
 
 describe('flat-group cascade — guards', () => {
-    // Build the element with the guard attributes set BEFORE connect so it renders
-    // synchronously (same pattern as the top-level beforeEach), rather than mutating
-    // an already-built element and awaiting an async update.
-    function build(attrs: Record<string, string>) {
-        el.remove();
-        el = document.createElement('web-multiselect');
-        el.setAttribute('value-member', 'value');
-        el.setAttribute('display-value-member', 'label');
-        el.setAttribute('group-member', 'group');
-        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-        document.body.appendChild(el);
-        el.options = ITEMS;
+    // Build a fresh element with the guard attributes set BEFORE connect (same pattern
+    // as the top-level beforeEach), rather than mutating an already-built element.
+    async function build(attrs: Record<string, string>) {
+        el = await mount('web-multiselect', {
+            attrs: { 'value-member': 'value', 'display-value-member': 'label', 'group-member': 'group', ...attrs },
+            props: { options: ITEMS },
+        });
     }
 
-    it('no header checkbox in single-select mode', () => {
-        build({ 'group-select-mode': 'cascade', multiple: 'false' });
+    it('no header checkbox in single-select mode', async () => {
+        await build({ 'group-select-mode': 'cascade', multiple: 'false' });
         expect(groupBox('Fruits')).toBeNull();
     });
 
-    it('no header checkbox when group-select-mode="none"', () => {
-        build({ 'group-select-mode': 'none' });
+    it('no header checkbox when group-select-mode="none"', async () => {
+        await build({ 'group-select-mode': 'none' });
         expect(groupBox('Fruits')).toBeNull();
     });
 });

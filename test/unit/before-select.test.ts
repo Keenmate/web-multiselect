@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { captureConsole, cleanup, mount, nextTask, onCleanup, resetPageState } from '@keenmate/web-components-core/testing';
 import { MultiSelectEngine } from '../../src/multiselect';
 import { ENGINE_DEFAULTS } from './engine-defaults';
 import type { MultiSelectConfig } from '../../src/types';
@@ -31,7 +32,9 @@ let host: HTMLDivElement;
 let instance: MultiSelectEngine<Item> | undefined;
 
 function make(opts: Partial<MultiSelectConfig<Item>> = {}): MultiSelectEngine<Item> {
-    instance = new MultiSelectEngine<Item>(host, { ...ENGINE_DEFAULTS, ...BASE, ...opts });
+    const created = new MultiSelectEngine<Item>(host, { ...ENGINE_DEFAULTS, ...BASE, ...opts });
+    onCleanup(() => created.destroy());
+    instance = created;
     return instance;
 }
 
@@ -43,15 +46,13 @@ function selectedValues(): string[] {
     return instance!.selectedOptions.map(o => o.value);
 }
 
-beforeEach(() => {
-    host = document.createElement('div');
-    document.body.appendChild(host);
+beforeEach(async () => {
+    host = await mount('div');
 });
 
 afterEach(() => {
-    instance?.destroy();
-    instance = undefined;
-    host.remove();
+    cleanup();
+    resetPageState();
 });
 
 describe('beforeSelectCallback', () => {
@@ -189,17 +190,17 @@ describe('the before-hook ctx and contract', () => {
         toggle(ITEMS[0]);
         toggle(ITEMS[1]);
         expect(selectedValues()).toEqual([]); // nothing applied yet — the hooks are pending
-        await new Promise(r => setTimeout(r, 0));
+        await nextTask();
         expect(selectedValues()).toEqual(['item1']);
     });
 
     it('a throwing hook vetoes (and is logged)', () => {
-        const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const log = captureConsole(['error']);
         make({ beforeSelectCallback: () => { throw new Error('boom'); } });
         toggle(ITEMS[0]);
         expect(selectedValues()).toEqual([]);
-        expect(error).toHaveBeenCalled();
-        error.mockRestore();
+        expect(log.records.length).toBeGreaterThan(0);
+        log.restore();
     });
 });
 

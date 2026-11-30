@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { cleanup, mount, resetPageState } from '@keenmate/web-components-core/testing';
 import '../../src/index'; // registers <web-multiselect> (core registerComponent)
 
 /**
@@ -16,12 +17,8 @@ import '../../src/index'; // registers <web-multiselect> (core registerComponent
 
 let el: any;
 
-function make(attrs: Record<string, string>): any {
-    el = document.createElement('web-multiselect');
-    el.setAttribute('value-member', 'value');
-    el.setAttribute('display-value-member', 'label');
-    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-    document.body.appendChild(el);
+async function make(attrs: Record<string, string>): Promise<any> {
+    el = await mount('web-multiselect', { attrs: { 'value-member': 'value', 'display-value-member': 'label', ...attrs } });
     return el;
 }
 
@@ -30,13 +27,13 @@ function placeholder(): string {
 }
 
 afterEach(() => {
-    el?.remove();
-    el = undefined;
+    cleanup();
+    resetPageState();
 });
 
 describe('data-options — json (default format)', () => {
     it('renders options from a JSON array set before connect', async () => {
-        make({ 'data-options': '[{"value":"js","label":"JavaScript"}]', 'labels': '{"placeholders.noData":"Empty"}' });
+        await make({ 'data-options': '[{"value":"js","label":"JavaScript"}]', 'labels': '{"placeholders.noData":"Empty"}' });
         await el.whenSettled();
         expect(placeholder()).toBe('Search…'); // options present
         el.setSelected(['js']);
@@ -45,7 +42,7 @@ describe('data-options — json (default format)', () => {
     });
 
     it('falls back to an empty list (no throw) on invalid JSON', async () => {
-        make({ 'data-options': '{not valid json', 'labels': '{"placeholders.noData":"Empty"}' });
+        await make({ 'data-options': '{not valid json', 'labels': '{"placeholders.noData":"Empty"}' });
         await el.whenSettled();
         expect(placeholder()).toBe('Empty');
     });
@@ -53,7 +50,7 @@ describe('data-options — json (default format)', () => {
 
 describe('data-options — csv (first row header)', () => {
     it('parses the header row into objects rendered as options', async () => {
-        make({ 'data-options': 'value,label\njs,JavaScript\nts,TypeScript', 'data-options-format': 'csv' });
+        await make({ 'data-options': 'value,label\njs,JavaScript\nts,TypeScript', 'data-options-format': 'csv' });
         await el.whenSettled();
         expect(placeholder()).toBe('Search…');
         el.setSelected(['ts']);
@@ -63,7 +60,7 @@ describe('data-options — csv (first row header)', () => {
 
 describe('data-options — custom delimiters', () => {
     it('csv honours data-options-splitter (semicolon) and data-options-row-splitter', async () => {
-        make({
+        await make({
             'data-options': 'value;label|js;JavaScript|ts;TypeScript',
             'data-options-format': 'csv',
             'data-options-splitter': ';',
@@ -76,7 +73,7 @@ describe('data-options — custom delimiters', () => {
     });
 
     it('plain honours a pipe data-options-splitter', async () => {
-        make({ 'data-options': 'apple|banana', 'data-options-format': 'plain', 'data-options-splitter': '|', 'labels': '{"placeholders.noData":"Empty"}' });
+        await make({ 'data-options': 'apple|banana', 'data-options-format': 'plain', 'data-options-splitter': '|', 'labels': '{"placeholders.noData":"Empty"}' });
         await el.whenSettled();
         expect(placeholder()).toBe('Search…');
         el.setSelected(['banana']);
@@ -86,7 +83,7 @@ describe('data-options — custom delimiters', () => {
 
 describe('data-options — plain', () => {
     it('parses comma/newline bare values into selectable value=label options', async () => {
-        make({ 'data-options': 'apple,banana,cherry', 'data-options-format': 'plain', 'labels': '{"placeholders.noData":"Empty"}' });
+        await make({ 'data-options': 'apple,banana,cherry', 'data-options-format': 'plain', 'labels': '{"placeholders.noData":"Empty"}' });
         await el.whenSettled();
         expect(placeholder()).toBe('Search…');
         el.setSelected(['banana']);
@@ -96,7 +93,7 @@ describe('data-options — plain', () => {
 
 describe('data-options — reactivity', () => {
     it('re-renders when data-options changes', async () => {
-        make({ 'data-options': '[{"value":"a","label":"A"},{"value":"b","label":"B"}]', 'labels': '{"placeholders.noData":"Empty"}' });
+        await make({ 'data-options': '[{"value":"a","label":"A"},{"value":"b","label":"B"}]', 'labels': '{"placeholders.noData":"Empty"}' });
         await el.whenSettled();
         expect(placeholder()).toBe('Search…');
         el.setAttribute('data-options', '[]');
@@ -106,7 +103,7 @@ describe('data-options — reactivity', () => {
 
     it('re-parses when ONLY data-options-format changes (same data-options)', async () => {
         // "apple,banana" is invalid JSON (the default format) -> empty list.
-        make({ 'data-options': 'apple,banana', 'labels': '{"placeholders.noData":"Empty"}' });
+        await make({ 'data-options': 'apple,banana', 'labels': '{"placeholders.noData":"Empty"}' });
         await el.whenSettled();
         expect(placeholder()).toBe('Empty');
         // Switch the format only; the same attribute now parses as plain.
@@ -116,7 +113,7 @@ describe('data-options — reactivity', () => {
     });
 
     it('resets to empty when the attribute is removed', async () => {
-        make({ 'data-options': '[{"value":"a","label":"A"}]', 'labels': '{"placeholders.noData":"Empty"}' });
+        await make({ 'data-options': '[{"value":"a","label":"A"}]', 'labels': '{"placeholders.noData":"Empty"}' });
         await el.whenSettled();
         el.removeAttribute('data-options');
         await el.whenSettled();
@@ -124,7 +121,7 @@ describe('data-options — reactivity', () => {
     });
 
     it('a direct .options property assignment wins over the attribute', async () => {
-        make({ 'data-options': '[{"value":"a","label":"A"},{"value":"b","label":"B"}]' });
+        await make({ 'data-options': '[{"value":"a","label":"A"},{"value":"b","label":"B"}]' });
         await el.whenSettled();
         el.options = [{ value: 'x', label: 'X' }];
         await el.whenSettled();

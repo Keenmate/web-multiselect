@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { cleanup, mount, onCleanup, resetPageState } from '@keenmate/web-components-core/testing';
 import { MultiSelectEngine } from '../../src/multiselect';
 import { ENGINE_DEFAULTS } from './engine-defaults';
 import type { MultiSelectConfig } from '../../src/types';
@@ -21,7 +22,9 @@ function make(debounce: number): void {
         searchDebounce: debounce,
         minSearchLength: 0
     };
-    instance = new MultiSelectEngine(host, { ...ENGINE_DEFAULTS, ...opts });
+    const created = new MultiSelectEngine(host, { ...ENGINE_DEFAULTS, ...opts });
+    onCleanup(() => created.destroy());
+    instance = created;
 }
 
 // handleSearch is private; reach it directly to drive the search path without DOM event plumbing.
@@ -29,16 +32,14 @@ function type(value: string): Promise<void> {
     return (instance as any).handleSearch(value);
 }
 
-beforeEach(() => {
+beforeEach(async () => {
     vi.useFakeTimers();
-    host = document.createElement('div');
-    document.body.appendChild(host);
+    host = await mount('div');
 });
 
 afterEach(() => {
-    instance?.destroy();
-    instance = undefined;
-    host.remove();
+    cleanup();
+    resetPageState();
     vi.useRealTimers();
 });
 
@@ -81,13 +82,15 @@ describe('searchDebounce > 0', () => {
 
     it('does not debounce local (non-async) filtering', async () => {
         // No searchCallback → local path runs synchronously regardless of searchDebounce.
-        instance = new MultiSelectEngine(host, {
+        const created = new MultiSelectEngine(host, {
             ...ENGINE_DEFAULTS,
             valueMember: 'value',
             displayValueMember: 'label',
             options: [{ value: 'apple', label: 'Apple' }, { value: 'banana', label: 'Banana' }],
             searchDebounce: 500
         });
+        onCleanup(() => created.destroy());
+        instance = created;
         await type('app');
         expect((instance as any).filteredOptions).toHaveLength(1);
         expect((instance as any).filteredOptions[0].value).toBe('apple');
