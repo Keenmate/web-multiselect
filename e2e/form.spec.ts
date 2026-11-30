@@ -203,3 +203,23 @@ test('form.reset() uses an defaultValue set from JS as the default', async ({ pa
     await page.evaluate(() => (document.getElementById('real-form') as HTMLFormElement).reset());
     expect(await p.evaluate((el: any) => el.selectedValue)).toEqual(['cherry']);
 });
+
+// el.form / event.target.form — what host frameworks delegate through (Phoenix LiveView's phx-change resolves the
+// owning form from event.target.form). Proven here with a real <form>: a simulated DOM can't wire ElementInternals.form,
+// and a fake that returns the form would only prove the fake (rulebook C-TE-14).
+test('el.form resolves the owning <form>; outside a form it is null', async ({ page }) => {
+    expect(await picker(page, 'sep-form').evaluate((el: any) => el.form?.id ?? null)).toBe('sep-real-form');
+    expect(await picker(page, 'json-form').evaluate((el: any) => el.form)).toBeNull();
+});
+
+test('a delegated change listener resolves the owning <form> via event.target.form', async ({ page }) => {
+    await page.evaluate(() => {
+        (window as any).fixture.delegated = [];
+        document.body.addEventListener('change', (e) => {
+            const target = e.target as any;
+            if (target.localName === 'web-multiselect') (window as any).fixture.delegated.push(`${target.id} -> ${target.form?.id ?? null}`);
+        });
+    });
+    await selectAll(picker(page, 'sep-form'), 'banana');
+    await expect.poll(() => page.evaluate(() => (window as any).fixture.delegated)).toContain('sep-form -> sep-real-form');
+});

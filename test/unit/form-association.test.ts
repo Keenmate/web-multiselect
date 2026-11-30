@@ -12,8 +12,10 @@ import '../../src/index'; // registers <web-multiselect> (core registerComponent
  * getter. See the v2 regression where `internals` went `#private` and the
  * wrapper's `.form` polyfill (reading the old, accidentally-public field) died.
  *
- * jsdom does not wire real form association (`ElementInternals.form` is always
- * undefined), so the happy path is modelled with core's `stubElementInternals`.
+ * A simulated DOM does not wire real form association (`ElementInternals.form` is
+ * undefined), and a fake that returns a form would only prove the fake (rulebook
+ * C-TE-14) — so `el.form` resolving a real `<form>` (and `event.target.form`) is
+ * tested in the browser: `e2e/form.spec.ts`. Here the stub only RECORDS the attach.
  */
 
 let el: any;
@@ -31,25 +33,12 @@ describe('<web-multiselect> form association', () => {
         expect(el.form).toBeNull();
     });
 
-    it('resolves the associated <form> through ElementInternals', () => {
-        el = document.createElement('web-multiselect');
-        const form = document.createElement('form');
-        // jsdom leaves ElementInternals.form undefined; stub the internals to model it.
-        stubElementInternals(el, { form });
-        expect(el.form).toBe(form);
-        // event.target.form — the exact shape LiveView reads — resolves too.
-        const evt = { target: el } as unknown as { target: { form: HTMLFormElement | null } };
-        expect(evt.target.form).toBe(form);
-    });
-
     it('does not attach internals itself (core owns the single attachInternals)', async () => {
         el = document.createElement('web-multiselect');
-        const form = document.createElement('form');
-        const internals = stubElementInternals(el, { form });
+        const internals = stubElementInternals(el);
         await mount(el); // construct + connect (core attaches for :state(ready))
         void el.form;
         void el.form;
-        expect(el.form).toBe(form);
         expect(internals.attachCount).toBe(1); // memoized — attached exactly once, by core
     });
 });
