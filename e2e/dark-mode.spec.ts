@@ -213,20 +213,25 @@ test.describe('focus marks (base-css-variables 2.3.0 focus color)', () => {
     async function contrastOn(p: Locator, selector: string, prop: string): Promise<number> {
         return p.evaluate((host: HTMLElement, [sel, cssProp]) => {
             const el = host.shadowRoot!.querySelector(sel) as HTMLElement;
+            // Resolve a colour on a probe inside the shadow root (light-dark() and var() resolve there), as sRGB
+            // channels 0..1 — not through a canvas: Firefox's canvas misreads `color(srgb …)` / `light-dark()`.
             const toRgb = (c: string) => {
-                const cv = document.createElement('canvas');
-                cv.width = cv.height = 1;
-                const ctx = cv.getContext('2d')!;
-                ctx.fillStyle = c;
-                ctx.fillRect(0, 0, 1, 1);
-                return Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)).map((v) => v / 255);
+                const probe = document.createElement('i');
+                probe.style.color = `color(from ${c} srgb r g b)`;
+                host.shadowRoot!.append(probe);
+                const value = getComputedStyle(probe).color;
+                probe.remove();
+                const m = value.match(/color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)/);
+                if (m) return [Number(m[1]), Number(m[2]), Number(m[3])];
+                const n = value.match(/[\d.]+/g)!.slice(0, 3).map(Number);
+                return n.map((v) => v / 255);
             };
             const lum = (rgb: number[]) => {
                 const [r, g, b] = rgb.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
                 return 0.2126 * r + 0.7152 * g + 0.0722 * b;
             };
             const mark = lum(toRgb(getComputedStyle(el).getPropertyValue(cssProp)));
-            const bg = lum(toRgb(getComputedStyle(host).getPropertyValue('--ms-main-bg')));
+            const bg = lum(toRgb('var(--ms-main-bg)'));
             return (Math.max(mark, bg) + 0.05) / (Math.min(mark, bg) + 0.05);
         }, [selector, prop] as const);
     }
