@@ -160,6 +160,7 @@ When a row is marked `✓`/`△`, the **Spec** column points at the file under
 | `getValueFormatCallback` overrides serialization              | ✓      | `form.spec.ts`               | `form.html`               |
 | Throwing `getValueFormatCallback`: `''` submitted, host invalid (submit blocked / `invalid`), `novalidate` submits `''`, `value-format-error` + twin, recovery, `labels['errors.valueFormat']` | ✓ | `form.spec.ts`, `default-value.test.ts` | — |
 | Form `reset` restores `value` (or clears without them); no events; JS selection doesn't rewrite the attribute (formAssociated + formResetCallback) | ✓ | `form.spec.ts`               | `form.html`               |
+| Labels (core): `<label for>` / wrapping `<label>` click focuses the combobox input (and opens the dropdown, like Tab); the label text / host `aria-label` is the combobox's accessible name; unlabelled keeps its own (`Search…`); label removed → own name back; disabled host: no focus | ✓ | `form.spec.ts` | `form.html` |
 
 ## 12. Tooltips
 

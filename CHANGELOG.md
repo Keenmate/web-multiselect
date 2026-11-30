@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.0.0-rc05] - 2026-11-27
 
+### Fixed — labels reach the control (2026-11-30)
+- A `<label for>` / wrapping `<label>` click now focuses the combobox input (which opens the dropdown, the same as
+  tabbing in), and the label text (or the host's `aria-labelledby` / `aria-label`) is the input's accessible name —
+  before, the click did nothing and screen readers announced the placeholder ("Search…"). Via core rc29 (form-associated
+  hosts forward the label to the validity anchor).
+
 ### Changed — focus marks readable with any primary (base-css-variables 2.3.0) (2026-11-29)
 - New `--ms-focus-color` (= `--base-focused-outline-color`, else the contract's formula on `--ms-accent-color`: the
   accent moved toward white / black just far enough for 3:1, so a navy primary's dark-mode ring goes from ~1.4:1 to

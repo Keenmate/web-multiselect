@@ -223,3 +223,60 @@ test('a delegated change listener resolves the owning <form> via event.target.fo
     await selectAll(picker(page, 'sep-form'), 'banana');
     await expect.poll(() => page.evaluate(() => (window as any).fixture.delegated)).toContain('sep-form -> sep-real-form');
 });
+
+// Labels (core SPEC §6.6 "Labels"): a label click on the form-associated host focuses the validity anchor (the
+// combobox input) and the host's name (aria-labelledby > aria-label > labels) becomes the input's aria-label.
+test.describe('labels', () => {
+    /** The deepest focused element, through shadow roots: `<host id> > <class of the inner element>`. */
+    async function deepFocus(page: Page): Promise<string | null> {
+        return page.evaluate(() => {
+            let a: Element | null = document.activeElement;
+            let host: Element | null = null;
+            while (a?.shadowRoot?.activeElement) { host = a; a = a.shadowRoot.activeElement; }
+            return host ? `${host.id} > ${(a as HTMLElement).className.split(' ')[0]}` : null;
+        });
+    }
+
+    test('a <label for> click focuses the inner input (and, like Tab, opens the dropdown)', async ({ page }) => {
+        await page.locator('#lbl-for-label').click();
+        await expect.poll(() => deepFocus(page)).toBe('lbl-for > ms__input');
+        // focusing the input opens the dropdown — the component's focus behaviour, same as tabbing in
+        await expect(picker(page, 'lbl-for').locator('.ms__dropdown')).toBeVisible();
+    });
+
+    test('a wrapping <label> click focuses the inner input', async ({ page }) => {
+        await page.locator('#lbl-wrap-label').click({ position: { x: 2, y: 2 } });
+        await expect.poll(() => deepFocus(page)).toBe('lbl-wrap > ms__input');
+    });
+
+    test('the label text is the combobox accessible name', async ({ page }) => {
+        await expect(page.getByRole('combobox', { name: 'Favourite fruit', exact: true })).toHaveCount(1);
+        await expect(page.getByRole('combobox', { name: 'Wrapped fruit', exact: true })).toHaveCount(1);
+    });
+
+    test('a host aria-label names the combobox; an unlabelled one keeps its own name', async ({ page }) => {
+        await expect(page.getByRole('combobox', { name: 'Aria fruit', exact: true })).toHaveCount(1);
+        const input = picker(page, 'lbl-none').locator('.ms__input');
+        await expect(input).not.toHaveAttribute('aria-label');
+        await expect(input).toHaveAccessibleName('Search…');
+    });
+
+    test('a label change renames it; removing the label gives the input back its own (none)', async ({ page }) => {
+        const input = picker(page, 'lbl-for').locator('.ms__input');
+        await page.evaluate(() => { document.getElementById('lbl-for-label')!.textContent = 'Renamed fruit'; });
+        await input.focus();
+        await expect(input).toHaveAttribute('aria-label', 'Renamed fruit');
+        await input.blur();
+        await page.evaluate(() => document.getElementById('lbl-for-label')!.remove());
+        await input.focus();
+        await expect(input).not.toHaveAttribute('aria-label');
+        await expect(input).toHaveAccessibleName('Search…');
+    });
+
+    test('a disabled host: a label click does not focus or open it', async ({ page }) => {
+        await page.locator('#lbl-disabled-label').click();
+        await page.waitForTimeout(100);
+        expect(await deepFocus(page)).toBeNull();
+        await expect(picker(page, 'lbl-disabled').locator('.ms__dropdown')).not.toBeVisible();
+    });
+});

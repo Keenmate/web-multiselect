@@ -56,6 +56,17 @@
         </form>
     </div>
 
+    <div class="fixture">
+        <div class="fixture-label">labels (core: a label click focuses the input, the label names it)</div>
+        <label for="lbl-for" id="lbl-for-label">Favourite fruit</label>
+        <web-multiselect id="lbl-for" name="lbl-for"></web-multiselect>
+        <label id="lbl-wrap-label">Wrapped fruit <web-multiselect id="lbl-wrap" name="lbl-wrap"></web-multiselect></label>
+        <web-multiselect id="lbl-aria" name="lbl-aria" aria-label="Aria fruit"></web-multiselect>
+        <web-multiselect id="lbl-none" name="lbl-none"></web-multiselect>
+        <label for="lbl-disabled" id="lbl-disabled-label">Disabled fruit</label>
+        <web-multiselect id="lbl-disabled" name="lbl-disabled" disabled></web-multiselect>
+    </div>
+
     <script type="module">
         import '/src/index.ts';
         import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
@@ -67,7 +78,7 @@
         ];
 
         customElements.whenDefined('web-multiselect').then(() => {
-            for (const id of ['json-form', 'text-form', 'sep-form', 'arr-init', 'arr-form', 'custom-fmt', 'form-in-form', 'form-init', 'form-init-single']) {
+            for (const id of ['json-form', 'text-form', 'sep-form', 'arr-init', 'arr-form', 'custom-fmt', 'form-in-form', 'form-init', 'form-init-single', 'lbl-for', 'lbl-wrap', 'lbl-aria', 'lbl-none', 'lbl-disabled']) {
                 document.getElementById(id).options = items;
             }
 
