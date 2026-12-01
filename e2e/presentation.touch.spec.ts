@@ -327,6 +327,42 @@ test.describe('fullscreen truncated-label reveal (info button → createPopover 
         await expect(panel).toHaveCount(0);
         expect(await p.evaluate((el: any) => el.selectedValue)).toEqual([]);
     });
+
+    test('scrolling the list closes the reveal (core createPopover shouldCloseOnScroll); the next tap opens it again', async ({ page }) => {
+        const LONG = 'Elderberry — a very long option label that cannot fit on one line of a phone-width sheet';
+        const p = picker(page, 'fullscreen');
+        await p.evaluate((el: any, long: string) => {
+            el.style.setProperty('--ms-option-title-white-space', 'nowrap');
+            el.style.setProperty('--ms-option-title-overflow', 'hidden');
+            el.style.setProperty('--ms-option-title-text-overflow', 'ellipsis');
+            el.options = [{ value: 'long', label: long },
+                ...Array.from({ length: 60 }, (_, i) => ({ value: `o${i}`, label: `Option ${i}` }))];
+        }, LONG);
+        await input(p).click();
+        await expect(fullscreen(p)).toBeVisible();
+        await fullscreen(p).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+
+        const info = fullscreen(p).locator('.ms__option[data-value="long"] .ms__option-info');
+        const panel = p.locator('.ms__option-tooltip--fullscreen');
+        await info.click();
+        await expect(panel).toHaveClass(/ms__option-tooltip--visible/);
+
+        // Scroll the list the row lives in (its nearest scrolling ancestor).
+        await info.evaluate((btn) => {
+            let n: HTMLElement | null = btn.parentElement;
+            while (n && !(n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY))) n = n.parentElement;
+            if (!n) throw new Error('no scrolling list');
+            n.scrollTop = 40;
+        });
+        await expect(panel).toHaveCount(0);
+
+        // State was cleared with it: scrolled back, one tap opens a fresh reveal (not a "second tap" toggle-off).
+        await info.evaluate((btn) => { btn.scrollIntoView({ block: 'center' }); });
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        await info.click();
+        await expect(panel).toHaveCount(1);
+        await expect(panel).toHaveClass(/ms__option-tooltip--visible/);
+    });
 });
 
 test.describe('the phone sheet header + close animation (core createSheetHeader / animateOut, W3)', () => {

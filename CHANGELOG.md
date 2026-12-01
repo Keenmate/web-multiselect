@@ -23,6 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ChangeEventDetail<T>`, …). Upgrade: replace `MultiSelectOption` with your own interface
   (`{ value; label; icon?; subtitle?; group?; disabled? }` matches the default members). Type-only, no runtime change.
 
+### Internal — small cleanups (2026-12-01)
+- The phone sheet's full-label reveal closes on a list scroll through core `createPopover`'s `shouldCloseOnScroll`
+  instead of its own capture scroll listener (same behaviour, e2e-covered). The internal engine → element validity
+  bridge is `formatValidityCallback` (was an `on*` name); stale "standalone engine" comments corrected (the engine is
+  not exported from the package).
+
 ### Internal — core `^1.0.0-rc29` (2026-12-01)
 - `@keenmate/web-components-core` → `^1.0.0-rc29`, the release with the label support used by the "labels" fix below. No other change.
 

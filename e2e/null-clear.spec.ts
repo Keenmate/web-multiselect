@@ -3,7 +3,7 @@ import { test, expect, Page, Locator, loadFixture } from './fixtures';
 /**
  * Verification gate for the core null-clear contract migration (rc12): the element
  * now forwards a cleared nullable input to the picker as a present `null` (via
- * `engineConfig()` on the reinit/build path and verbatim on the in-place update
+ * `getEngineConfig()` on the reinit/build path and verbatim on the in-place update
  * path), instead of the old per-component null→undefined/absent conversion.
  *
  * The behavior must be unchanged: clearing a nullable input resets the field to its
@@ -73,7 +73,7 @@ test('clearing labels["labels.searchHint"] removes the hint element', async ({ p
     await expect(p.locator('.ms__hint')).toHaveCount(0);
 });
 
-// ── reinit path (on: 'reinit') — cleared null kept by engineConfig() ────────────
+// ── reinit path (on: 'reinit') — cleared null kept by getEngineConfig() ────────────
 
 test('reinit path: removing icon-member resets it to the default member (icon)', async ({ page }) => {
     const p = await makePicker(page, { 'icon-member': 'emoji' }, FRUIT);

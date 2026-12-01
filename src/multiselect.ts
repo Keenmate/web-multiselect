@@ -99,8 +99,9 @@ import {
 const INPUT_TOOLTIP_ID = 'input-text';
 
 /**
- * The dropdown engine behind `<web-multiselect>`. Exported for standalone use only — consumers of
- * the element drive it through `el.controller` (the public facade), never through this class.
+ * The dropdown engine behind `<web-multiselect>`. Internal — not part of the package exports;
+ * consumers drive the element through `el.controller` (the public facade). Exported from this
+ * module for the element and the unit tests, which build a bare engine without a host element.
  */
 export class MultiSelectEngine<T = any> {
     private element: HTMLElement;
@@ -249,12 +250,6 @@ export class MultiSelectEngine<T = any> {
     private messageEl: HTMLDivElement | null = null;
     private messageCleanup: (() => void) | null = null;
     private messageTimer: ReturnType<typeof setTimeout> | null = null;
-
-    // Hide the label reveal the instant the list scrolls (it's ms's own popup, not a core
-    // tooltip — option tooltips hide on scroll by themselves: core createTooltip
-    // shouldHideOnScroll). Capturing so it catches scroll from the inner options container
-    // (scroll doesn't bubble). Same function ref → addEventListener dedupes across opens.
-    private readonly onDropdownScroll = (): void => { this.hideLabelReveal(); };
 
     // Virtual scroll instance
     private virtualScroll: VirtualScroll<T> | null = null;
@@ -1028,7 +1023,7 @@ export class MultiSelectEngine<T = any> {
      * (Re)compute `isRTL` and derive the direction-mirrored badges position. Pure state — callers
      * apply the DOM effects (class toggle, panel `dir`, badge re-render). The element passes core's
      * `isRtl` (the effective CSS `direction`, so a nested `dir="ltr"` inside an RTL page and a CSS
-     * `direction` rule count); a standalone engine reads the computed direction of its host.
+     * `direction` rule count); a bare engine (unit tests) reads the computed direction of its host.
      */
     private detectRTL(): void {
         if (this.options.isRtl) {
@@ -1077,7 +1072,7 @@ export class MultiSelectEngine<T = any> {
     }
 
     private buildHTML(): void {
-        // Get container for dropdown/hint/popover (Shadow DOM; standalone: the nearest open
+        // Get container for dropdown/hint/popover (Shadow DOM; a bare engine: the nearest open
         // modal <dialog> / popover around the element — core findOverlayContainer — else body)
         const container = this.options.container || findOverlayContainer(this.element);
 
@@ -3148,7 +3143,7 @@ export class MultiSelectEngine<T = any> {
     /**
      * This engine's public facade (built once, cached). The element passes its own rebuild-proof
      * `el.controller` as `options.controller`, which every ctx uses instead (see
-     * {@link publicController}); this one serves a standalone engine. Interactive methods route
+     * {@link publicController}); this one serves a bare engine (unit tests). Interactive methods route
      * through the same funnels as the gestures, so vetoes apply.
      */
     public getController(): MultiSelectController<T> {
@@ -3217,7 +3212,7 @@ export class MultiSelectEngine<T = any> {
     /**
      * The host custom element — `this.element` is the internal `.ms` mount (inside the shadow
      * root), so the host is its root node's `host` when shadowed, else the mount itself. The
-     * element passes itself as `options.hostElement`; this is the standalone fallback.
+     * element passes itself as `options.hostElement`; this is the bare-engine fallback (unit tests).
      */
     private hostEl(): HTMLElement {
         if (this.options.hostElement) return this.options.hostElement;
@@ -3943,7 +3938,7 @@ export class MultiSelectEngine<T = any> {
     }
 
     /**
-     * Clear the whole selection programmatically (form reset, standalone engine API) — no veto.
+     * Clear the whole selection programmatically (bare-engine API, unit tests; the element resets through `setSelected`) — no veto.
      * Fires `deselect` per option + one `change`.
      */
     public clearSelection(): void {
@@ -4139,9 +4134,6 @@ export class MultiSelectEngine<T = any> {
         }
         if (startIndex >= 0) requestAnimationFrame(() => this.revealFocusedOnOpen());
 
-        // Hide the label reveal immediately on scroll (see field comment).
-        this.dropdown.addEventListener('scroll', this.onDropdownScroll, true);
-
         // The hint mirrors the floating dropdown's placement; it has no role in the
         // fullscreen overlay (the header replaces it).
         if (this.hint && this.presentationMode === 'floating') {
@@ -4201,7 +4193,6 @@ export class MultiSelectEngine<T = any> {
         this.isFocusNavigated = false;
 
         // Tear down option tooltips so they don't linger while the dropdown is hidden.
-        this.dropdown.removeEventListener('scroll', this.onDropdownScroll, true);
         this.destroyAllOptionTooltips();
         this.hideLabelReveal();
         this.hideMessage();
@@ -4273,7 +4264,7 @@ export class MultiSelectEngine<T = any> {
             // really honour (transform/perspective/filter/backdrop-filter/will-change and, since
             // core rc18, contain: paint|layout|strict|content; container-type is ignored),
             // resolved from the portaled panel — core builds the custom platform for us. The
-            // panel is appended to `container` (the shadow root; standalone: core findOverlayContainer), so its containing block
+            // panel is appended to `container` (the shadow root; a bare engine: core findOverlayContainer), so its containing block
             // can differ from the input's; measuring from the panel is what the browser does.
             // Anything the heuristic still misses is caught by `onPositionDrift`, which warns, pointing
             // at the likely culprit.
@@ -4365,7 +4356,7 @@ export class MultiSelectEngine<T = any> {
             shouldKeepMounted: true,
             visibleClass: 'ms__dropdown--visible',
             isAnchored: false,
-            inheritThemeFrom: false, // the panel lives in our shadow root (standalone: no copy before either)
+            inheritThemeFrom: false, // the panel lives in our shadow root (a bare engine: no copy before either)
             overlayGroup: this.options.overlayGroup || undefined,
             returnFocusTo: this.input,
             // Core's overlay tree closes it on a click outside the panel, the host and the hint,
@@ -5172,8 +5163,8 @@ export class MultiSelectEngine<T = any> {
         this.attachBadgeTooltips(this.selectedPopover);
     }
 
-    /** Adopt core's `SHEET_CHROME_CSS` into the root `el` lives in (the shadow root; standalone:
-     *  the overlay container's document / shadow root). Idempotent per root. */
+    /** Adopt core's `SHEET_CHROME_CSS` into the root `el` lives in (the shadow root; a bare
+     *  engine: the overlay container's document / shadow root). Idempotent per root. */
     private adoptSheetChrome(el: HTMLElement): void {
         const root = el.getRootNode();
         if (root instanceof Document || root instanceof ShadowRoot) adoptStyles(root, SHEET_CHROME_CSS);
@@ -5203,7 +5194,7 @@ export class MultiSelectEngine<T = any> {
         return this.labelsApi ??= createLabels(this.hostEl(), DEFAULT_LABELS, () => this.options.labels,
             { tag: 'web-multiselect', getLocale: () => this.options.locale,
               // The element's `translateCallback` input (forwarded in the config) — also when the
-              // engine runs standalone, with no host element carrying the property.
+              // engine runs bare (unit tests), with no host element carrying the property.
               getTranslateCallback: () => this.options.translateCallback });
     }
     private labelsApi?: Labels<Required<MultiSelectLabels>>;
@@ -5488,7 +5479,7 @@ export class MultiSelectEngine<T = any> {
         this.formInputs ??= createFormInputs(this.options.hostElement || this.element);
         if (!this.options.name) {
             this.formInputs.clear();
-            this.options.onFormatValidity?.(null);
+            this.options.formatValidityCallback?.(null);
             return;
         }
         const { value: formValue, failure } = this.formatFormValue();
@@ -5498,10 +5489,10 @@ export class MultiSelectEngine<T = any> {
             // A throwing getValueFormatCallback: '' was written, the host turns invalid (the form
             // won't submit unless `novalidate`), and `value-format-error` reports it.
             dataLogger.error(`[${this.instanceId}] getValueFormatCallback threw — submitting '':`, failure.error);
-            this.options.onFormatValidity?.(failure, this.labels.text('errors.valueFormat'));
+            this.options.formatValidityCallback?.(failure, this.labels.text('errors.valueFormat'));
             this.options.onValueFormatError?.(this.ctx({ error: failure.error, value: failure.values }));
         } else {
-            this.options.onFormatValidity?.(null);
+            this.options.formatValidityCallback?.(null);
         }
     }
 
@@ -6322,7 +6313,11 @@ export class MultiSelectEngine<T = any> {
             placement: 'top-end',
             offset: this.options.optionTooltipOffset ?? this.options.badgeTooltipOffset ?? 8,
             shift: 8,
-            strategy: 'fixed'
+            strategy: 'fixed',
+            // A list scroll moves the button away — core closes the reveal (the list is a
+            // scroll container around the reference); clear our refs with it.
+            shouldCloseOnScroll: true,
+            onClose: (reason) => { if (reason !== 'api') this.hideLabelReveal(); }
         });
         this.labelRevealPopover.open();
         // Now positioned — reveal on the next frame so it fades in at the anchor, never 0,0.

@@ -135,7 +135,7 @@ Create a package and test it in another project:
 make package
 
 # In another project, install it
-npm install /path/to/keenmate-web-multiselect-1.0.0-rc01.tgz
+npm install /path/to/keenmate-web-multiselect-<version>.tgz   # e.g. keenmate-web-multiselect-3.0.0-rc05.tgz
 ```
 
 ### 5. Publishing

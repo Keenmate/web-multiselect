@@ -1053,7 +1053,7 @@ export interface MultiSelectConfig<T = any> {
     valueSeparator?: string;
     /** Custom callback to format the submitted value (`ctx.selectedValues`, `ctx.selectedOptions`) */
     getValueFormatCallback?: (ctx: ValueFormatContext<T>) => string;
-    /** Twin of the `value-format-error` event: `getValueFormatCallback` threw (engine use; on the element, assign `el.onValueFormatError`). */
+    /** Twin of the `value-format-error` event: `getValueFormatCallback` threw (the engine → element event bridge, set by the element; on the element, assign `el.onValueFormatError`). */
     onValueFormatError?: ((detail: ValueFormatErrorEventDetail<T>) => void) | null;
     /**
      * @internal Element bridge: called after every hidden-input write with the format failure
@@ -1061,7 +1061,7 @@ export interface MultiSelectConfig<T = any> {
      * label; the element maps it onto its form validity (core `setFormatError`) and, the write being a
      * value change, re-evaluates `required` and the count rules (core `refreshRequired`).
      */
-    onFormatValidity?: ((failure: { error: unknown } | null, message?: string) => void) | null;
+    formatValidityCallback?: ((failure: { error: unknown } | null, message?: string) => void) | null;
 
     // ========================================================================
     // BOOLEAN OPTIONS (internal names with 'is' prefix)
@@ -1096,7 +1096,7 @@ export interface MultiSelectConfig<T = any> {
      * (the item is busy meanwhile).
      */
     beforeActionCallback?: ((detail: MultiSelectActionEventDetail<T>) => void | false | Promise<void | false>) | null;
-    /** Twin of the `action` event (engine use; on the element, assign `el.onAction`). */
+    /** Twin of the `action` event (the engine → element event bridge, set by the element; on the element, assign `el.onAction`). */
     onAction?: ((detail: MultiSelectActionEventDetail<T>) => void) | null;
     /** Show checkboxes next to options (internal: isCheckboxesShown) */
     isCheckboxesShown?: boolean;
@@ -1414,7 +1414,7 @@ export interface MultiSelectConfig<T = any> {
      *   so you can create the option yourself (open a modal, POST, then assign `options`).
      */
     beforeAddCallback?: ((ctx: AddContext<T>) => T | false | void | Promise<T | false | void>) | null;
-    /** Twin of the `add` event (engine use; on the element, assign `el.onAdd`). */
+    /** Twin of the `add` event (the engine → element event bridge, set by the element; on the element, assign `el.onAdd`). */
     onAdd?: ((detail: AddEventDetail<T>) => void) | null;
     /**
      * Intercept keyboard input before the built-in handling. Runs on every keydown (open or
@@ -1432,11 +1432,11 @@ export interface MultiSelectConfig<T = any> {
      * or nothing for the defaults. Must answer synchronously. Property-only.
      */
     beforeScrollCallback?: ((ctx: BeforeScrollContext<T>) => void | false | Partial<MultiSelectScrollOptions>) | null;
-    /** Twin of the `select` event (engine use; on the element, assign `el.onSelect`). */
+    /** Twin of the `select` event (the engine → element event bridge, set by the element; on the element, assign `el.onSelect`). */
     onSelect?: ((detail: SelectEventDetail<T>) => void) | null;
-    /** Twin of the `deselect` event (engine use; on the element, assign `el.onDeselect`). */
+    /** Twin of the `deselect` event (the engine → element event bridge, set by the element; on the element, assign `el.onDeselect`). */
     onDeselect?: ((detail: DeselectEventDetail<T>) => void) | null;
-    /** Twin of the `change` event (engine use; on the element, assign `el.onChange`). */
+    /** Twin of the `change` event (the engine → element event bridge, set by the element; on the element, assign `el.onChange`). */
     onChange?: ((detail: ChangeEventDetail<T>) => void) | null;
     /** The dropdown opened (`open` event). */
     onOpen?: ((detail: OpenEventDetail<T>) => void) | null;
@@ -1518,8 +1518,8 @@ export interface MultiSelectConfig<T = any> {
 
     /**
      * Whether the control is right-to-left. The element passes core's `isRtl` (the effective CSS
-     * `direction`: `dir` on the host or any ancestor, or a CSS `direction` rule). Unset (standalone
-     * engine): the computed `direction` of the host.
+     * `direction`: `dir` on the host or any ancestor, or a CSS `direction` rule). Unset (a bare
+     * engine, unit tests): the computed `direction` of the host.
      */
     isRtl?: () => boolean;
 
@@ -1538,7 +1538,7 @@ export interface MultiSelectConfig<T = any> {
 }
 
 /** {@link MultiSelectConfig} members that are engine wiring, not `<web-multiselect>` inputs. */
-type MultiSelectEngineOnlyKey = `on${string}` | 'container' | 'hostElement' | 'controller' | 'isRtl' | 'initialSelection';
+type MultiSelectEngineOnlyKey = `on${string}` | 'formatValidityCallback' | 'container' | 'hostElement' | 'controller' | 'isRtl' | 'initialSelection';
 
 /** Engine members the element types differently (a CSS length takes a number = px; no `null`). */
 type MultiSelectElementRetypedKey = 'dropdownMinWidth' | 'dropdownMaxWidth' | 'maxHeight' | 'badgesThreshold' | 'maxVisibleBadgeCount';
