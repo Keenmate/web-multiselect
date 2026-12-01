@@ -275,8 +275,7 @@ test.describe('labels', () => {
 
     test('a disabled host: a label click does not focus or open it', async ({ page }) => {
         await page.locator('#lbl-disabled-label').click();
-        await page.waitForTimeout(100);
-        expect(await deepFocus(page)).toBeNull();
+        expect(await expectUnchanged(() => deepFocus(page))).toBeNull();
         await expect(picker(page, 'lbl-disabled').locator('.ms__dropdown')).not.toBeVisible();
     });
 });
