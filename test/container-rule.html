@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Test — container responsive rule (core SPEC §6.7)</title>
+    <link rel="stylesheet" href="test-fixtures.css">
+    <style>
+        .frame { width: 600px; }
+        web-multiselect { display: block; }
+    </style>
+</head>
+<body>
+    <h1>container responsive rule</h1>
+    <p>Targeted by <code>e2e/responsive-rules.spec.ts</code> (the <code>container</code> axis — the picker's own width;
+        replaces the removed <code>collapse-badges-below</code>). Rule on both:
+        <code>{"container":{"narrow":{"badgesDisplayMode":"count"}}}</code>.</p>
+
+    <div class="fixture">
+        <div class="fixture-label">custom — own line <code>--base-container-narrow: 360px</code> on the element</div>
+        <div class="frame" id="custom-frame">
+            <web-multiselect id="custom" multiple="true" style="--base-container-narrow: 360px"
+                responsive='{"container":{"narrow":{"badgesDisplayMode":"count"}}}'
+                value-member="value" display-value-member="label"></web-multiselect>
+        </div>
+    </div>
+
+    <div class="fixture">
+        <div class="fixture-label">default — default line (480px), badges-display-mode="partial" as the base</div>
+        <div class="frame" id="default-frame">
+            <web-multiselect id="default" multiple="true" badges-display-mode="partial"
+                responsive='{"container":{"narrow":{"badgesDisplayMode":"count"}}}'
+                value-member="value" display-value-member="label"></web-multiselect>
+        </div>
+    </div>
+
+    <script type="module">
+        import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        const fruits = [
+            { value: 'apple',  label: 'Apple' },
+            { value: 'banana', label: 'Banana' },
+            { value: 'cherry', label: 'Cherry' },
+            { value: 'date',   label: 'Date' }
+        ];
+
+        await customElements.whenDefined('web-multiselect');
+        for (const id of ['custom', 'default']) {
+            const el = document.getElementById(id);
+            el.options = fruits;
+            el.setSelected(['apple', 'banana', 'cherry']);
+        }
+
+        markFixtureReady();
+    </script>
+</body>
+</html>

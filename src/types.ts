@@ -1548,7 +1548,7 @@ type MultiSelectElementRetypedKey = 'dropdownMinWidth' | 'dropdownMaxWidth' | 'm
  * Every configKey a `<web-multiselect>` element accepts, exactly its input-table rows (core
  * `docs/usage.md` → "Typing the properties", rulebook C-CA-16): the picker options
  * ({@link MultiSelectConfig}) minus the engine wiring, plus the element-only inputs
- * (`presentation`, the widths, `collapseBadgesBelow`, the `value` default and the `data-options`
+ * (`presentation`, the widths, the `value` default and the `data-options`
  * source). Merged into `MultiSelectElement`, so `el.maxHeight = 300` is typed; also the config
  * type a responsive rule targets. A CSS length takes a number (pixels); `undefined` (or removing
  * the attribute) resets an input, `null` only clears a nullable one.
@@ -1570,8 +1570,6 @@ export interface MultiSelectElementConfig<T = any> extends Omit<MultiSelectConfi
     dropdownWidth?: string | number;
     /** Selected-items popover width, a CSS length (a number = px). Attribute `selected-popover-width`. */
     selectedPopoverWidth?: string | number;
-    /** Collapse the badges to the count view below this host width (px). Attribute `collapse-badges-below`. */
-    collapseBadgesBelow?: number;
     /** The initial selection (native `defaultValue`, the form-reset target). Attribute `value` (parsed per `value-format`). */
     defaultValue?: ReadonlyArray<string | number> | string;
     /** A selection is required: while nothing is selected the host is invalid (`validity.valueMissing`, `labels['errors.required']`) and the form won't submit; readonly / disabled are never missing. Attribute `required` (reflects). */

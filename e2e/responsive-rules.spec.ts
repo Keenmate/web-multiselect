@@ -116,3 +116,57 @@ test.describe('desktop viewport', () => {
         await expect.poll(() => prop(page, 'axes', 'badgesDisplayMode')).toBe('badges');
     });
 });
+
+/**
+ * The `container` axis — the picker's OWN width (fixture test/container-rule.html). Replaces the removed
+ * `collapse-badges-below`: `{"container":{"narrow":{"badgesDisplayMode":"count"}}}`, the line moved per element
+ * with `--base-container-narrow` (read AT the element). The window never changes, only the frame width.
+ */
+test.describe('container axis (own width)', () => {
+    const CONTAINER_PAGE = 'container-rule';
+    const countBadge = (p: Locator) => p.locator('.ms__badges > .ms__badge[data-ms-action="show-selected"]');
+    const itemBadges = (p: Locator) => p.locator('.ms__badges > .ms__badge:not([data-ms-action])');
+    const setFrame = (page: Page, id: string, width: number) =>
+        page.evaluate(([id, width]) => { document.getElementById(id)!.style.width = `${width}px`; }, [id, width] as const);
+
+    test('an own line on the element (--base-container-narrow: 360px): count below it, badges above, live', async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await loadFixture(page, CONTAINER_PAGE);
+        const p = picker(page, 'custom');
+
+        // 600px frame: wide → the base mode (badges)
+        expect(await prop(page, 'custom', 'badgesDisplayMode')).toBe('badges');
+        await expect(itemBadges(p)).toHaveCount(3);
+
+        // 400px: under the default 480 line but above the element's own 360 line → still badges
+        await setFrame(page, 'custom-frame', 400);
+        await page.waitForTimeout(150);
+        expect(await prop(page, 'custom', 'badgesDisplayMode')).toBe('badges');
+
+        // 300px: narrow at the element → count
+        await setFrame(page, 'custom-frame', 300);
+        await expect.poll(() => prop(page, 'custom', 'badgesDisplayMode')).toBe('count');
+        await expect(countBadge(p)).toHaveCount(1);
+        await expect(countBadge(p)).toContainText(/3/);
+        await expect(p).not.toHaveAttribute('badges-display-mode', 'count');
+
+        // widen back → the base mode returns
+        await setFrame(page, 'custom-frame', 600);
+        await expect.poll(() => prop(page, 'custom', 'badgesDisplayMode')).toBe('badges');
+        await expect(itemBadges(p)).toHaveCount(3);
+    });
+
+    test('the default 480px line; widening restores the configured (non-default) mode', async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await loadFixture(page, CONTAINER_PAGE);
+        expect(await prop(page, 'default', 'badgesDisplayMode')).toBe('partial');
+
+        await setFrame(page, 'default-frame', 400);
+        await expect.poll(() => prop(page, 'default', 'badgesDisplayMode')).toBe('count');
+        await expect(countBadge(picker(page, 'default'))).toHaveCount(1);
+
+        await setFrame(page, 'default-frame', 600);
+        await expect.poll(() => prop(page, 'default', 'badgesDisplayMode')).toBe('partial');
+        await expect(picker(page, 'default')).toHaveAttribute('badges-display-mode', 'partial');
+    });
+});

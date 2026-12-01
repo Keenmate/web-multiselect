@@ -39,7 +39,6 @@ import {
   type InputDef,
   type CustomStylesHandle,
   type EnvironmentSnapshot,
-  type ElementSize,
   type Presentation,
 } from '@keenmate/web-components-core';
 import { MultiSelectEngine } from './multiselect';
@@ -163,7 +162,6 @@ Flat + multiple only — no effect in tree mode (use \`checkbox-mode\`) or singl
   { configKey: 'maxVisibleBadgeCount',        attribute: 'max-visible-badge-count',          converter: toInt(),               on: 'update', description: 'Maximum number of badges rendered before overflow.' },
   { configKey: 'maxSelectedCount',        attribute: 'max-selected-count',          converter: toInt({ min: 1 }), on: 'update', description: 'Multiple mode: the most options the user may pick (a positive integer; unset = no limit; single mode ignores it). At the limit the unselected options are not selectable (click / Enter / Space / group checkbox / add new / `controller.selectValue()`): they get `aria-disabled="true"` + `ms__option--limit`; Select All picks only up to the limit, in display order; reaching it is announced once (`labels[\'messages.limitReached\']`). A programmatic value (`el.value`, `setSelected()`) is NOT truncated; lowering the limit below the selection keeps it and only blocks adding — while the selection is above the limit the host is invalid (`validity.rangeOverflow`, `labels["errors.maxSelected"]`, the form will not submit). Placeholders read `{ctx.remaining}`.' },
   { configKey: 'minSelectedCount',        attribute: 'min-selected-count',          converter: toInt({ min: 1 }), on: 'update', description: 'Multiple mode: the fewest options a submitted selection may hold (a positive integer; unset = no minimum; single mode ignores it). A form constraint, not a pick block: while 1 … min−1 options are selected the host is invalid (`validity.rangeUnderflow`, `labels["errors.minSelected"]`, `:invalid`) and the form will not submit. An EMPTY selection is not checked (like a native min rule on an empty field) — add `required` for that. Placeholders read the picks still missing as `{ctx.missing}`.' },
-  { configKey: 'collapseBadgesBelow',     attribute: 'collapse-badges-below',       converter: toInt(),               on: 'update', description: 'Container-responsive opt-in (off by default). When set to a px width, the control watches its OWN border box (not the window, via the core `sizeChanged` hook / a shared ResizeObserver) and collapses `badges-display-mode` to `count` ("N selected") while the box is narrower than this — so a picker in a narrow column/sidebar never overflows with pills, even on a wide monitor. Widening past the threshold restores the configured badges mode. Element-only: the override is applied to the live picker, never to your `badges-display-mode` config.' },
   { configKey: 'minSearchLength',         attribute: 'min-search-length',           converter: toInt({ default: 0 }), on: 'update', description: 'Minimum characters before searching/filtering starts.' },
   { configKey: 'searchDebounce',          attribute: 'search-debounce',             converter: toInt({ default: 0 }), on: 'update', description: 'Debounce delay in ms before the async `searchCallback` fires (local filtering is instant).' },
   { configKey: 'virtualScrollThreshold',  attribute: 'virtual-scroll-threshold',    converter: toInt({ default: 100 }), on: 'reinit', description: 'Option count above which virtual scrolling turns on.' },
@@ -306,7 +304,7 @@ const EVENTS = [
 // so it can read the private engine; no flush (a staged write keeps the getter on the stored value).
 let liveOptions: (el: HTMLElement) => ReadonlyArray<Record<string, unknown>> | undefined = () => undefined;
 
-export const NON_PICKER_KEYS = new Set(['isDisabled', 'isRequired', 'dropdownWidth', 'selectedPopoverWidth', 'defaultValue', 'optionsSource', 'optionsFormat', 'optionsSplitter', 'optionsRowSplitter', 'presentation', 'collapseBadgesBelow', 'customStyles', 'getCustomStylesCallback', 'icons']);
+export const NON_PICKER_KEYS = new Set(['isDisabled', 'isRequired', 'dropdownWidth', 'selectedPopoverWidth', 'defaultValue', 'optionsSource', 'optionsFormat', 'optionsSplitter', 'optionsRowSplitter', 'presentation', 'customStyles', 'getCustomStylesCallback', 'icons']);
 
 /** A torn-down picker's live state, carried to the next build (see #buildPicker). */
 type HeldSelection<T> = {
@@ -445,9 +443,6 @@ export class MultiSelectElement<T = any> extends BlissElement<MultiSelectEvents,
     const pickerPartial: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(partial)) {
       if (NON_PICKER_KEYS.has(key)) continue;
-      // Collapsed by `collapse-badges-below`: the new mode is stored in config and lands
-      // when the box widens again (#restoreBadgesMode) — forwarding it now would undo the collapse.
-      if (key === 'badgesDisplayMode' && this.#badgesCollapsed) continue;
       pickerPartial[key] = value;
     }
     // `options` resolves through the same source precedence as a build (<option> children >
@@ -462,11 +457,6 @@ export class MultiSelectElement<T = any> extends BlissElement<MultiSelectEvents,
     // against the current environment ourselves (environmentChanged only fires on an
     // env change, not an attribute change).
     if ('presentation' in partial) this.#reconcilePresentation(getEnvironment());
-
-    // `collapseBadgesBelow` is element-only too — re-evaluate against the current
-    // box when the threshold is set/changed/cleared (the `sizeChanged` hook only fires
-    // on a box change, not an attribute change).
-    if ('collapseBadgesBelow' in partial) this.#reconcileBadgeCollapse(this.offsetWidth);
   }
 
   /** The page-wide `window.components.locale` changed (core /locale): every label and placeholder re-resolves
@@ -574,56 +564,6 @@ export class MultiSelectElement<T = any> extends BlissElement<MultiSelectEvents,
     this.#picker?.setPresentation(resolved === 'modal' ? 'fullscreen' : resolved);
   }
 
-  // ── container-responsive badge collapse (core §12.9 `sizeChanged`) ─────────────
-
-  /** Whether the live picker is currently forced to the collapsed count view. */
-  #badgesCollapsed = false;
-
-  /**
-   * This element's own border box changed (core §12.9 `sizeChanged`). Overriding the
-   * hook opts us into a shared page-wide ResizeObserver, subscribed on connect and
-   * dropped on disconnect. Unlike `environmentChanged`/`viewportChanged` (the
-   * WINDOW), this is our OWN box — a picker in a 400px sidebar on a 2560px monitor
-   * reflows on its width, not the viewport's. We only act when `collapse-badges-
-   * below` is set; otherwise it's a cheap no-op.
-   */
-  protected override sizeChanged({ width }: ElementSize): void {
-    this.#reconcileBadgeCollapse(width);
-  }
-
-  /**
-   * Resolve `collapse-badges-below` against `width` and relay the decision to the
-   * live picker. The override is pushed via `updateOptions` (never written back to
-   * `this.config`), so `this.config.badgesDisplayMode` stays the consumer's truth
-   * and widening past the threshold restores it exactly. A structural JS decision,
-   * so it lives here rather than in a CSS container query.
-   */
-  #reconcileBadgeCollapse(width: number): void {
-    const threshold = this.config.collapseBadgesBelow as number | null | undefined;
-    // Feature off (attribute unset) → lift any collapse we applied, then bail.
-    if (threshold == null) {
-      if (this.#badgesCollapsed) { this.#badgesCollapsed = false; this.#restoreBadgesMode(); }
-      return;
-    }
-    // width 0 = not laid out yet (the hook fires post-layout, but guard anyway).
-    const collapse = width > 0 && width < threshold;
-    if (collapse === this.#badgesCollapsed) return;
-    this.#badgesCollapsed = collapse;
-    if (collapse) this.#pushBadgesMode('count');
-    else this.#restoreBadgesMode();
-  }
-
-  /** Re-assert the consumer's configured badges mode from the pristine base config. */
-  #restoreBadgesMode(): void {
-    const base = (this.config.badgesDisplayMode as MultiSelectConfig<T>['badgesDisplayMode']) ?? 'badges';
-    this.#pushBadgesMode(base);
-  }
-
-  /** Relay a badges-display-mode override to the live picker (never written to `this.config`). */
-  #pushBadgesMode(mode: MultiSelectConfig<T>['badgesDisplayMode']): void {
-    this.#picker?.updateOptions({ badgesDisplayMode: mode } as Partial<MultiSelectConfig<T>>);
-  }
-
   // ── picker lifecycle ──────────────────────────────────────────────────────
 
   /**
@@ -682,13 +622,6 @@ export class MultiSelectElement<T = any> extends BlissElement<MultiSelectEvents,
     // A fresh picker starts 'floating'; re-assert the resolved presentation so a
     // rebuild (reinit) doesn't drop a fullscreen setting until the next env change.
     this.#reconcilePresentation(getEnvironment());
-    // Likewise re-assert the container-responsive badge collapse: the fresh picker
-    // is at the base badges mode, so reset our flag and re-evaluate the current box
-    // (the throttled `sizeChanged` hook would otherwise leave it uncollapsed until the
-    // next box change). offsetWidth is the layout width (no transforms) — the same number
-    // core's sizeChanged() reports since rc18, so the first read and the hook agree.
-    this.#badgesCollapsed = false;
-    this.#reconcileBadgeCollapse(this.offsetWidth);
   }
 
   #ensureContainer(): void {

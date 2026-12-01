@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.0.0-rc05] - 2026-11-27
 
+### Changed — BREAKING: `collapse-badges-below` is removed — core's responsive `container` axis does it (2026-12-01)
+
+- The `collapse-badges-below` attribute / `collapseBadgesBelow` property is gone (with its own-size watch), no alias —
+  core's responsive `container` axis (the picker's own width, the way every Keenmate component does it; web-daterangepicker
+  dropped `compact-below` the same way). Before: `collapse-badges-below="360"`. After:
+  `responsive='{"container":{"narrow":{"badgesDisplayMode":"count"}}}'` plus `--base-container-narrow: 360px` on the
+  element (the line is read at the element, so a sidebar can set it for everything inside) for a line other than the
+  default 480px. The override never reflects; widening restores your `badges-display-mode`; a picker that starts narrow
+  renders collapsed from the first build. Examples RS06–RS09 and the docs show the rule; e2e on `test/container-rule.html`.
+
 ### Changed — BREAKING: `configureBreakpoints` is no longer re-exported (2026-12-01)
 
 - Core 1.0.0-rc30 replaced `configureBreakpoints(map)` with the page setting `window.components.breakpoints = map`

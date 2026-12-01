@@ -264,21 +264,23 @@
                 The sections above react to the <em>device / viewport</em> — a phone opens the sheet.
                 That's the wrong signal when the picker sits in a <strong>narrow column on a wide
                 screen</strong>: the window is 2560px, but the control's box is 300px.
-                <code>collapse-badges-below</code> keys off the element's <strong>own border box</strong>
-                instead, via the core <code>resized</code> lifecycle hook (backed by a single page-wide
-                <code>ResizeObserver</code>, so a page of N pickers pays for one observer).
+                The <code>container</code> axis of the core <strong>responsive rules</strong> keys off the
+                element's <strong>own width</strong> instead: <code>narrow</code> (&lt; 480px) /
+                <code>medium</code> (&lt; 768px) / <code>wide</code>.
             </p>
             <p>
-                When set to a pixel width, the control watches its box and switches
-                <code>badges-display-mode</code> to <code>count</code> (<em>"N selected"</em>) while it's
-                narrower than that — then restores your configured mode when it widens back. It's an
-                <strong>opt-in</strong>: leave the attribute off and nothing changes.
+                A rule <code>responsive='{"container":{"narrow":{"badgesDisplayMode":"count"}}}'</code>
+                switches the badges to <code>count</code> (<em>"N selected"</em>) while the picker is narrow,
+                and your configured <code>badges-display-mode</code> comes back when it widens. The lines are
+                the CSS variables <code>--base-container-narrow</code> / <code>--base-container-medium</code>,
+                read <strong>at the element</strong> — set one on the element (or a sidebar around it) for an
+                own line. The element only watches its size while a rule uses the <code>container</code> axis.
             </p>
             <div class="note">
                 <div class="note-title">CSS container queries first</div>
                 Purely <em>visual</em> reflow (padding, font-size, hiding a label) belongs in a
-                <code>@container</code> query — native and cheaper. Reach for this JS hook only for a
-                <em>structural</em> change like swapping the badge display, which can't be expressed in CSS.
+                <code>@container</code> query — native and cheaper. Reach for a responsive rule only for a
+                <em>config</em> change like swapping the badge display, which can't be expressed in CSS.
             </div>
         </div>
 
@@ -286,33 +288,35 @@
         <!-- 7. Live: drag the box                                        -->
         <!-- ============================================================ -->
         <div class="card">
-            <h2>RS07 · Drag the box — <code>collapse-badges-below="360"</code></h2>
+            <h2>RS07 · Drag the box — <code>container.narrow</code> below 360px</h2>
             <p>
                 Grab the handle at the <strong>bottom-right corner</strong> of the dashed frame and drag it
-                narrower. Below <strong>360px</strong> the four badges collapse to a single
-                <em>"4 selected"</em> count; widen it back and the pills return. The window never changes —
-                only the picker's box does.
+                narrower. Below <strong>360px</strong> (<code>--base-container-narrow: 360px</code> on the
+                element) the four badges collapse to a single <em>"4 selected"</em> count; widen it back and
+                the pills return. The window never changes — only the picker's box does.
             </p>
             <div class="width-readout" data-kmwc-width-readout="drag-select" data-kmwc-narrow-below="360">picker box: <strong>—</strong></div>
             <div class="resize-frame" id="drag-frame">
                 <div class="form-group">
                     <label>Cloud services</label>
-                    <web-multiselect id="drag-select" multiple="true" collapse-badges-below="360"
+                    <web-multiselect id="drag-select" multiple="true" style="--base-container-narrow: 360px"
+                        responsive='{"container":{"narrow":{"badgesDisplayMode":"count"}}}'
                         value-member="value" display-value-member="label" group-member="group" labels='{"placeholders.search": "Filter…"}'></web-multiselect>
-                    <small class="form-text">Preselected with 4 so the collapse is visible. Threshold: 360px.</small>
+                    <small class="form-text">Preselected with 4 so the collapse is visible. Line: 360px.</small>
                 </div>
             </div>
 
             <details class="mt-1">
                 <summary>Show code</summary>
-<div class="code-block" data-language="html"><pre><code>&lt;!-- opt in: below 360px of its OWN width, badges collapse to a count --&gt;
-&lt;web-multiselect collapse-badges-below="360"&gt;&lt;/web-multiselect&gt;
+<div class="code-block" data-language="html"><pre><code>&lt;!-- below 360px of its OWN width, badges collapse to a count --&gt;
+&lt;web-multiselect style="--base-container-narrow: 360px"
+    responsive='{"container":{"narrow":{"badgesDisplayMode":"count"}}}'&gt;&lt;/web-multiselect&gt;
 
-// or via property
-el.collapseBadgesBelow = 360;
+// or via property (the default line is 480px; move it in CSS)
+el.responsive = { container: { narrow: { badgesDisplayMode: 'count' } } };
 
 // clear it to turn the behavior off (restores your badges-display-mode)
-el.collapseBadgesBelow = null;</code></pre></div>
+el.responsive = null;</code></pre></div>
             </details>
         </div>
 
@@ -323,17 +327,18 @@ el.collapseBadgesBelow = null;</code></pre></div>
             <h2>RS08 · A picker in a narrow sidebar (window stays wide)</h2>
             <p>
                 Here the page is full-width but the picker lives in a fixed <strong>260px</strong> sidebar.
-                A viewport check would call this "desktop" and leave the badges to overflow; the own-box
-                check collapses them because the <em>box</em> is narrow. This is exactly the case the
-                window signal gets wrong.
+                A viewport check would call this "desktop" and leave the badges to overflow; the
+                <code>container</code> axis collapses them because the <em>box</em> is narrow (under the
+                default 480px line). This is exactly the case the window signal gets wrong.
             </p>
             <div class="sidebar-layout">
                 <div class="sidebar">
                     <div class="form-group" style="margin-bottom:0;">
                         <label>Filters</label>
-                        <web-multiselect id="sidebar-select" multiple="true" collapse-badges-below="300"
+                        <web-multiselect id="sidebar-select" multiple="true"
+                            responsive='{"container":{"narrow":{"badgesDisplayMode":"count"}}}'
                             value-member="value" display-value-member="label" group-member="group" labels='{"placeholders.search": "Filter…"}'></web-multiselect>
-                        <small class="form-text">260px column · threshold 300px → collapsed.</small>
+                        <small class="form-text">260px column · narrow (&lt; 480px) → collapsed.</small>
                     </div>
                 </div>
                 <div class="main">
@@ -351,42 +356,42 @@ el.collapseBadgesBelow = null;</code></pre></div>
             <table class="reference-table table-scroll">
                 <thead>
                     <tr>
-                        <th>Box width</th>
-                        <th><code>collapse-badges-below</code></th>
-                        <th>Effective badges mode</th>
+                        <th>Own width</th>
+                        <th><code>container</code> bucket</th>
+                        <th>Effective badges mode (rule above)</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td>any</td>
-                        <td><em>unset</em> (default)</td>
-                        <td>your <code>badges-display-mode</code> (unchanged)</td>
+                    <tr class="is-highlight">
+                        <td>&lt; <code>--base-container-narrow</code> (480px)</td>
+                        <td><code>narrow</code></td>
+                        <td><code>count</code> (from the rule)</td>
                     </tr>
                     <tr>
-                        <td>≥ threshold</td>
-                        <td>e.g. <code>360</code></td>
+                        <td>&lt; <code>--base-container-medium</code> (768px)</td>
+                        <td><code>medium</code></td>
                         <td>your <code>badges-display-mode</code></td>
                     </tr>
-                    <tr class="is-highlight">
-                        <td>&lt; threshold</td>
-                        <td>e.g. <code>360</code></td>
-                        <td><code>count</code> (forced, live)</td>
+                    <tr>
+                        <td>wider</td>
+                        <td><code>wide</code></td>
+                        <td>your <code>badges-display-mode</code></td>
                     </tr>
                 </tbody>
             </table>
             <ul>
-                <li><strong>Non-destructive.</strong> The override is applied to the live picker; your
-                    <code>badges-display-mode</code> config is never rewritten, so widening restores it
-                    exactly — including custom modes like <code>compact</code> or <code>partial</code>.</li>
-                <li><strong>Throttled.</strong> The <code>resized</code> hook coalesces a drag to ~30ms
-                    (leading + trailing), so a resize reflows a bounded number of times.</li>
-                <li><strong>Survives rebuilds.</strong> Changing a structural attribute rebuilds the picker;
-                    the collapse is re-asserted from the current box afterward.</li>
+                <li><strong>Non-destructive.</strong> A responsive override never reflects to the attribute;
+                    your <code>badges-display-mode</code> stays the base, so widening restores it exactly —
+                    including custom modes like <code>compact</code> or <code>partial</code>.</li>
+                <li><strong>No wide flash.</strong> Rules apply before the first build, so a picker that starts
+                    narrow renders collapsed from the start.</li>
+                <li><strong>One mechanism.</strong> The same <code>container</code> axis works on every Keenmate
+                    component; see RS10 for page / per-tag rules and precedence.</li>
             </ul>
             <div class="note warning">
-                <div class="note-title">Two independent axes</div>
+                <div class="note-title">Axes compose</div>
                 <code>presentation</code> (§1) picks <em>floating vs. fullscreen</em> from the device;
-                <code>collapse-badges-below</code> picks the <em>badge display</em> from the element's box.
+                the <code>container</code> rule picks the <em>badge display</em> from the element's box.
                 They compose — a phone can open fullscreen while a desktop sidebar collapses badges. For a
                 third pattern — swapping a whole config (e.g. a different <code>actionButtons</code> set) by
                 device — see the device-adaptive actions demo on the
@@ -404,8 +409,9 @@ el.collapseBadgesBelow = null;</code></pre></div>
                 — a <em>map</em> with two axes, each keyed <code>mobile</code> / <code>tablet</code> /
                 <code>desktop</code>: <code>device</code> (phone / tablet by touch capability; a mouse device
                 is always <code>desktop</code>) and <code>breakpoint</code> (the window width, 768 / 1024px;
-                device wins on the same key) — or a <em>callback</em> that computes one from the environment
-                (own widths and combinations go there). Set it page-wide
+                device wins on the same key), plus the <code>container</code> axis (the element's own width,
+                RS06–RS09) — or a <em>callback</em> that computes one from the environment
+                (combinations go there). Set it page-wide
                 (<code>window.components.responsive</code>), per tag
                 (<code>window.components['web-multiselect'].responsive</code>) or on one element
                 (<code>el.responsive</code> / the JSON <code>responsive</code> attribute). Rules re-run when
