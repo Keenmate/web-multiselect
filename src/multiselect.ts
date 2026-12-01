@@ -1133,7 +1133,7 @@ export class MultiSelectEngine<T = any> {
                 this.closeWith('toggle');
                 setTimeout(() => { this.justClosedViaClick = false; }, 0);
             } else {
-                // `open-trigger="manual"`: nothing on the control opens it (the chevron is hidden there).
+                // `open-trigger="manual"`: a click never opens (the chevron is hidden there; only code and ↓ / Enter do).
                 if (this.openTrigger === 'manual') return;
                 this.openFromPress();
                 // Focus the search field so keyboard nav works right after opening (open()
@@ -2715,8 +2715,9 @@ export class MultiSelectEngine<T = any> {
         }
 
         if (!this.#isOpen) {
-            // `open-trigger="manual"`: the keys stay native (Enter submits a form).
-            if ((e.key === 'Enter' || e.key === 'ArrowDown') && this.openTrigger !== 'manual') {
+            // Every `open-trigger` (manual too): ↓ / Alt+↓ / Enter are deliberate open gestures, so a
+            // keyboard user is never locked out. open() itself refuses while readonly / disabled.
+            if (e.key === 'Enter' || e.key === 'ArrowDown') {
                 e.preventDefault();
                 this.open();
             }
@@ -5668,7 +5669,7 @@ export class MultiSelectEngine<T = any> {
     }
 
     /**
-     * `open-trigger="manual"`: only code opens the dropdown, so the chevron — which reads as "click to open" — is
+     * `open-trigger="manual"`: only code and ↓ / Enter open the dropdown, so the chevron — which reads as "click to open" — is
      * hidden (Escape / outside click / Tab still close it). Every other trigger shows it.
      */
     private reconcileChevron(): void {

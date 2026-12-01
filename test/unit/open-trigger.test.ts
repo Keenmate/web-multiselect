@@ -107,15 +107,19 @@ describe('openTrigger gating', () => {
         expect(el.isOpen).toBe(true);
     });
 
-    it('manual: nothing on the control opens it, open() does', async () => {
+    it('manual: focus / a press / typing do not open; ↓, Enter and open() do', async () => {
         await make('manual');
         input().dispatchEvent(new FocusEvent('focus'));
         press();
         type('a');
-        const enter = key('Enter');
-        key('ArrowDown');
         expect(el.isOpen).toBe(false);
-        expect(enter.defaultPrevented).toBe(false); // Enter stays native (form submit)
+        key('ArrowDown');
+        expect(el.isOpen).toBe(true);
+        el.close();
+        const enter = key('Enter');
+        expect(el.isOpen).toBe(true);
+        expect(enter.defaultPrevented).toBe(true);
+        el.close();
         el.open();
         expect(el.isOpen).toBe(true);
     });

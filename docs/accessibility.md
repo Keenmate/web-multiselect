@@ -6,7 +6,7 @@ This component is designed to be navigable from the keyboard alone and to work w
 
 | Key | Action |
 |-----|--------|
-| **Enter / ↓** (while closed) | Open the dropdown (not with `open-trigger="manual"`) |
+| **Enter / ↓** (while closed) | Open the dropdown (every `open-trigger`, `manual` included) |
 | **↑ / ↓** | Navigate up/down through options. When the "add new" prompt is shown (no matches, `allow-add-new`), highlights it |
 | **Ctrl + ↑ / Ctrl + ↓** (Cmd on macOS) | Jump between matched items (navigate mode only) |
 | **Page Up / Page Down** | Move focus by 10 options at a time |
@@ -16,7 +16,7 @@ This component is designed to be navigable from the keyboard alone and to work w
 | **Tab** | Close dropdown and move to next field; first commits the focused option per `tab-behavior` (unset: `select-focused` in single-select, `close` in multi-select) |
 | **Type** | `search-mode="filter"` (default): filter options by the search term. `search-mode="navigate"`: keep all options and jump to matches. With `enable-search="false"` printable keys are ignored |
 
-What opens the dropdown is `open-trigger`: `focus` (default) — Tab in / a `<label>` click / a click, plus the keys above and typing; `typing` — focus and a click don't, a typed term and Enter / ↓ do; `manual` — only `open()`. See [usage.md](./usage.md).
+What opens the dropdown is `open-trigger`: `focus` (default) — Tab in / a `<label>` click / a click, plus the keys above and typing; `typing` — focus and a click don't, a typed term and Enter / ↓ do; `manual` — only `open()` and Enter / ↓ (a keyboard user is never locked out; the chevron is hidden). See [usage.md](./usage.md).
 
 Any key can be intercepted or overridden with `beforeKeydownCallback`, which runs before the built-in handling (return `false` to suppress the built-in handling of that key) — see [usage.md → Properties](./usage.md#properties).
 

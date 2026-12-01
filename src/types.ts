@@ -70,7 +70,9 @@ export type TabBehavior = 'select-focused' | 'select-navigated' | 'close';
  *   ↓ / Enter, and typing all open it. Default.
  * - `typing` — focus and a press on the input don't open it; typing a search term does, and
  *   so do the explicit open gestures: the chevron and ↓ / Enter.
- * - `manual` — nothing on the control opens it; only `open()` / `toggle()` / `isOpen = true`.
+ * - `manual` — only deliberate acts: `open()` / `toggle()` / `isOpen = true` and ↓ / Alt+↓ / Enter
+ *   in the input (a keyboard user is never locked out). Focus, a `<label>` click, a press on the
+ *   input and typing don't; the chevron is hidden.
  *
  * Closing is unaffected (Escape, outside click, the chevron while open, Tab out).
  */

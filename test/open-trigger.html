@@ -12,7 +12,7 @@
     <h1>open-trigger</h1>
     <p>Targeted by <code>e2e/open-trigger.spec.ts</code>. One picker per <code>open-trigger</code> value
     (<code>focus</code> / <code>typing</code> / <code>manual</code>), each with a <code>&lt;label for&gt;</code>
-    and a button before it (Tab in from there), plus a <code>typing</code> picker forced into the
+    and a button before it (Tab in from there), plus a <code>typing</code> and a <code>manual</code> picker forced into the
     fullscreen sheet. The pickers sit side by side so an open panel never covers another control.</p>
 
     <div class="fixture" style="display: flex; gap: 1rem; align-items: flex-start;">
@@ -36,6 +36,10 @@
             <label for="ot-sheet" id="ot-sheet-label">Typing trigger, fullscreen</label>
             <web-multiselect id="ot-sheet" name="ot-sheet" open-trigger="typing" presentation="fullscreen" value-member="value" display-value-member="label"></web-multiselect>
         </div>
+        <div>
+            <label for="ot-sheet-manual" id="ot-sheet-manual-label">Manual trigger, fullscreen</label>
+            <web-multiselect id="ot-sheet-manual" name="ot-sheet-manual" open-trigger="manual" presentation="fullscreen" value-member="value" display-value-member="label"></web-multiselect>
+        </div>
     </div>
     <div style="height: 500px;"></div>
 
@@ -46,7 +50,7 @@
         const items = ['Apple', 'Banana', 'Cherry', 'Date', 'Elderberry'].map(label => ({ value: label.toLowerCase(), label }));
 
         customElements.whenDefined('web-multiselect').then(() => {
-            for (const id of ['ot-focus', 'ot-typing', 'ot-manual', 'ot-sheet']) {
+            for (const id of ['ot-focus', 'ot-typing', 'ot-manual', 'ot-sheet', 'ot-sheet-manual']) {
                 document.getElementById(id).options = items;
             }
             markFixtureReady();

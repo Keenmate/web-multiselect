@@ -4,10 +4,10 @@ import { test, expect, Page, Locator, loadFixture, expectUnchanged } from './fix
  * `open-trigger` — what opens the dropdown from the control (the web-daterangepicker values):
  *   focus  — Tab / <label> click / a press on the input / chevron / ↓ / Enter / typing all open it (default)
  *   typing — focus and a press on the input don't; a typed term does, and so do the chevron and ↓ / Enter
- *   manual — nothing on the control does (the chevron is hidden); open() does
+ *   manual — only deliberate acts: open() and ↓ / Enter (focus / label / click / typing don't; the chevron is hidden)
  *
  * Fixture: test/open-trigger.html — one picker per value (each with a <label for> and a button
- * before it to Tab in from) + a `typing` picker forced into the fullscreen sheet.
+ * before it to Tab in from) + a `typing` and a `manual` picker forced into the fullscreen sheet.
  */
 
 const PAGE = 'open-trigger';
@@ -111,15 +111,23 @@ test.describe('typing', () => {
 
 test.describe('manual', () => {
     const ID = 'ot-manual';
-    test('Tab, a label click, a click, ArrowDown, Enter and typing do not open; the chevron is hidden', async ({ page }) => {
-        await expect(chevron(page, ID)).toBeHidden(); // it reads as "click to open" — nothing on the control opens here
+    test('Tab, a label click, a click and typing do not open; the chevron is hidden', async ({ page }) => {
+        await expect(chevron(page, ID)).toBeHidden(); // it reads as "click to open" — a click never opens here
         await tabInto(page, ID);
         await page.locator('#ot-manual-label').click();
         await input(page, ID).click();
-        await page.keyboard.press('ArrowDown');
-        await page.keyboard.press('Enter');
         await page.keyboard.type('ch');
         await expectStaysClosed(page, ID);
+    });
+    test('ArrowDown opens (a deliberate act; a keyboard user is never locked out)', async ({ page }) => {
+        await tabInto(page, ID);
+        await page.keyboard.press('ArrowDown');
+        await expectOpen(page, ID);
+    });
+    test('Enter opens', async ({ page }) => {
+        await tabInto(page, ID);
+        await page.keyboard.press('Enter');
+        await expectOpen(page, ID);
     });
     test('open() from a button opens; Escape closes', async ({ page }) => {
         await page.locator('#btn-open-manual').click();
@@ -127,6 +135,24 @@ test.describe('manual', () => {
         await input(page, ID).focus();
         await page.keyboard.press('Escape');
         await expect.poll(() => isOpen(page, ID)).toBe(false);
+    });
+});
+
+test.describe('manual in the fullscreen sheet', () => {
+    const ID = 'ot-sheet-manual';
+    test('a click and typing do not open; ArrowDown opens the sheet', async ({ page }) => {
+        await input(page, ID).click();
+        await page.keyboard.type('c');
+        await expectStaysClosed(page, ID);
+        await page.keyboard.press('ArrowDown');
+        await expect.poll(() => isOpen(page, ID)).toBe(true);
+        await expect(host(page, ID).locator('.ms__fullscreen-search')).toBeVisible();
+    });
+    test('Enter opens the sheet', async ({ page }) => {
+        await input(page, ID).click();
+        await page.keyboard.press('Enter');
+        await expect.poll(() => isOpen(page, ID)).toBe(true);
+        await expect(host(page, ID).locator('.ms__fullscreen-search')).toBeVisible();
     });
 });
 

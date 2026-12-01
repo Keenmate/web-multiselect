@@ -12,9 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and values as web-daterangepicker. `focus` is today's behaviour (Tab in, a `<label>` click, a click on the input, the
   chevron, ↓ / Enter, typing). `typing`: focus, a label click and a click on the input don't open it (a click just
   places the caret, it no longer toggles); a typed search term does, and so do the explicit open gestures — the
-  chevron and ↓ / Enter (with `enable-search="false"` they're the only way in). `manual`: nothing on the control opens
-  it (Enter / ↓ stay native) and the chevron — which reads as "click to open" — is hidden; only `open()` / `toggle()` /
-  `isOpen = true`. Closing is unchanged. Live (no rebuild). In the phone fullscreen sheet, `typing` opens on the first
+  chevron and ↓ / Enter (with `enable-search="false"` they're the only way in). `manual`: only deliberate acts open
+  it — `open()` / `toggle()` / `isOpen = true` and ↓ / Alt+↓ / Enter in the input (a keyboard user is never locked
+  out); focus, a label click, a click and typing don't, and the chevron — which reads as "click to open" — is hidden. Closing is unchanged. Live (no rebuild). In the phone fullscreen sheet, `typing` opens on the first
   character and the typing continues in the sheet's search field (focused, whatever `fullscreen-autofocus` says).
 
 ### Fixed — labels reach the control (2026-11-30)

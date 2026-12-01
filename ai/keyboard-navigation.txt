@@ -53,8 +53,10 @@ What opens the dropdown: open-trigger (same values as web-daterangepicker)
   Down / Enter still do (explicit gestures; with enable-search="false" they are
   the only ones). Phone fullscreen sheet: the first typed character opens it and
   typing continues in the sheet's search field
-- open-trigger="manual": nothing on the control opens it (Enter / Down stay
-  native; the chevron is hidden); only el.open() / el.toggle() / el.isOpen = true
+- open-trigger="manual": only deliberate acts open it — el.open() / el.toggle() /
+  el.isOpen = true and Down / Alt+Down / Enter in the input (a keyboard user is
+  never locked out); focus, a label click, a click and typing do not; the
+  chevron is hidden
 - Closing is the same in every mode (Escape, outside click, Tab; the chevron where shown)
 
 Opening (Tab in, click): single-select with a value and no search term starts
