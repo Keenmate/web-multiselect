@@ -39,7 +39,7 @@ TYPESCRIPT IMPORTS
 Types are included automatically, no @types package needed:
 
 ✅ import type {
-  MultiSelectOption,
+  MultiSelectElement,
   MultiSelectConfig,
   MultiSelectController,
   ItemContext,
@@ -54,20 +54,20 @@ Types are included automatically, no @types package needed:
 
 Common types:
 
-// Option interface
-interface MultiSelectOption {
+// Your own option type (no option interface is exported — the element is generic over T).
+// With the default members (value-member, display-value-member, icon-member, …) it reads:
+interface MyOption {
   value: string | number;
   label: string;
   icon?: string;
   subtitle?: string;
   group?: string;
   disabled?: boolean;
-  selected?: boolean;
 }
 
 // Generic for custom objects
-const select = document.querySelector('web-multiselect');
-select.options = options as MultiSelectOption<MyCustomType>[];
+const select = document.querySelector('web-multiselect') as MultiSelectElement<MyOption>;
+select.options = options;
 
 LOGGING UTILITIES
 -----------------
@@ -146,7 +146,7 @@ FRAMEWORK-SPECIFIC IMPORTS
 ---------------------------
 React:
 import '@keenmate/web-multiselect';
-import type { MultiSelectOption } from '@keenmate/web-multiselect';
+import type { MultiSelectElement } from '@keenmate/web-multiselect';
 
 function MyComponent() {
   const selectRef = useRef<HTMLElement>(null);
@@ -156,7 +156,7 @@ function MyComponent() {
 Vue 3:
 <script setup lang="ts">
 import '@keenmate/web-multiselect';
-import type { MultiSelectOption } from '@keenmate/web-multiselect';
+import type { MultiSelectElement } from '@keenmate/web-multiselect';
 
 const select = ref<HTMLElement | null>(null);
 </script>
@@ -164,7 +164,7 @@ const select = ref<HTMLElement | null>(null);
 Svelte:
 <script lang="ts">
   import '@keenmate/web-multiselect';
-  import type { MultiSelectOption } from '@keenmate/web-multiselect';
+  import type { MultiSelectElement } from '@keenmate/web-multiselect';
 
   let select: HTMLElement;
 </script>
@@ -283,26 +283,15 @@ Fix: Install the package
 npm install @keenmate/web-multiselect
 
 Error: "Property 'options' does not exist"
-Fix: Use TypeScript type assertion
+Fix: import the package (its types come with it)
 
-❌ const select = document.querySelector('web-multiselect');
-   select.options = []; // TS error
+The package declares 'web-multiselect' in HTMLElementTagNameMap, so a plain
+querySelector('web-multiselect') is already typed MultiSelectElement once the
+package is imported (import '@keenmate/web-multiselect' or an import type). For
+typed custom options pass the option type:
 
-✅ const select = document.querySelector('web-multiselect') as HTMLElement & {
-     options: MultiSelectOption[];
-   };
-
-Or declare globally:
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'web-multiselect': HTMLElement & {
-      options: MultiSelectOption[];
-      selectedOptions: MultiSelectOption[];
-      // ... other properties
-    };
-  }
-}
+✅ const select = document.querySelector('web-multiselect') as MultiSelectElement<MyOption>;
+   select.options = myOptions;
 
 Error: "Styles not applied"
 Fix: Styles are in Shadow DOM, use CSS variables
@@ -413,10 +402,10 @@ if (import.meta.env.DEV) {
 }
 
 component.ts/js:
-import type { MultiSelectOption } from '@keenmate/web-multiselect';
+import type { MultiSelectElement } from '@keenmate/web-multiselect';
 
-const options: MultiSelectOption[] = [...];
-const select = document.querySelector('web-multiselect');
+const options: MyOption[] = [...];   // your own option type
+const select = document.querySelector('web-multiselect') as MultiSelectElement<MyOption>;
 select.options = options;
 
 types.d.ts (optional):
@@ -436,7 +425,7 @@ declare global {
 QUICK REFERENCE
 ---------------
 Default import:     import '@keenmate/web-multiselect';
-Types:              import type { MultiSelectOption } from '...';
+Types:              import type { MultiSelectElement, MultiSelectConfig } from '...';
 Logging:            import { enableLogging } from '...';
 Stylesheet:         import '@keenmate/web-multiselect/style.css';
 Global API:         window.components['web-multiselect']

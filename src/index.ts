@@ -61,7 +61,6 @@ export type {
 
 // Export types
 export type {
-  MultiSelectOption,
   MultiSelectConfig,
   MultiSelectElementConfig,
   MultiSelectResponsiveMap,

@@ -86,7 +86,18 @@ PRIORITY-BASED STYLING
 ----------------------
 Style badges based on priority:
 
-interface PriorityOption extends MultiSelectOption {
+// Your own option type (no option interface is exported — the element is generic over T).
+// With the default members (value-member, display-value-member, icon-member, …) it reads:
+interface MyOption {
+  value: string | number;
+  label: string;
+  icon?: string;
+  subtitle?: string;
+  group?: string;
+  disabled?: boolean;
+}
+
+interface PriorityOption extends MyOption {
   priority: 'low' | 'medium' | 'high' | 'urgent';
 }
 
@@ -120,8 +131,8 @@ CACHED ASYNC SEARCH
 -------------------
 Implement search caching:
 
-const searchCache = new Map<string, MultiSelectOption[]>();
-const pendingSearches = new Map<string, Promise<MultiSelectOption[]>>();
+const searchCache = new Map<string, MyOption[]>();
+const pendingSearches = new Map<string, Promise<MyOption[]>>();
 
 select.searchCallback = async ({ term: searchTerm }: MultiSelectSearchContext) => {
   // Check cache
@@ -169,7 +180,7 @@ Load options in batches:
 
 let currentPage = 0;
 const pageSize = 50;
-let allOptions: MultiSelectOption[] = [];
+let allOptions: MyOption[] = [];
 
 async function loadMore() {
   const response = await fetch(`/api/options?page=${currentPage}&size=${pageSize}`);
@@ -247,7 +258,7 @@ HIERARCHICAL DATA
 -----------------
 Handle parent-child relationships:
 
-interface TreeOption extends MultiSelectOption {
+interface TreeOption extends MyOption {
   parentId?: number;
   children?: TreeOption[];
 }
@@ -274,7 +285,7 @@ CUSTOM SORTING
 --------------
 Sort options dynamically:
 
-interface SortableOption extends MultiSelectOption {
+interface SortableOption extends MyOption {
   popularity: number;
   createdAt: Date;
 }
@@ -353,7 +364,7 @@ SSR COMPATIBILITY
 Safe server-side rendering:
 
 // Next.js / Nuxt / SvelteKit
-import type { MultiSelectOption } from '@keenmate/web-multiselect';
+import type { MultiSelectConfig } from '@keenmate/web-multiselect';
 
 // Safe to import (won't crash during SSR)
 import '@keenmate/web-multiselect';

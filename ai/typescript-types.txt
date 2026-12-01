@@ -14,7 +14,6 @@ Import type definitions:
 
 import type {
   MultiSelectElement,           // the <web-multiselect> element class (also a value export)
-  MultiSelectOption,
   MultiSelectConfig,
   MultiSelectController,        // el.controller / ctx.controller
   // callback contexts
@@ -41,22 +40,25 @@ Renamed / removed in the interaction-model release (see CHANGELOG [3.0.0-rc01]):
   MessageVariant                 → MessageType
   MultiSelectOptions (legacy)    → MultiSelectConfig
 
-MULTISELECTOPTION INTERFACE
----------------------------
-Standard option interface:
+Removed in 3.0.0 (see CHANGELOG [3.0.0-rc05]):
+  MultiSelectOption (@deprecated) → your own option type (the element is generic over T)
 
-interface MultiSelectOption {
-  value: string | number;         // Unique identifier
-  label: string;                  // Display text
-  icon?: string;                  // Icon or emoji
-  subtitle?: string;              // Secondary text
-  group?: string;                 // Group name
-  disabled?: boolean;             // Disabled state
-  selected?: boolean;             // Initial selection
+OPTION SHAPE
+------------
+No option interface is exported — options are your own type (generic T). With the
+default members an option object reads:
+
+interface MyOption {
+  value: string | number;         // value-member (default 'value'): unique identifier
+  label: string;                  // display-value-member (default 'label'): display text
+  icon?: string;                  // icon-member (default 'icon'): icon or emoji
+  subtitle?: string;              // subtitle-member (default 'subtitle'): secondary text
+  group?: string;                 // group-member (default 'group'): group name
+  disabled?: boolean;             // is-disabled-member (default 'disabled'): not selectable
 }
 
 Usage:
-const options: MultiSelectOption[] = [
+const options: MyOption[] = [
   { value: 1, label: 'JavaScript', icon: '🟨' },
   { value: 2, label: 'TypeScript', icon: '🔷' }
 ];
@@ -81,8 +83,8 @@ select.getValueCallback = ({ option }: ItemContext<User>): number => option.id;
 select.getDisplayValueCallback = ({ option }: ItemContext<User>): string =>
   `${option.firstName} ${option.lastName}`;
 
-Or extend MultiSelectOption:
-interface UserOption extends Partial<MultiSelectOption> {
+Or extend your base option type:
+interface UserOption extends Partial<MyOption> {
   id: number;
   firstName: string;
   lastName: string;
@@ -367,7 +369,7 @@ TYPE GUARDS
 -----------
 Check types at runtime:
 
-function isMultiSelectOption(obj: any): obj is MultiSelectOption {
+function isMyOption(obj: any): obj is MyOption {
   return (
     obj &&
     typeof obj === 'object' &&
@@ -376,8 +378,8 @@ function isMultiSelectOption(obj: any): obj is MultiSelectOption {
   );
 }
 
-if (isMultiSelectOption(data)) {
-  // TypeScript knows data is MultiSelectOption
+if (isMyOption(data)) {
+  // TypeScript knows data is MyOption
   console.log(data.value, data.label);
 }
 
@@ -416,22 +418,22 @@ UTILITY TYPES
 -------------
 Extract specific properties:
 
-type OptionData = Pick<MultiSelectOption, 'value' | 'label'>;
+type OptionData = Pick<MyOption, 'value' | 'label'>;
 
-type ReadonlyOption = Readonly<MultiSelectOption>;
+type ReadonlyOption = Readonly<MyOption>;
 
-type RequiredOption = Required<MultiSelectOption>;
+type RequiredOption = Required<MyOption>;
 
 FRAMEWORK INTEGRATION
 ---------------------
 React with TypeScript:
 
 import { useRef, useEffect } from 'react';
-import type { MultiSelectElement, MultiSelectOption, ChangeEventDetail } from '@keenmate/web-multiselect';
+import type { MultiSelectElement, ChangeEventDetail } from '@keenmate/web-multiselect';
 
 interface Props {
-  options: MultiSelectOption[];
-  onChange: (selected: MultiSelectOption[]) => void;
+  options: MyOption[];
+  onChange: (selected: MyOption[]) => void;
 }
 
 function MyComponent({ options, onChange }: Props) {
@@ -444,7 +446,7 @@ function MyComponent({ options, onChange }: Props) {
     select.options = options;
 
     const handleChange = (e: Event) => {
-      const detail = (e as CustomEvent<ChangeEventDetail<MultiSelectOption>>).detail;
+      const detail = (e as CustomEvent<ChangeEventDetail<MyOption>>).detail;
       onChange(detail.selectedOptions);
     };
 
@@ -462,10 +464,10 @@ Vue 3 with TypeScript:
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import type { MultiSelectElement, MultiSelectOption } from '@keenmate/web-multiselect';
+import type { MultiSelectElement } from '@keenmate/web-multiselect';
 
 interface Props {
-  options: MultiSelectOption[];
+  options: MyOption[];
 }
 
 const props = defineProps<Props>();
@@ -503,8 +505,8 @@ ASYNC TYPES
 Async callback types:
 
 const searchCallback = async (
-  { term, signal }: MultiSelectSearchContext<MultiSelectOption>
-): Promise<MultiSelectOption[]> => {
+  { term, signal }: MultiSelectSearchContext<MyOption>
+): Promise<MyOption[]> => {
   const response = await fetch(`/api/search?q=${encodeURIComponent(term)}`, { signal });
   return await response.json();
 };
@@ -540,9 +542,8 @@ BEST PRACTICES
 COMMON PATTERNS
 ---------------
 Basic typed usage:
-import type { MultiSelectOption } from '@keenmate/web-multiselect';
 
-const options: MultiSelectOption[] = [
+const options: MyOption[] = [
   { value: 1, label: 'Option 1' }
 ];
 

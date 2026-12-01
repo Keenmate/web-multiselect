@@ -239,7 +239,7 @@
                 </tr>
                 <tr>
                     <td><code>value</code></td>
-                    <td class="type">string</td>
+                    <td class="type">string | number</td>
                     <td class="default">undefined</td>
                     <td>Initial selection (property <code>defaultValue</code>; also the form-reset target). Parsed per <code>value-format</code>: JSON array (e.g., '["val1","val2"]', bare <code>val1,val2</code> also accepted) or, with <code>value-format="text"</code>, the values joined by <code>value-separator</code> (default <code>,</code>). The live submitted value is the <code>value</code> property.</td>
                 </tr>
@@ -261,7 +261,7 @@
             <tbody>
                 <tr>
                     <td><code>options</code></td>
-                    <td class="type">MultiSelectOption[]</td>
+                    <td class="type">T[]</td>
                     <td class="default">undefined</td>
                     <td>Array of option objects to display in the dropdown.</td>
                 </tr>
@@ -507,7 +507,8 @@
         <h2>Type Definitions</h2>
         <p class="section-intro">TypeScript interfaces and types used in the API.</p>
 
-        <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: #34495e;">MultiSelectOption</h3>
+        <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: #34495e;">Option shape (<code>T</code>)</h3>
+        <p class="section-intro">No option interface is exported — options are your own type (the element is generic over <code>T</code>). With the default members (<code>value-member</code>, <code>display-value-member</code>, <code>icon-member</code>, <code>subtitle-member</code>, <code>group-member</code>, <code>is-disabled-member</code>) an option object reads:</p>
         <table>
             <thead>
                 <tr>
@@ -570,7 +571,7 @@
             <tbody>
                 <tr>
                     <td><code>selectedOptions</code></td>
-                    <td class="type">MultiSelectOption[]</td>
+                    <td class="type">T[]</td>
                     <td class="default">Yes</td>
                     <td>Array of currently selected options.</td>
                 </tr>
@@ -582,7 +583,7 @@
                 </tr>
                 <tr>
                     <td><code>option</code></td>
-                    <td class="type">MultiSelectOption</td>
+                    <td class="type">T</td>
                     <td class="default">No</td>
                     <td>The specific option that triggered the event (<code>SelectEventDetail</code> / <code>DeselectEventDetail</code> only).</td>
                 </tr>

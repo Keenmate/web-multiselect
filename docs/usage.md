@@ -912,14 +912,17 @@ All events bubble and are **not** composed (`composed: false`) — they are disp
 
 ## Option structure
 
+Options are your own objects — the element is generic over the option type (`MultiSelectElement<T>`,
+`MultiSelectConfig<T>`); there is no option interface to import. With the default members an option object reads:
+
 ```typescript
-interface MultiSelectOption {
-  value: string;           // Required: Unique identifier
-  label: string;           // Required: Display text
-  icon?: string;           // Optional: Icon or emoji
-  subtitle?: string;       // Optional: Subtitle/description
-  group?: string;          // Optional: Group name
-  disabled?: boolean;      // Optional: Disable selection
+interface MyOption {
+  value: string | number;  // valueMember (default 'value'): unique identifier
+  label: string;           // displayValueMember (default 'label'): display text
+  icon?: string;           // iconMember (default 'icon'): icon or emoji
+  subtitle?: string;       // subtitleMember (default 'subtitle'): subtitle / description
+  group?: string;          // groupMember (default 'group'): group name
+  disabled?: boolean;      // isDisabledMember (default 'disabled'): not selectable
 }
 ```
 

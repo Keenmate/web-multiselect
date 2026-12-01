@@ -217,7 +217,6 @@ The `MultiSelectElement` class wraps the core class in a custom element:
 
 ### Types (types.ts)
 TypeScript interfaces for:
-- `MultiSelectOption` - Option structure
 - `MultiSelectConfig` - Configuration options
 - `SelectEventDetail`, `ChangeEventDetail`, `AddEventDetail`, `MultiSelectActionEventDetail`, … - per-event payloads
 - `MultiSelectController`, `ItemContext`, `KeydownContext`, `MultiSelectActionItem`, … - the public facade, callback contexts and action items

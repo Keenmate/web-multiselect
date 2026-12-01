@@ -170,7 +170,7 @@ Member properties → data-handling.txt
 Memory → virtual-scrolling.txt
 min-search-length → search-features.txt
 MultiSelectElement → import-patterns.txt, typescript-types.txt
-MultiSelectOption → typescript-types.txt, data-handling.txt
+Option shape (MyOption, generic T) → typescript-types.txt, data-handling.txt
 multiple → selection-modes.txt
 
 N

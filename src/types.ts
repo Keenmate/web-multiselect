@@ -1664,22 +1664,3 @@ export type DropdownCloseReason =
 /** `close` event detail: the context (`controller`, `element`, presentation flags) + why it closed. */
 export type CloseEventDetail<T = any> = MultiSelectContext<T> & { reason: DropdownCloseReason };
 
-/**
- * Legacy interface for backward reference
- * Note: New code should use generic types with member/callback properties
- * @deprecated Use generic types with valueMember/displayValueMember instead
- */
-export interface MultiSelectOption {
-    /** Unique identifier for the option */
-    value: string;
-    /** Display label */
-    label: string;
-    /** Optional icon or emoji */
-    icon?: string;
-    /** Optional subtitle/description */
-    subtitle?: string;
-    /** Optional group name */
-    group?: string;
-    /** Whether the option is disabled */
-    disabled?: boolean;
-}

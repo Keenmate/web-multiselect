@@ -16,6 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   New in the same core: `window.components.os = 'windows' | 'macos' | … | 'auto'` sets the OS that shortcut labels
   and `Mod` follow.
 
+### Changed — BREAKING: the `@deprecated` `MultiSelectOption` type is removed (2026-12-01)
+
+- The legacy `MultiSelectOption` interface (deprecated, never used by the component) is no longer exported, no alias.
+  Options are your own type — the element is generic over it (`MultiSelectElement<T>`, `MultiSelectConfig<T>`,
+  `ChangeEventDetail<T>`, …). Upgrade: replace `MultiSelectOption` with your own interface
+  (`{ value; label; icon?; subtitle?; group?; disabled? }` matches the default members). Type-only, no runtime change.
+
 ### Internal — core `^1.0.0-rc29` (2026-12-01)
 - `@keenmate/web-components-core` → `^1.0.0-rc29`, the release with the label support used by the "labels" fix below. No other change.
 
