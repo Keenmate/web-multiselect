@@ -127,6 +127,7 @@ const rules: MultiSelectResponsiveMap = {
     device: { mobile: { presentation: 'fullscreen', actionsLayout: 'wrap' } },  // phone (capability)
     breakpoint: { mobile: { badgesDisplayMode: 'count' } },                     // window < 768px
     container: { narrow: { badgesDisplayMode: 'count' } }                       // the picker < 480px
+    // or a line of your own (px key): container: { '<360': { ... } } / { '>=900': { ... } }
 };
 // order within a map: breakpoint → container → device (a later axis wins per key)
 const rule: MultiSelectResponsiveCallback = (ctx) =>

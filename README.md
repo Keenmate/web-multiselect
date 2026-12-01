@@ -117,7 +117,10 @@ of partial configs, or a callback that computes one. A map has three axes:
 - **`container`** — the picker's **own width**: `narrow` (< 480px) · `medium` (< 768px) · `wide`.
   The lines are the CSS variables `--base-container-narrow` / `--base-container-medium`, read at
   the element (so they inherit: set them on `:root`, a sidebar, or one picker); it switches live
-  when the box crosses a line, the window doesn't have to change.
+  when the box crosses a line, the window doesn't have to change. A **line of your own**, without
+  moving the shared ones, is a px key: `'<N'` (narrower than N px) / `'>=N'` (N px and up), e.g.
+  `responsive='{"container":{"<360":{"badgesDisplayMode":"count"}}}'`. Every matching key applies —
+  the named bucket, then `<` keys (largest N first), then `>=` keys (smallest first); the tightest wins.
 
 `device` and `breakpoint` are keyed `mobile` / `tablet` / `desktop`. Within one map the
 breakpoint entry applies first, then container, then device — **a later axis wins** on the
@@ -137,6 +140,7 @@ el.responsive = {
   device:     { tablet: { presentation: 'fullscreen' } },   // a touch tablet
   breakpoint: { mobile: { badgesDisplayMode: 'count' } },   // any window under 768px
   container:  { narrow: { badgesDisplayMode: 'count' } },   // the picker itself is < 480px (a sidebar)
+  // or a line of your own: container: { '<360': { badgesDisplayMode: 'count' } }
 };
 el.responsiveCallback = (ctx) => (ctx.env.orientation === 'landscape' ? { badgesThreshold: 5 } : undefined);
 ```

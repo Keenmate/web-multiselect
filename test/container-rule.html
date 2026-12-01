@@ -13,13 +13,24 @@
 <body>
     <h1>container responsive rule</h1>
     <p>Targeted by <code>e2e/responsive-rules.spec.ts</code> (the <code>container</code> axis — the picker's own width;
-        replaces the removed <code>collapse-badges-below</code>). Rule on both:
-        <code>{"container":{"narrow":{"badgesDisplayMode":"count"}}}</code>.</p>
+        replaces the removed <code>collapse-badges-below</code>). <code>custom</code>: a px key (a line of its own),
+        <code>{"container":{"&lt;360":{"badgesDisplayMode":"count"}}}</code>; <code>cssvar</code> / <code>default</code>: the
+        named bucket <code>{"container":{"narrow":{"badgesDisplayMode":"count"}}}</code> (the shared line, moved by CSS var on
+        <code>cssvar</code>).</p>
 
     <div class="fixture">
-        <div class="fixture-label">custom — own line <code>--base-container-narrow: 360px</code> on the element</div>
+        <div class="fixture-label">custom — a line of its own, the px key <code>"&lt;360"</code> (no CSS variable)</div>
         <div class="frame" id="custom-frame">
-            <web-multiselect id="custom" multiple="true" style="--base-container-narrow: 360px"
+            <web-multiselect id="custom" multiple="true"
+                responsive='{"container":{"<360":{"badgesDisplayMode":"count"}}}'
+                value-member="value" display-value-member="label"></web-multiselect>
+        </div>
+    </div>
+
+    <div class="fixture">
+        <div class="fixture-label">cssvar — the shared line moved: <code>--base-container-narrow: 360px</code> on the element + <code>narrow</code></div>
+        <div class="frame" id="cssvar-frame">
+            <web-multiselect id="cssvar" multiple="true" style="--base-container-narrow: 360px"
                 responsive='{"container":{"narrow":{"badgesDisplayMode":"count"}}}'
                 value-member="value" display-value-member="label"></web-multiselect>
         </div>
@@ -46,7 +57,7 @@
         ];
 
         await customElements.whenDefined('web-multiselect');
-        for (const id of ['custom', 'default']) {
+        for (const id of ['custom', 'cssvar', 'default']) {
             const el = document.getElementById(id);
             el.options = fruits;
             el.setSelected(['apple', 'banana', 'cherry']);

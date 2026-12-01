@@ -119,8 +119,9 @@ test.describe('desktop viewport', () => {
 
 /**
  * The `container` axis — the picker's OWN width (fixture test/container-rule.html). Replaces the removed
- * `collapse-badges-below`: `{"container":{"narrow":{"badgesDisplayMode":"count"}}}`, the line moved per element
- * with `--base-container-narrow` (read AT the element). The window never changes, only the frame width.
+ * `collapse-badges-below`: a line of its own is the px key `{"container":{"<360":{"badgesDisplayMode":"count"}}}`
+ * (core 1.0.0); the named bucket `narrow` follows the shared line `--base-container-narrow` (read AT the element, so a
+ * CSS var moves it). The window never changes, only the frame width.
  */
 test.describe('container axis (own width)', () => {
     const CONTAINER_PAGE = 'container-rule';
@@ -129,7 +130,7 @@ test.describe('container axis (own width)', () => {
     const setFrame = (page: Page, id: string, width: number) =>
         page.evaluate(([id, width]) => { document.getElementById(id)!.style.width = `${width}px`; }, [id, width] as const);
 
-    test('an own line on the element (--base-container-narrow: 360px): count below it, badges above, live', async ({ page }) => {
+    test('a line of its own, the px key "<360": count below it, badges above, live', async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 800 });
         await loadFixture(page, CONTAINER_PAGE);
         const p = picker(page, 'custom');
@@ -138,7 +139,7 @@ test.describe('container axis (own width)', () => {
         expect(await prop(page, 'custom', 'badgesDisplayMode')).toBe('badges');
         await expect(itemBadges(p)).toHaveCount(3);
 
-        // 400px: under the default 480 line but above the element's own 360 line → still badges
+        // 400px: under the default 480 line but above the element's own 360 px key → still badges
         await setFrame(page, 'custom-frame', 400);
         await page.waitForTimeout(150);
         expect(await prop(page, 'custom', 'badgesDisplayMode')).toBe('badges');
@@ -153,6 +154,33 @@ test.describe('container axis (own width)', () => {
         // widen back → the base mode returns
         await setFrame(page, 'custom-frame', 600);
         await expect.poll(() => prop(page, 'custom', 'badgesDisplayMode')).toBe('badges');
+        await expect(itemBadges(p)).toHaveCount(3);
+    });
+
+    test('the shared line moved by CSS var (--base-container-narrow: 360px + narrow): count below it, badges above', async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await loadFixture(page, CONTAINER_PAGE);
+        const p = picker(page, 'cssvar');
+
+        // 600px frame: wide → the base mode (badges)
+        expect(await prop(page, 'cssvar', 'badgesDisplayMode')).toBe('badges');
+        await expect(itemBadges(p)).toHaveCount(3);
+
+        // 400px: under the default 480 line but above the line moved to 360 at the element → still badges
+        await setFrame(page, 'cssvar-frame', 400);
+        await page.waitForTimeout(150);
+        expect(await prop(page, 'cssvar', 'badgesDisplayMode')).toBe('badges');
+
+        // 300px: narrow at the element → count
+        await setFrame(page, 'cssvar-frame', 300);
+        await expect.poll(() => prop(page, 'cssvar', 'badgesDisplayMode')).toBe('count');
+        await expect(countBadge(p)).toHaveCount(1);
+        await expect(countBadge(p)).toContainText(/3/);
+        await expect(p).not.toHaveAttribute('badges-display-mode', 'count');
+
+        // widen back → the base mode returns
+        await setFrame(page, 'cssvar-frame', 600);
+        await expect.poll(() => prop(page, 'cssvar', 'badgesDisplayMode')).toBe('badges');
         await expect(itemBadges(p)).toHaveCount(3);
     });
 
