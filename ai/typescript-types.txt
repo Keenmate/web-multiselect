@@ -125,11 +125,13 @@ import type { MultiSelectResponsiveMap, MultiSelectResponsiveCallback } from '@k
 // (MultiSelectConfig + element-only inputs: presentation, dropdownWidth, ...)
 const rules: MultiSelectResponsiveMap = {
     device: { mobile: { presentation: 'fullscreen', actionsLayout: 'wrap' } },  // phone (capability)
-    breakpoint: { mobile: { badgesDisplayMode: 'count' } }                      // window < 768px
+    breakpoint: { mobile: { badgesDisplayMode: 'count' } },                     // window < 768px
+    container: { narrow: { badgesDisplayMode: 'count' } }                       // the picker < 480px
 };
+// order within a map: breakpoint → container → device (a later axis wins per key)
 const rule: MultiSelectResponsiveCallback = (ctx) =>
   ctx.deviceClass === 'desktop' ? undefined : { badgesDisplayMode: 'count' };
-// ctx: { env, deviceClass, breakpoint, element, component, config /* base config */ }
+// ctx: { env, deviceClass, breakpoint, container, width, element, component, config /* base config */ }
 
 CONTEXT BASE
 ------------

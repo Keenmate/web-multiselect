@@ -108,16 +108,20 @@ See [docs/usage.md](./docs/usage.md) for the full API and [docs/examples.md](./d
 ## Responsive rules
 
 Tune what the picker does per device or window width without app-side viewport code — a map
-of partial configs, or a callback that computes one. A map has two axes, each keyed
-`mobile` / `tablet` / `desktop`:
+of partial configs, or a callback that computes one. A map has three axes:
 
 - **`device`** — the device class (`classifyDevice`): a phone / tablet by **capability**
   (touch-primary, then the short side); a mouse device is `desktop` at any width.
 - **`breakpoint`** — the **window width** bucket (768 / 1024px lines, `--base-breakpoint-*`):
   a narrowed desktop window is `mobile` below 768px.
+- **`container`** — the picker's **own width**: `narrow` (< 480px) · `medium` (< 768px) · `wide`.
+  The lines are the CSS variables `--base-container-narrow` / `--base-container-medium`, read at
+  the element (so they inherit: set them on `:root`, a sidebar, or one picker); it switches live
+  when the box crosses a line, the window doesn't have to change.
 
-Within one map the breakpoint entry applies first and the device entry over it (device wins
-on the same key). Own widths or combinations (`ctx.env.viewportWidth`, device class AND
+`device` and `breakpoint` are keyed `mobile` / `tablet` / `desktop`. Within one map the
+breakpoint entry applies first, then container, then device — **a later axis wins** on the
+same key. A callback gets `ctx.container` and `ctx.width` too. Own widths or combinations (`ctx.env.viewportWidth`, device class AND
 width, …) go in a `responsiveCallback`. Keys are **configKeys**; set them page-wide, per tag
 or per instance
 (the generic core mechanism, [core SPEC §6.7](https://github.com/KeenMate/web-components-core/blob/prod/docs/SPEC.md#67-responsive-rules--partial-configs-per-device-class-page--tag--instance)):
@@ -132,6 +136,7 @@ window.components['web-multiselect'].responsiveCallback = (ctx) =>
 el.responsive = {
   device:     { tablet: { presentation: 'fullscreen' } },   // a touch tablet
   breakpoint: { mobile: { badgesDisplayMode: 'count' } },   // any window under 768px
+  container:  { narrow: { badgesDisplayMode: 'count' } },   // the picker itself is < 480px (a sidebar)
 };
 el.responsiveCallback = (ctx) => (ctx.env.orientation === 'landscape' ? { badgesThreshold: 5 } : undefined);
 ```
@@ -139,8 +144,8 @@ el.responsiveCallback = (ctx) => (ctx.env.orientation === 'landscape' ? { badges
 Precedence (later wins, key by key): global map → global callback → per-tag map → per-tag
 callback → **the instance's own attributes / properties** → instance map → instance callback.
 An attribute written on an element is never overridden by a page rule; `null` from the
-instance callback ignores every page rule. Maps re-run when the device class / breakpoint
-changes, callbacks also on every viewport resize; overrides never reflect to attributes. The
+instance callback ignores every page rule. Maps re-run when the device class / breakpoint /
+container size changes, callbacks also on every viewport resize; overrides never reflect to attributes. The
 pre-rc15 device-keyed shape (`{ mobile: … }`) warns and is ignored. Typed as `MultiSelectResponsiveMap` /
 `MultiSelectResponsiveCallback`. Demo: `examples-responsive.html`, `examples-action-buttons.html`.
 
