@@ -24,7 +24,6 @@ export {
   observeEnvironment,
   observeViewport,
   classifyDevice,
-  configureBreakpoints,
   TABLET_MIN_SHORT_SIDE,
 } from '@keenmate/web-components-core';
 // Theme context — re-exported from the core. Every Keenmate component on the page
