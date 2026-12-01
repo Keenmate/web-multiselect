@@ -242,10 +242,11 @@ test.describe('focus marks (base-css-variables 2.3.0 focus color)', () => {
         await input(p).focus();
         await page.keyboard.press('ArrowDown');
         await expect(p.locator('.ms__option--focused')).toHaveCount(1);
-        const field = await contrastOn(p, '.ms__input-wrapper', 'border-top-color');
-        expect(field, `field focus border ${field.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
-        const option = await contrastOn(p, '.ms__option--focused', 'outline-color');
-        expect(option, `option focus ring ${option.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
+        // Polled: the field border transitions (--ms-transition-normal), so a loaded run can read it mid-way.
+        await expect.poll(() => contrastOn(p, '.ms__input-wrapper', 'border-top-color'), { message: 'field focus border' })
+            .toBeGreaterThanOrEqual(3);
+        await expect.poll(() => contrastOn(p, '.ms__option--focused', 'outline-color'), { message: 'option focus ring' })
+            .toBeGreaterThanOrEqual(3);
         await expect(p.locator('.ms__option--focused')).toHaveCSS('outline-width', '2px');
     });
 });
