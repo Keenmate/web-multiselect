@@ -16,3 +16,10 @@ directly. Every other rule reads the `--ms-*` layer.
 them is `import type { LTree } from './ltree'`, the type of the tree parameter; it is erased at build
 time, so there is no runtime dependency. The Logic class (`multiselect.ts`) creates the tree and passes
 it to the cascade functions, so the coordination already runs through it, as the rule asks.
+
+## C-NC-4 (void-returning `*Callback`): `formatValidityCallback` (engine option, internal)
+
+An engine → element bridge, not part of the public API (`@internal`, kept out of the engine's public options by
+`MultiSelectEngineOnlyKey`). It returns nothing, but the element relies on it to do a job: it sets or clears the
+host's `customError` validity (core `setFormatError`) when the typed value can't be produced. Per the rule
+(`*Callback` = the return is used OR the component relies on the job), it stays a `*Callback`, not an `on*` event.

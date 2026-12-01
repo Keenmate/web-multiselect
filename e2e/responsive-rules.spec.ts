@@ -1,4 +1,4 @@
-import { test, expect, devices, Page, Locator, loadFixture } from './fixtures';
+import { test, expect, devices, Page, Locator, loadFixture, expectUnchanged } from './fixtures';
 
 /**
  * Responsive rules (core SPEC §6.7) on web-multiselect.
@@ -141,8 +141,7 @@ test.describe('container axis (own width)', () => {
 
         // 400px: under the default 480 line but above the element's own 360 px key → still badges
         await setFrame(page, 'custom-frame', 400);
-        await page.waitForTimeout(150);
-        expect(await prop(page, 'custom', 'badgesDisplayMode')).toBe('badges');
+        expect(await expectUnchanged(() => prop(page, 'custom', 'badgesDisplayMode'))).toBe('badges');
 
         // 300px: narrow at the element → count
         await setFrame(page, 'custom-frame', 300);
@@ -168,8 +167,7 @@ test.describe('container axis (own width)', () => {
 
         // 400px: under the default 480 line but above the line moved to 360 at the element → still badges
         await setFrame(page, 'cssvar-frame', 400);
-        await page.waitForTimeout(150);
-        expect(await prop(page, 'cssvar', 'badgesDisplayMode')).toBe('badges');
+        expect(await expectUnchanged(() => prop(page, 'cssvar', 'badgesDisplayMode'))).toBe('badges');
 
         // 300px: narrow at the element → count
         await setFrame(page, 'cssvar-frame', 300);
