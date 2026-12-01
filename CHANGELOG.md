@@ -19,12 +19,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed — BREAKING: `configureBreakpoints` is no longer re-exported (2026-12-01)
 
-- Core 1.0.0-rc30 replaced `configureBreakpoints(map)` with the page setting `window.components.breakpoints = map`
+- Core 1.0.0 replaced `configureBreakpoints(map)` with the page setting `window.components.breakpoints = map`
   (`null` = back to the `--base-breakpoint-*` tokens), next to `window.components.motion` / `locale`. The re-export
   is gone with it, no alias. Upgrade: `configureBreakpoints({ mobile: 640, desktop: Infinity })` →
   `window.components.breakpoints = { mobile: 640, desktop: Infinity }` (may be set before the component loads).
   New in the same core: `window.components.os = 'windows' | 'macos' | … | 'auto'` sets the OS that shortcut labels
   and `Mod` follow.
+- `setThemeMode` / `getThemeMode` are no longer re-exported: core 1.0.0 made the forced theme the page setting
+  `window.components.theme = 'dark' | 'light' | 'auto'`. Upgrade: `setThemeMode('dark')` →
+  `window.components.theme = 'dark'`; `getThemeMode()` → `window.components.theme`. `getThemeContext` /
+  `observeThemeContext` stay re-exported.
 
 ### Changed — BREAKING: the `@deprecated` `MultiSelectOption` type is removed (2026-12-01)
 

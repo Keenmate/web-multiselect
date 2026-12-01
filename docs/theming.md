@@ -181,7 +181,7 @@ The multiselect honors **five different signals** for switching to dark mode. Pi
 | 4 | Framework class on `<html>` / `<body>` | Tailwind, hand-rolled toggles | `<html class="dark">` |
 | 5 | Per-instance attribute on host | App author, for one widget | `<web-multiselect data-theme="dark">` |
 
-**Precedence** (highest wins): per-instance (#5) → `setThemeMode()` → `theme-source` element → page signal (#3, #4) → page color-scheme (#1, #2).
+**Precedence** (highest wins): per-instance (#5) → `window.components.theme` → `theme-source` element → page signal (#3, #4) → page color-scheme (#1, #2).
 
 ### A themed section inside the page
 
@@ -199,8 +199,7 @@ Alternatively set `color-scheme: dark` on the wrapper — the picker inherits it
 ### Forcing every component at once
 
 ```js
-import { setThemeMode } from '@keenmate/web-multiselect';
-setThemeMode('dark');   // 'light' | 'dark' | 'auto' — applies to every Keenmate component on the page
+window.components.theme = 'dark';   // 'light' | 'dark' | 'auto' — applies to every Keenmate component on the page
 ```
 
 ### Forcing a single widget back to light

@@ -112,7 +112,7 @@ describe('el.value — the submitted value (get/set)', () => {
     it('a throwing getValueFormatCallback: empty string submitted, value-format-error + twin, recovery', async () => {
         el = document.createElement('web-multiselect');
         const boom = new Error('boom');
-        const spy = listen(el, 'value-format-error', { withTwins: true });
+        const spy = listen(el, 'value-format-error', { shouldRecordOnHandlers: true });
         await mount(el, { attrs: { name: 'f' }, props: { options: OPTIONS, defaultValue: ['a'], getValueFormatCallback: () => { throw boom; } } });
         const twins = () => spy.log.filter((e) => e.kind === 'twin').map((e) => e.detail);
         expect(el.value).toBe('');

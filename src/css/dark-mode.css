@@ -27,7 +27,7 @@
      #4 Framework theme signal on the page — detected ONCE per page by
         @keenmate/web-components-core (`data-theme`, `data-bs-theme`, `.dark` /
         `.light` on <html> then <body>; or the element named by `theme-source`;
-        or forced with `setThemeMode()`) and mirrored onto the host as
+        or forced with `window.components.theme`) and mirrored onto the host as
         `data-context-theme`. Replaces `:host-context()`, which Firefox doesn't
         support and Safari only partly.
      #5 Per-instance attribute on the host — `:host([data-theme="dark"])`,
