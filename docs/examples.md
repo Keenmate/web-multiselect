@@ -365,7 +365,7 @@ Choose between two search behaviors:
 - Navigate mode keeps previous focus if no match is found (type "xyz" → stays on current option).
 - Navigate mode only works with local data (automatically falls back to filter mode when using `searchCallback`).
 - Both modes respect `beforeSearchCallback` for search term preprocessing (accent removal, validation).
-- **Ctrl+↑/↓** jumps between matches only (navigate mode); regular arrows navigate through all items.
+- **Ctrl / ⌘ + ↑ / ↓** (⌘ on Apple, Ctrl elsewhere) jumps between matches only (navigate mode); regular arrows navigate through all items.
 
 ## Display modes
 

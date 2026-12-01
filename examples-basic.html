@@ -353,7 +353,7 @@ el.scrollToValue('jp');</code></pre></div>
             <h2>BU07 · Search</h2>
             <p>
                 <strong>Filter</strong> mode hides non-matches; <strong>navigate</strong> mode keeps
-                every option visible and jumps focus between matches (<kbd>Ctrl</kbd>/<kbd>Cmd</kbd> +
+                every option visible and jumps focus between matches (<kbd>Ctrl</kbd> / <kbd>⌘</kbd> +
                 <kbd>↑</kbd>/<kbd>↓</kbd>). Add a search hint and require a minimum number of characters
                 before searching. (<code>search-debounce</code> applies to an async <code>searchCallback</code>
                 only. See <a href="examples-data-api.html">DA04 · Async Search</a>.)
@@ -925,13 +925,13 @@ normalizeSearchText('Český Krumlov');   // 'cesky krumlov'</code></pre></div>
             const exSearch = document.getElementById('ex-search');
             exSearch.options = countriesWithFlags;
 
-            // The hint names Ctrl/Cmd + ↓ / ↑ only in navigate mode — the only mode with matches to jump
+            // The hint names Ctrl / ⌘ + ↓ / ↑ only in navigate mode — the only mode with matches to jump
             // between (in filter mode the list is the matches; plain ↓ / ↑ walk it).
             const srchHint = document.getElementById('srch-hint');
             const applySearchHint = () => {
                 const isNavigate = exSearch.getAttribute('search-mode') === 'navigate';
                 const text = !srchHint.checked ? ''
-                    : isNavigate ? 'Ctrl/Cmd + ↓ / ↑ to jump between matches · Enter to select · Esc to clear'
+                    : isNavigate ? 'Ctrl / ⌘ + ↓ / ↑ to jump between matches · Enter to select · Esc to clear'
                     : '↓ / ↑ to move · Enter to select · Esc to clear';
                 exSearch.labels = { ...exSearch.labels, 'labels.searchHint': text };
             };

@@ -23,6 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ChangeEventDetail<T>`, …). Upgrade: replace `MultiSelectOption` with your own interface
   (`{ value; label; icon?; subtitle?; group?; disabled? }` matches the default members). Type-only, no runtime change.
 
+### Changed — the match jump is core `Mod+↓` / `Mod+↑` (2026-12-01)
+- Navigate mode's "jump to the next / previous match" is matched by core `matchesShortcut(e, 'Mod+ArrowDown' /
+  'Mod+ArrowUp')` — ⌘ on Apple, Ctrl elsewhere, the one shortcut syntax — instead of a raw `ctrlKey || metaKey`. The
+  other platform's modifier (⌘/Win on Windows / Linux, Ctrl on a Mac — both OS shortcuts) and extra modifiers
+  (Ctrl+Shift+↓) now just step a row. Docs say "Ctrl / ⌘" throughout.
+
 ### Internal — small cleanups (2026-12-01)
 - The phone sheet's full-label reveal closes on a list scroll through core `createPopover`'s `shouldCloseOnScroll`
   instead of its own capture scroll listener (same behaviour, e2e-covered). The internal engine → element validity

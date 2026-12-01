@@ -75,13 +75,13 @@ test.describe('tree — navigate mode (floating)', () => {
         await input(p).fill('e'); // matches: Apple, Pear, Vegetables, Kale
         await expect(focused(p)).toHaveText(/Apple/);
 
-        await input(p).press('Control+ArrowDown');
+        await input(p).press('ControlOrMeta+ArrowDown');
         await expect(focused(p)).toHaveText(/Pear/);
 
-        await input(p).press('Control+ArrowDown');
+        await input(p).press('ControlOrMeta+ArrowDown');
         await expect(focused(p)).toHaveText(/Vegetables/);
 
-        await input(p).press('Control+ArrowUp');
+        await input(p).press('ControlOrMeta+ArrowUp');
         await expect(focused(p)).toHaveText(/Pear/);
     });
 });

@@ -66,7 +66,7 @@ Jumps to first match, keeps all options visible:
 
 Behavior:
 - Type "script" → Highlights JavaScript
-- Ctrl+↓ → Jumps to next match (TypeScript)
+- Ctrl / ⌘ + ↓ → Jumps to next match (TypeScript)
 - All options remain visible
 - Matching items highlighted
 
@@ -358,8 +358,8 @@ Filter mode:
 
 Navigate mode:
 - Type → Highlights first match
-- Ctrl+↑ → Previous match
-- Ctrl+↓ → Next match
+- Ctrl / ⌘ + ↑ → Previous match
+- Ctrl / ⌘ + ↓ → Next match
 - Enter → Select highlighted
 - Esc → Clear search and close
 

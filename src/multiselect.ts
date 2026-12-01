@@ -13,7 +13,7 @@ import { anchor, createTooltip, createPopover, findOverlayContainer, type Popove
 // floating panel for a full-viewport sheet on phones (daterangepicker's fullscreen calendar).
 import { renderLoader, adoptStyles, SHEET_CHROME_CSS, startModalSession, createPresentationContext, withComponentContext, runBeforeCallbackEager, runBeforeCallbackSync, scrollIntoContainer, findScrollContainer, createFormInputs, formatFormValue, createAsyncRunner, createId, readCssLengthPx, readScrollBehavior, observeTextInput, isImeEnter, escapeHtml, renderIcon, renderSlotHtml, announce, animateOut, createSheetHeader, type AnimateOutHandle, type FormInputs, type PresentationContext, type BeforeCallbackResult, type ModalSession, type ModalDismissReason } from '@keenmate/web-components-core';
 // Action items (SPEC §12.12): resolve / normalize / run — the one activation order for every component.
-import { resolveActionItem, normalizeActionItems, readActionDataset, runAction, type ActionSource } from '@keenmate/web-components-core/actions';
+import { resolveActionItem, normalizeActionItems, readActionDataset, runAction, matchesShortcut, type ActionSource } from '@keenmate/web-components-core/actions';
 import type { MultiSelectConfig, BadgesPosition, BadgesDisplayMode, SearchMode, TabBehavior, OpenTrigger, SearchEntry, SearchTermContext, OptionContentRenderContext, BadgeContentRenderContext, MultiSelectController, MultiSelectContext, ItemContext, MultiSelectSearchContext, MessageOptions, ActionContext, MultiSelectAction, MultiSelectActionItem, MultiSelectActionEventDetail, MultiSelectLabels, MultiSelectIconName, SelectionSource, DropdownCloseReason, MultiSelectScrollSource, MultiSelectScrollOptions, CounterContext, CountLabelContext, CounterTooltipContext, MatchCountContext, SelectionCountContext, PlaceholderContext, PlaceholderKey, LimitContext, MinSelectedContext, MaxSelectedContext, RemoveItemContext, AddContext, MultiSelectRenderContext } from './types';
 
 /** English fallbacks for the i18n `labels` map (every UI string). `{ctx.<path>}` placeholders read the text
@@ -204,7 +204,7 @@ export class MultiSelectEngine<T = any> {
     private fullscreenModeToggle: HTMLButtonElement | null = null;
     // Navigate-mode match navigator shown under the fullscreen search box: a result
     // count ("3 of 12") plus prev/next buttons that step through matches. Touch has no
-    // Ctrl+Arrow shortcut, so these buttons are the on-screen substitute. Only built in
+    // Ctrl / ⌘ + Arrow shortcut, so these buttons are the on-screen substitute. Only built in
     // searchMode 'navigate' (filter mode narrows the list, so it needs no jump UI).
     private fullscreenNav: HTMLDivElement | null = null;
     private fullscreenNavCount: HTMLElement | null = null;
@@ -645,7 +645,7 @@ export class MultiSelectEngine<T = any> {
     /**
      * Whether the keyboard highlight may land on the visible row at `index`: the option isn't
      * disabled and (tree mode) the node is selectable. Arrow keys, Home/End, PageUp/PageDown,
-     * Ctrl+arrow match jumps and every auto-focus (first search result, the selected row on
+     * Ctrl / ⌘ + arrow match jumps and every auto-focus (first search result, the selected row on
      * open) skip rows that fail this, so a disabled row is never the active one (core review
      * A-21, like core `/menu`).
      */
@@ -992,7 +992,7 @@ export class MultiSelectEngine<T = any> {
      * match the term in `matchingIndices` — the flat-list navigate behavior, but over
      * `treeNodes`. Filter mode collapses the hierarchy to matches + ancestors; navigate
      * mode instead leaves the structure intact so the user can jump between matches
-     * (Ctrl+Arrow on desktop, the fullscreen navigator on touch). Returns the index of
+     * (Ctrl / ⌘ + Arrow on desktop, the fullscreen navigator on touch). Returns the index of
      * the first match, or -1 (no term / no matches), so the caller can set focus.
      */
     private rebuildTreeVisibleForNavigate(): number {
@@ -2725,8 +2725,8 @@ export class MultiSelectEngine<T = any> {
                 if (this.isAddNewPromptShown()) {
                     // The "add new" prompt is the only actionable row — arrow to highlight it.
                     this.focusAddNewPrompt();
-                } else if (e.ctrlKey || e.metaKey) {
-                    // Ctrl/Cmd+Down: Jump to next match (navigate mode only)
+                } else if (matchesShortcut(e, 'Mod+ArrowDown')) {
+                    // Ctrl / ⌘ + ↓ (core `Mod`): jump to the next match (navigate mode only)
                     this.focusNextMatch();
                 } else {
                     // Down: Next option
@@ -2737,8 +2737,8 @@ export class MultiSelectEngine<T = any> {
                 e.preventDefault();
                 if (this.isAddNewPromptShown()) {
                     this.focusAddNewPrompt();
-                } else if (e.ctrlKey || e.metaKey) {
-                    // Ctrl/Cmd+Up: Jump to previous match (navigate mode only)
+                } else if (matchesShortcut(e, 'Mod+ArrowUp')) {
+                    // Ctrl / ⌘ + ↑ (core `Mod`): jump to the previous match (navigate mode only)
                     this.focusPreviousMatch();
                 } else {
                     // Up: Previous option
@@ -4789,7 +4789,7 @@ export class MultiSelectEngine<T = any> {
         close.classList.add('ms__fullscreen-close');
 
         // Navigate mode keeps the whole list visible and jumps focus between matches.
-        // Desktop uses Ctrl+Arrow for that; touch has no such shortcut, so append a match
+        // Desktop uses Ctrl / ⌘ + Arrow for that; touch has no such shortcut, so append a match
         // navigator (count + prev/next). Filter mode shrinks the list to matches, so it
         // needs no jump UI. Only built in navigate mode; the live mode toggle builds/tears
         // it down on switch (ensureFullscreenNav / removeFullscreenNav).

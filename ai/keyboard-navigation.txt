@@ -110,17 +110,18 @@ Type: Highlight matches
 - Highlights first matching option
 - All options remain visible
 - ↑↓: Normal navigation
-- Ctrl+↓: Jump to next match
-- Ctrl+↑: Jump to previous match
+- Ctrl / ⌘ + ↓: Jump to next match
+- Ctrl / ⌘ + ↑: Jump to previous match
+  (core `Mod`: ⌘ on Apple, Ctrl elsewhere)
 
-CTRL COMBINATIONS
------------------
-Ctrl+↓: Next match (navigate mode)
+CTRL / ⌘ COMBINATIONS
+---------------------
+Ctrl / ⌘ + ↓: Next match (navigate mode)
 - Jumps to next search match
 - Cycles through matches
 - Only in navigate mode
 
-Ctrl+↑: Previous match (navigate mode)
+Ctrl / ⌘ + ↑: Previous match (navigate mode)
 - Jumps to previous search match
 - Cycles through matches
 - Only in navigate mode
@@ -307,8 +308,8 @@ Esc         Clear and close
 
 Search (navigate mode):
 Type        Highlight first match
-Ctrl+↓      Next match
-Ctrl+↑      Previous match
+Ctrl / ⌘ + ↓  Next match
+Ctrl / ⌘ + ↑  Previous match
 
 Control:
 Esc         Close dropdown

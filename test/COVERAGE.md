@@ -99,8 +99,8 @@ When a row is marked `✓`/`△`, the **Spec** column points at the file under
 | `open-trigger` focus / typing / manual: Tab, label click, click, chevron, ↓ / Enter, typing, `open()`, fullscreen sheet | ✓ | `open-trigger.spec.ts` | `open-trigger.html` |
 | `tab-behavior`: Tab / Shift+Tab select per mode, never deselect | ✓    | `tab-behavior.spec.ts`       | `tab-behavior.html`       |
 | Single-select clears search on close by default               | ✓      | `tab-behavior.spec.ts`       | `tab-behavior.html`       |
-| Navigate-mode: Ctrl/Cmd + ↓ jumps to next match               | △      | `keyboard.spec.ts`           | `keyboard.html`           |
-| Navigate-mode: Ctrl/Cmd + ↑ jumps to previous match           | ✗      |      |         |
+| Navigate-mode: Ctrl / ⌘ + ↓ jumps to next match               | △      | `keyboard.spec.ts`           | `keyboard.html`           |
+| Navigate-mode: Ctrl / ⌘ + ↑ jumps to previous match           | ✗      |      |         |
 | Focused option scrolls into view                              | ✓      | `keyboard.spec.ts`           | `keyboard.html`           |
 | Focused option highlight only on the focused one (grouped)    | ✓      | `keyboard.spec.ts`           | `keyboard.html`           |
 | `beforeScrollCallback`: every self-initiated scroll (`keyboard` / `search` / `open` / `api`, virtual too); `false` skips, a partial replaces the defaults | ✓ | `before-scroll.spec.ts` | `before-scroll.html` |

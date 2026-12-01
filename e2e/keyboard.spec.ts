@@ -160,9 +160,29 @@ test.describe('navigate mode shortcuts', () => {
 
         // "Item 1" matches Item 01, 10-19 — multiple matches.
         await p.locator('.ms__input').fill('Item 1');
-        await page.keyboard.press('Control+ArrowDown');
+        await page.keyboard.press('ControlOrMeta+ArrowDown');
         // Cursor should be on one of the matches.
         await expect(p.locator('.ms__option--matched')).not.toHaveCount(0);
+    });
+
+    test('the jump is core `Mod+ArrowDown` / `Mod+ArrowUp` (⌘ on Apple, Ctrl elsewhere); the other modifier just steps', async ({ page }) => {
+        const p = picker(page, 'kb-disabled-navigate');
+        await openWithKeyboard(p);
+        await p.locator('.ms__input').fill('o');                // enabled matches: Bravo, Foxtrot (not Charlie)
+        await expect(focused(p)).toHaveText(/Bravo/);
+
+        // The non-Mod modifier is not the shortcut: a plain step to the next row.
+        const isApple = await page.evaluate(() => /Mac|iPhone|iPad|iPod/.test(navigator.platform));
+        await page.keyboard.press(`${isApple ? 'Control' : 'Meta'}+ArrowDown`);
+        await expect(focused(p)).toHaveText(/Charlie/);
+
+        // Mod + ↓ / ↑ jump between the matches (from a non-match row: the first one).
+        await page.keyboard.press('ControlOrMeta+ArrowDown');
+        await expect(focused(p)).toHaveText(/Bravo/);
+        await page.keyboard.press('ControlOrMeta+ArrowDown');
+        await expect(focused(p)).toHaveText(/Foxtrot/);
+        await page.keyboard.press('ControlOrMeta+ArrowUp');
+        await expect(focused(p)).toHaveText(/Bravo/);
     });
 });
 
@@ -343,11 +363,11 @@ test.describe('arrow keys skip disabled options', () => {
         await openWithKeyboard(p);
         await p.locator('.ms__input').fill('a');           // matches Alpha (off), Bravo, Charlie, Delta (off)
         await expect(focused(p)).toHaveText(/Bravo/);
-        await page.keyboard.press('Control+ArrowDown');
+        await page.keyboard.press('ControlOrMeta+ArrowDown');
         await expect(focused(p)).toHaveText(/Charlie/);
-        await page.keyboard.press('Control+ArrowDown');    // Delta disabled → wraps to Bravo
+        await page.keyboard.press('ControlOrMeta+ArrowDown');    // Delta disabled → wraps to Bravo
         await expect(focused(p)).toHaveText(/Bravo/);
-        await page.keyboard.press('Control+ArrowUp');      // wraps back → Charlie (not Delta)
+        await page.keyboard.press('ControlOrMeta+ArrowUp');      // wraps back → Charlie (not Delta)
         await expect(focused(p)).toHaveText(/Charlie/);
         await expectNoDisabledFocused(p);
     });
