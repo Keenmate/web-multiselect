@@ -275,6 +275,8 @@ export class MultiSelectEngine<T = any> {
     // Inline ✕ inside the input that wipes the whole selection (opt-in via isClearShown).
     // Always in the DOM; updateClearButton() toggles its display by selection/enabled state.
     private clearButton!: HTMLButtonElement;
+    /** The chevron (`toggle` icon) beside the input; hidden under `open-trigger="manual"` (it couldn't open there). */
+    private chevron?: HTMLSpanElement;
     private hint?: HTMLDivElement;
     private selectedPopover!: HTMLDivElement;
 
@@ -1121,6 +1123,8 @@ export class MultiSelectEngine<T = any> {
         const toggle = document.createElement('span');
         toggle.className = 'ms__toggle';
         this.setIcon(toggle, 'toggle');
+        this.chevron = toggle;
+        this.reconcileChevron();
         toggle.addEventListener('mousedown', (e) => {
             e.preventDefault();      // keep the tap from shifting focus; we drive open/close directly
             e.stopPropagation();
@@ -1129,7 +1133,7 @@ export class MultiSelectEngine<T = any> {
                 this.closeWith('toggle');
                 setTimeout(() => { this.justClosedViaClick = false; }, 0);
             } else {
-                // `open-trigger="manual"`: nothing on the control opens it (the chevron still closes).
+                // `open-trigger="manual"`: nothing on the control opens it (the chevron is hidden there).
                 if (this.openTrigger === 'manual') return;
                 this.openFromPress();
                 // Focus the search field so keyboard nav works right after opening (open()
@@ -5663,6 +5667,14 @@ export class MultiSelectEngine<T = any> {
         this.updateClearButton();
     }
 
+    /**
+     * `open-trigger="manual"`: only code opens the dropdown, so the chevron — which reads as "click to open" — is
+     * hidden (Escape / outside click / Tab still close it). Every other trigger shows it.
+     */
+    private reconcileChevron(): void {
+        if (this.chevron) this.chevron.style.display = this.openTrigger === 'manual' ? 'none' : '';
+    }
+
     public updateOptions(partial: Partial<MultiSelectConfig<T>>): boolean {
         // `labels` / `locale` / `translateCallback` (the element's own label translator) re-resolve every UI
         // string in place (refreshLabels below) — no rebuild: selection, search, an open dropdown are kept.
@@ -5672,6 +5684,7 @@ export class MultiSelectEngine<T = any> {
         if (isLabelsChanged) this.refreshLabelChrome('locale' in partial);
 
         if ('isReadonly' in partial || 'isDisabled' in partial) this.reconcileInteractionState();
+        if ('openTrigger' in partial) this.reconcileChevron();
 
         // Inputs to the search-value pipeline — cached values are stale if any changed.
         if ('options' in partial || 'searchValueMember' in partial || 'getSearchValueCallback' in partial

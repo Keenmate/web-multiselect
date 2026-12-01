@@ -4,7 +4,7 @@ import { test, expect, Page, Locator, loadFixture, expectUnchanged } from './fix
  * `open-trigger` — what opens the dropdown from the control (the web-daterangepicker values):
  *   focus  — Tab / <label> click / a press on the input / chevron / ↓ / Enter / typing all open it (default)
  *   typing — focus and a press on the input don't; a typed term does, and so do the chevron and ↓ / Enter
- *   manual — nothing on the control does; open() does
+ *   manual — nothing on the control does (the chevron is hidden); open() does
  *
  * Fixture: test/open-trigger.html — one picker per value (each with a <label for> and a button
  * before it to Tab in from) + a `typing` picker forced into the fullscreen sheet.
@@ -111,14 +111,14 @@ test.describe('typing', () => {
 
 test.describe('manual', () => {
     const ID = 'ot-manual';
-    test('Tab, a label click, a click, ArrowDown, Enter, typing and the chevron do not open', async ({ page }) => {
+    test('Tab, a label click, a click, ArrowDown, Enter and typing do not open; the chevron is hidden', async ({ page }) => {
+        await expect(chevron(page, ID)).toBeHidden(); // it reads as "click to open" — nothing on the control opens here
         await tabInto(page, ID);
         await page.locator('#ot-manual-label').click();
         await input(page, ID).click();
         await page.keyboard.press('ArrowDown');
         await page.keyboard.press('Enter');
         await page.keyboard.type('ch');
-        await chevron(page, ID).click();
         await expectStaysClosed(page, ID);
     });
     test('open() from a button opens; Escape closes', async ({ page }) => {
@@ -148,7 +148,11 @@ test.describe('typing in the fullscreen sheet', () => {
 });
 
 test('a live switch (focus → manual) applies to the next gesture', async ({ page }) => {
+    await expect(chevron(page, 'ot-focus')).toBeVisible();
     await host(page, 'ot-focus').evaluate((el) => el.setAttribute('open-trigger', 'manual'));
     await input(page, 'ot-focus').click();
     await expectStaysClosed(page, 'ot-focus');
+    await expect(chevron(page, 'ot-focus')).toBeHidden();
+    await host(page, 'ot-focus').evaluate((el) => el.setAttribute('open-trigger', 'typing'));
+    await expect(chevron(page, 'ot-focus')).toBeVisible();
 });
