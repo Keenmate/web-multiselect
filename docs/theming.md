@@ -2,7 +2,7 @@
 
 `@keenmate/web-multiselect` is styled entirely through CSS custom properties. The component uses Shadow DOM for encapsulation, but every visible color, size, and effect is exposed as a `--ms-*` variable that you can override from the light DOM.
 
-The `--ms-*` variables default to the shared `--base-*` tokens from [`@keenmate/base-css-variables`](https://www.npmjs.com/package/@keenmate/base-css-variables) 2.2 when that layer is on the page, and fall back to built-in OS-aware defaults when it isn't. For interactive exploration of `--base-*` values, you can use the [Keenmate Theme Designer](https://theme-designer.keenmate.dev).
+The `--ms-*` variables default to the shared `--base-*` tokens from [`@keenmate/base-css-variables`](https://www.npmjs.com/package/@keenmate/base-css-variables) 2.3.0 when that layer is on the page, and fall back to built-in OS-aware defaults when it isn't. For interactive exploration of `--base-*` values, you can use the [Keenmate Theme Designer](https://theme-designer.keenmate.dev).
 
 ## Sizing
 
@@ -57,7 +57,7 @@ Override individual sizing variables for specific adjustments:
 
 ## Base CSS variables integration
 
-The component reads the token names of **`@keenmate/base-css-variables` 2.3** (`--base-primary-color`, `--base-on-primary-text-color`, `--base-input-text-color`, `--base-selected-*`, `--base-focused-*`, `--base-focused-outline-color`, …). Load that layer, or define the `--base-*` tokens yourself, and every Keenmate component on the page follows the same theme.
+The component reads the token names of **`@keenmate/base-css-variables` 2.3.0** (`--base-primary-color`, `--base-on-primary-text-color`, `--base-input-text-color`, `--base-selected-*`, `--base-focused-*`, `--base-focused-outline-color`, …). Load that layer, or define the `--base-*` tokens yourself, and every Keenmate component on the page follows the same theme.
 
 The **Keenmate Theme Designer** at [theme-designer.keenmate.dev](https://theme-designer.keenmate.dev) is an optional tool for exploring and generating `--base-*` values:
 

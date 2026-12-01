@@ -126,7 +126,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (the dev server binds `127.0.0.1`).
 
 ### Docs (2026-11-28)
-- README / `docs/theming.md` / `THEMING.md` name `@keenmate/base-css-variables` 2.2 (was 2.0). README browser floor:
+- README / `docs/theming.md` / `THEMING.md` name `@keenmate/base-css-variables` 2.3.0 (was 2.0). README browser floor:
   Chrome / Edge 123+ (`light-dark()`; it said 119+).
 - `docs/accessibility.md`: Tab describes `tab-behavior` (the focused option is committed first in single-select by
   default); the search-mode toggle's `aria-label` is translatable (`ariaLabels.switchTo*Mode`), not English-only.
