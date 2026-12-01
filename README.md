@@ -194,7 +194,7 @@ markup. Sanitize any untrusted text before passing it in:
 |---|---|
 | `labels['messages.noData']`, `labels['messages.noResults']`, `labels['messages.searching']` | Dropdown empty / searching text (innerHTML) |
 | `labels['labels.addNew']`, `labels['messages.addNewPending']` | "Add new" prompt (innerHTML; the typed `{ctx.value}` is escaped) |
-| `labels['labels.selectedCount']`, `labels['labels.moreCount']` | Counter badge text (innerHTML) |
+| `labels['labels.selectedCount']`, `labels['labels.moreCount']`, `getCounterCallback` (wins over both) | Counter badge text — the `count` mode "N selected" badge and the "+X more" badge (innerHTML) |
 | `renderOptionContentCallback`, `renderGroupLabelContentCallback`, `renderBadgeContentCallback`, `renderBadgeCallback`, `renderSelectedItemContentCallback` (string return) | Option rows, group headers, badges, selected panels (innerHTML) |
 | Display value (`displayValueMember` / `getDisplayValueCallback`) | Option title and badge text (innerHTML; search highlighting marks text runs only) |
 | `getBadgeDisplayCallback` | Badge text (innerHTML) |

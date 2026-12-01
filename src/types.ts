@@ -1445,7 +1445,8 @@ export interface MultiSelectConfig<T = any> {
     /**
      * Formats the badges-area count/summary text: the `count` mode badge ("N selected") and the
      * partial-mode "+X more" badge (when `ctx.moreCount` is set). NOT the small `[N]` chip — that's
-     * {@link getCountLabelCallback}. For i18n/pluralization.
+     * {@link getCountLabelCallback}. For i18n/pluralization. The returned string is inserted as
+     * raw HTML (innerHTML, like `labels.selectedCount` / `labels.moreCount`) — escape untrusted text.
      */
     getCounterCallback?: ((ctx: CounterContext<T>) => string) | null;
     /**
