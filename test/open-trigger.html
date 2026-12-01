@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Test — open-trigger</title>
+    <link rel="stylesheet" href="test-fixtures.css">
+    <style>
+        web-multiselect { display: block; max-width: 320px; }
+    </style>
+</head>
+<body>
+    <h1>open-trigger</h1>
+    <p>Targeted by <code>e2e/open-trigger.spec.ts</code>. One picker per <code>open-trigger</code> value
+    (<code>focus</code> / <code>typing</code> / <code>manual</code>), each with a <code>&lt;label for&gt;</code>
+    and a button before it (Tab in from there), plus a <code>typing</code> picker forced into the
+    fullscreen sheet. The pickers sit side by side so an open panel never covers another control.</p>
+
+    <div class="fixture" style="display: flex; gap: 1rem; align-items: flex-start;">
+        <div>
+            <button id="before-focus">before</button>
+            <label for="ot-focus" id="ot-focus-label">Focus trigger</label>
+            <web-multiselect id="ot-focus" name="ot-focus" open-trigger="focus" value-member="value" display-value-member="label"></web-multiselect>
+        </div>
+        <div>
+            <button id="before-typing">before</button>
+            <label for="ot-typing" id="ot-typing-label">Typing trigger</label>
+            <web-multiselect id="ot-typing" name="ot-typing" open-trigger="typing" value-member="value" display-value-member="label"></web-multiselect>
+        </div>
+        <div>
+            <button id="before-manual">before</button>
+            <label for="ot-manual" id="ot-manual-label">Manual trigger</label>
+            <web-multiselect id="ot-manual" name="ot-manual" open-trigger="manual" value-member="value" display-value-member="label"></web-multiselect>
+            <button id="btn-open-manual" onclick="document.getElementById('ot-manual').open()">open()</button>
+        </div>
+        <div>
+            <label for="ot-sheet" id="ot-sheet-label">Typing trigger, fullscreen</label>
+            <web-multiselect id="ot-sheet" name="ot-sheet" open-trigger="typing" presentation="fullscreen" value-member="value" display-value-member="label"></web-multiselect>
+        </div>
+    </div>
+    <div style="height: 500px;"></div>
+
+    <script type="module">
+        import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        const items = ['Apple', 'Banana', 'Cherry', 'Date', 'Elderberry'].map(label => ({ value: label.toLowerCase(), label }));
+
+        customElements.whenDefined('web-multiselect').then(() => {
+            for (const id of ['ot-focus', 'ot-typing', 'ot-manual', 'ot-sheet']) {
+                document.getElementById(id).options = items;
+            }
+            markFixtureReady();
+        });
+    </script>
+</body>
+</html>

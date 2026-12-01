@@ -14,7 +14,7 @@ import { anchor, createTooltip, createPopover, findOverlayContainer, type Popove
 import { renderLoader, adoptStyles, SHEET_CHROME_CSS, startModalSession, createPresentationContext, withComponentContext, runBeforeCallbackEager, runBeforeCallbackSync, scrollIntoContainer, findScrollContainer, createFormInputs, formatFormValue, createAsyncRunner, createId, readCssLengthPx, readScrollBehavior, observeTextInput, isImeEnter, escapeHtml, renderIcon, renderSlotHtml, announce, animateOut, createSheetHeader, type AnimateOutHandle, type FormInputs, type PresentationContext, type BeforeCallbackResult, type ModalSession, type ModalDismissReason } from '@keenmate/web-components-core';
 // Action items (SPEC §12.12): resolve / normalize / run — the one activation order for every component.
 import { resolveActionItem, normalizeActionItems, readActionDataset, runAction, type ActionSource } from '@keenmate/web-components-core/actions';
-import type { MultiSelectConfig, BadgesPosition, BadgesDisplayMode, SearchMode, TabBehavior, SearchEntry, SearchTermContext, OptionContentRenderContext, BadgeContentRenderContext, MultiSelectController, MultiSelectContext, ItemContext, MultiSelectSearchContext, MessageOptions, ActionContext, MultiSelectAction, MultiSelectActionItem, MultiSelectActionEventDetail, MultiSelectLabels, MultiSelectIconName, SelectionSource, DropdownCloseReason, MultiSelectScrollSource, MultiSelectScrollOptions, CounterContext, CountLabelContext, CounterTooltipContext, MatchCountContext, SelectionCountContext, PlaceholderContext, PlaceholderKey, LimitContext, MinSelectedContext, MaxSelectedContext, RemoveItemContext, AddContext, MultiSelectRenderContext } from './types';
+import type { MultiSelectConfig, BadgesPosition, BadgesDisplayMode, SearchMode, TabBehavior, OpenTrigger, SearchEntry, SearchTermContext, OptionContentRenderContext, BadgeContentRenderContext, MultiSelectController, MultiSelectContext, ItemContext, MultiSelectSearchContext, MessageOptions, ActionContext, MultiSelectAction, MultiSelectActionItem, MultiSelectActionEventDetail, MultiSelectLabels, MultiSelectIconName, SelectionSource, DropdownCloseReason, MultiSelectScrollSource, MultiSelectScrollOptions, CounterContext, CountLabelContext, CounterTooltipContext, MatchCountContext, SelectionCountContext, PlaceholderContext, PlaceholderKey, LimitContext, MinSelectedContext, MaxSelectedContext, RemoveItemContext, AddContext, MultiSelectRenderContext } from './types';
 
 /** English fallbacks for the i18n `labels` map (every UI string). `{ctx.<path>}` placeholders read the text
  *  spot's context (passed as `{ ctx }`, rulebook D-NC-24), interpolated by core `createLabels` (`this.labels`). Every key here is also optional on `MultiSelectLabels`. */
@@ -180,6 +180,8 @@ export class MultiSelectEngine<T = any> {
     private isRTL = false;
     private effectiveBadgesPosition: BadgesPosition = 'bottom';
     private justClosedViaClick = false;
+    /** open() driven by a typed character (the fullscreen sheet keeps the typing in its own search). */
+    private isOpeningByTyping = false;
     private positioningDriftWarned = false;
     // Core's containing-block check (an ancestor transform traps the fixed sheet) runs on the
     // first sheet of this instance only — once per instance, like positioningDriftWarned.
@@ -1127,6 +1129,8 @@ export class MultiSelectEngine<T = any> {
                 this.closeWith('toggle');
                 setTimeout(() => { this.justClosedViaClick = false; }, 0);
             } else {
+                // `open-trigger="manual"`: nothing on the control opens it (the chevron still closes).
+                if (this.openTrigger === 'manual') return;
                 this.openFromPress();
                 // Focus the search field so keyboard nav works right after opening (open()
                 // already guards the trailing click). The fullscreen overlay owns its own focus.
@@ -2311,6 +2315,10 @@ export class MultiSelectEngine<T = any> {
         this.input.addEventListener('mousedown', (e) => {
             e.stopPropagation();
 
+            // `open-trigger` typing / manual: a press on the input is a plain text-field press
+            // (caret, focus) — it neither opens nor closes the dropdown.
+            if (this.openTrigger !== 'focus') return;
+
             if (this.#isOpen) {
                 // Close if already open and prevent focus from reopening
                 this.justClosedViaClick = true;
@@ -2341,15 +2349,25 @@ export class MultiSelectEngine<T = any> {
             this.tooltips.get(INPUT_TOOLTIP_ID)?.hide();
             // Open on focus only if not already open and didn't just close via click
             // This handles keyboard navigation (Tab key)
-            if (!this.#isOpen && !this.justClosedViaClick) {
+            // `open-trigger="focus"` only (Tab, a <label> click).
+            if (this.openTrigger === 'focus' && !this.#isOpen && !this.justClosedViaClick) {
                 this.open();
             }
         });
         // Core `observeTextInput`: once per committed change — an IME's half-typed syllables don't search.
         observeTextInput(this.input, (value) => {
-            // Auto-open dropdown when user starts typing (if search is enabled)
-            if (this.options.isSearchEnabled && !this.#isOpen) {
-                this.open();
+            // Auto-open dropdown when user starts typing (if search is enabled). `open-trigger`:
+            // `focus` — any committed change; `typing` — a non-empty term (as web-daterangepicker:
+            // clearing the field doesn't open it); `manual` — never.
+            const trigger = this.openTrigger;
+            if (this.options.isSearchEnabled && !this.#isOpen
+                && (trigger === 'focus' || (trigger === 'typing' && value.length > 0))) {
+                this.isOpeningByTyping = true;
+                try {
+                    this.open();
+                } finally {
+                    this.isOpeningByTyping = false;
+                }
             }
 
             this.handleSearch(value);
@@ -2693,7 +2711,8 @@ export class MultiSelectEngine<T = any> {
         }
 
         if (!this.#isOpen) {
-            if (e.key === 'Enter' || e.key === 'ArrowDown') {
+            // `open-trigger="manual"`: the keys stay native (Enter submits a form).
+            if ((e.key === 'Enter' || e.key === 'ArrowDown') && this.openTrigger !== 'manual') {
                 e.preventDefault();
                 this.open();
             }
@@ -4032,6 +4051,11 @@ export class MultiSelectEngine<T = any> {
         this.dropdownPopover?.claimCurrentClick();
     }
 
+    /** What opens the dropdown from the control (`open-trigger`, see {@link OpenTrigger}). */
+    private get openTrigger(): OpenTrigger {
+        return this.options.openTrigger ?? 'focus';
+    }
+
     /** open() from a press (mousedown on the input / chevron): a phone sheet guards the tap's trailing click. */
     private openFromPress(): void {
         this.isOpeningByPress = true;
@@ -4648,9 +4672,15 @@ export class MultiSelectEngine<T = any> {
         // keyboard) is OPT-IN via shouldFullscreenAutofocus — default is to open with the list
         // visible and the keyboard closed, so long lists browse cleanly and the bottom
         // action row stays on screen. When enabled, focus to type-to-filter immediately.
-        if (this.fullscreenSearchInput) this.fullscreenSearchInput.value = this.typedTerm;
+        // Opened by typing (`open-trigger="typing"`): the typed text isn't searched yet — seed the
+        // field with it and keep typing there (focus + caret at the end), whatever the autofocus setting.
+        const seed = this.isOpeningByTyping ? this.input.value : this.typedTerm;
+        if (this.fullscreenSearchInput) this.fullscreenSearchInput.value = seed;
         this.updateFullscreenSearchClear();
-        if (this.options.shouldFullscreenAutofocus) {
+        if (this.isOpeningByTyping && this.fullscreenSearchInput) {
+            this.fullscreenSearchInput.focus();
+            this.fullscreenSearchInput.setSelectionRange(seed.length, seed.length);
+        } else if (this.options.shouldFullscreenAutofocus) {
             this.fullscreenSearchInput?.focus();
         } else {
             // Keyboard-off default: drop any focus the underlying input grabbed from the

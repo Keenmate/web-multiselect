@@ -181,6 +181,7 @@ Legend for defaults: `bool(true)` = boolean, defaults on (only `="false"` disabl
 | Auto-positioning (Floating UI) | behavior | dropdown / popover / tooltip placement | — | Auto-flip + overflow-escape (e2e: `positioning.spec.ts`, `floating-panels.spec.ts`) | | |
 | Lock placement | attr/prop | `lock-placement` / `shouldLockPlacement` | `bool(true)` | Prevent flip after first open | | |
 | Keep search on close | attr/prop | `keep-search-on-close` / `shouldKeepSearchOnClose` | `bool(tristate)` | Preserve text + filtered results. Unset: kept in multi, cleared in single | | ✓ |
+| Open trigger | attr/prop | `open-trigger` / `openTrigger` | `focus` | `focus` / `typing` / `manual` — what opens the dropdown from the control (web-daterangepicker's values) | | ✓ |
 | Tab behavior | attr/prop | `tab-behavior` / `tabBehavior` | unset | `select-focused` / `select-navigated` / `close`; unset = `select-focused` (single), `close` (multi) | | ✓ |
 | Dropdown min width | attr/prop | `dropdown-min-width` / `dropdownMinWidth` | — | e.g. `'20rem'` | | |
 | Dropdown max width | attr/prop | `dropdown-max-width` / `dropdownMaxWidth` | — | e.g. `'40rem'` | | |

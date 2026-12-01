@@ -64,6 +64,19 @@ export type SearchMode = 'filter' | 'navigate';
 export type TabBehavior = 'select-focused' | 'select-navigated' | 'close';
 
 /**
+ * What opens the dropdown from the control (the same name and values as web-daterangepicker).
+ *
+ * - `focus` — focusing the input (Tab, a `<label>` click), a press on the input, the chevron,
+ *   ↓ / Enter, and typing all open it. Default.
+ * - `typing` — focus and a press on the input don't open it; typing a search term does, and
+ *   so do the explicit open gestures: the chevron and ↓ / Enter.
+ * - `manual` — nothing on the control opens it; only `open()` / `toggle()` / `isOpen = true`.
+ *
+ * Closing is unaffected (Escape, outside click, the chevron while open, Tab out).
+ */
+export type OpenTrigger = 'focus' | 'typing' | 'manual';
+
+/**
  * Visual variant of a transient message shown via `controller.showMessage()`. Each maps to a
  * `.ms__message--{variant}` theming hook.
  */
@@ -1249,6 +1262,8 @@ export interface MultiSelectConfig<T = any> {
      * single-select, `close` in multi-select. See `TabBehavior`.
      */
     tabBehavior?: TabBehavior | null;
+    /** What opens the dropdown from the control. Default `focus`. See `OpenTrigger`. */
+    openTrigger?: OpenTrigger;
     /**
      * Show a clickable mode toggle in the phone fullscreen overlay's search header that
      * flips `searchMode` between `filter` and `navigate` live (no reopen). Default `false`.

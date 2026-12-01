@@ -76,6 +76,7 @@ export type {
   SearchMode,
   SearchBehavior,
   TabBehavior,
+  OpenTrigger,
   SearchMatch,
   SearchTermContext,
   PreparedSearchTerm,

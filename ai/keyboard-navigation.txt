@@ -45,6 +45,18 @@ Escape: Close dropdown
 - Preserves current selections
 - Clears search if any
 
+What opens the dropdown: open-trigger (same values as web-daterangepicker)
+- open-trigger="focus" (default): Tab in, a <label> click, a click on the input,
+  the chevron, Down / Enter, typing
+- open-trigger="typing": NOT focus / label / a click on the input (a click places
+  the caret, never toggles); typing a non-empty term opens, and the chevron and
+  Down / Enter still do (explicit gestures; with enable-search="false" they are
+  the only ones). Phone fullscreen sheet: the first typed character opens it and
+  typing continues in the sheet's search field
+- open-trigger="manual": nothing on the control opens it (Enter / Down stay
+  native); only el.open() / el.toggle() / el.isOpen = true
+- Closing is the same in every mode (Escape, outside click, chevron, Tab)
+
 Opening (Tab in, click): single-select with a value and no search term starts
 the highlight on the selected option (scrolled to the middle), like native <select>;
 ArrowUp/Down move from there. Multi-select: no initial highlight.

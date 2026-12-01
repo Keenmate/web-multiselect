@@ -96,6 +96,7 @@ When a row is marked `✓`/`△`, the **Spec** column points at the file under
 | Enter toggles focused option's selection                      | ✓      | `keyboard.spec.ts`           | `keyboard.html`           |
 | Escape clears search (or closes if empty)                     | ✓      | `keyboard.spec.ts`           | `keyboard.html`           |
 | Tab leaves the component cleanly                              | ✓      | `tab-behavior.spec.ts`       | `tab-behavior.html`       |
+| `open-trigger` focus / typing / manual: Tab, label click, click, chevron, ↓ / Enter, typing, `open()`, fullscreen sheet | ✓ | `open-trigger.spec.ts` | `open-trigger.html` |
 | `tab-behavior`: Tab / Shift+Tab select per mode, never deselect | ✓    | `tab-behavior.spec.ts`       | `tab-behavior.html`       |
 | Single-select clears search on close by default               | ✓      | `tab-behavior.spec.ts`       | `tab-behavior.html`       |
 | Navigate-mode: Ctrl/Cmd + ↓ jumps to next match               | △      | `keyboard.spec.ts`           | `keyboard.html`           |
