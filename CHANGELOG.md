@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.0.0-rc05] - 2026-11-27
 
+### Internal — core `^1.0.0-rc29` (2026-12-01)
+- `@keenmate/web-components-core` → `^1.0.0-rc29`, the release with the label support used by the "labels" fix below. No other change.
+
 ### Added — `open-trigger`: what opens the dropdown (2026-12-01)
 - New `open-trigger` attribute / `openTrigger` property (`focus` | `typing` | `manual`, default `focus`) — the same name
   and values as web-daterangepicker. `focus` is today's behaviour (Tab in, a `<label>` click, a click on the input, the
