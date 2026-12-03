@@ -660,8 +660,9 @@ export class MultiSelectElement<T = any> extends BlissElement<MultiSelectEvents,
     cfg.onValueFormatError = (detail: ValueFormatErrorEventDetail<T>) => this.emit('value-format-error', detail);
     // A throwing getValueFormatCallback → customError validity (core SPEC §6.6); null clears it.
     // Every hidden-input write is a value change: re-evaluate `required` + the count rules too.
-    cfg.formatValidityCallback = (failure, message) => {
-      this.setFormatError(failure ? failure.error ?? message : null, message);
+    // The anchor comes from the engine: the first call runs inside its constructor, before #picker is set.
+    cfg.formatValidityCallback = (failure, message, anchor) => {
+      this.setFormatError(failure ? failure.error ?? message : null, message, anchor);
       if (this.#picker) this.refreshRequired();
     };
 

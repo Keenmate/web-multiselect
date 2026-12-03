@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.0.0-rc05] - 2026-11-27
 
+### Fixed — a blocked submit focuses the search input (2026-12-03)
+- When `getValueFormatCallback` threw, the field turned invalid without naming its control, so a blocked submit tried to
+  focus the host (Chromium: "An invalid form control … is not focusable") and showed no validation bubble. The engine now
+  hands its input to the validity call (core `setFormatError(…, anchor)`), like the required and count rules already did.
+
+### Internal — core `^1.0.0` (npm) and devkit `^1.0.0-rc21` (2026-12-03)
+- `@keenmate/web-components-core` → `^1.0.0`, the first stable core, tested through a local link during the final audit.
+  devkit `^1.0.0-rc21`: e2e tests that provoke an error now name it (`expectConsoleErrors` / `expectPageErrors`)
+  instead of tolerating it; `kmwc sync` refreshed the generated Makefile and the CLAUDE.md devkit block.
+
 ### Changed — BREAKING: `collapse-badges-below` is removed — core's responsive `container` axis does it (2026-12-01)
 
 - The `collapse-badges-below` attribute / `collapseBadgesBelow` property is gone (with its own-size watch), no alias —

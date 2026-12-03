@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, loadFixture, attachEventRecorder, getRecordedEvents, expectUnchanged } from './fixtures';
+import { test, expect, Page, Locator, loadFixture, attachEventRecorder, getRecordedEvents, expectUnchanged, expectConsoleErrors } from './fixtures';
 
 const PAGE = 'form';
 
@@ -76,7 +76,7 @@ test('getValueFormatCallback overrides serialization', async ({ page }) => {
     expect(await hidden.inputValue()).toBe('apple|banana');
 });
 
-test('throwing getValueFormatCallback: host invalid, submit blocked; novalidate submits empty; recovery', async ({ page }) => {
+test('throwing getValueFormatCallback: host invalid, submit blocked; novalidate submits empty; recovery', async ({ page, consoleErrors }) => {
     const r = await page.evaluate(async () => {
         const submits: (string | null)[] = [];
         const form = document.createElement('form');
@@ -128,9 +128,11 @@ test('throwing getValueFormatCallback: host invalid, submit blocked; novalidate 
     expect(r.blocked.checkValidity).toBe(false);
     expect(r.novalidate).toEqual(['']);
     expect(r.recovered).toEqual({ submits: ['apple|banana'], valid: true, message: '' });
+    // The callback throws on purpose: the component logs it.
+    await expectConsoleErrors(consoleErrors, [/getValueFormatCallback threw/]);
 });
 
-test('labels["errors.valueFormat"] sets the validation message', async ({ page }) => {
+test('labels["errors.valueFormat"] sets the validation message', async ({ page, consoleErrors }) => {
     const message = await page.evaluate(async () => {
         const ms = document.createElement('web-multiselect') as any;
         ms.setAttribute('name', 'fmt-err-label');
@@ -144,6 +146,8 @@ test('labels["errors.valueFormat"] sets the validation message', async ({ page }
         return msg;
     });
     expect(message).toBe('Nelze naformátovat.');
+    // The callback throws on purpose: the component logs it.
+    await expectConsoleErrors(consoleErrors, [/getValueFormatCallback threw/]);
 });
 
 test('form.reset() clears a multiselect that has no value', async ({ page }) => {

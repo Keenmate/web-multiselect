@@ -99,7 +99,7 @@
   "devDependencies": {
     "@custom-elements-manifest/analyzer": "^0.11.0",
     "@keenmate/base-css-variables": "^2.3.0",
-    "@keenmate/web-components-devkit": "^1.0.0-rc19",
+    "@keenmate/web-components-devkit": "^1.0.0-rc21",
     "@playwright/test": "^1.65.1",
     "custom-element-jet-brains-integration": "^1.7.0",
     "custom-element-vs-code-integration": "^1.5.0",
@@ -112,7 +112,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@keenmate/web-components-core": "^1.0.0-rc29"
+    "@keenmate/web-components-core": "^1.0.0"
   },
   "kmwc": {
     "title": "Web MultiSelect",

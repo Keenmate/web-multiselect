@@ -5489,7 +5489,7 @@ export class MultiSelectEngine<T = any> {
             // A throwing getValueFormatCallback: '' was written, the host turns invalid (the form
             // won't submit unless `novalidate`), and `value-format-error` reports it.
             dataLogger.error(`[${this.instanceId}] getValueFormatCallback threw — submitting '':`, failure.error);
-            this.options.formatValidityCallback?.(failure, this.labels.text('errors.valueFormat'));
+            this.options.formatValidityCallback?.(failure, this.labels.text('errors.valueFormat'), this.getValidityAnchor());
             this.options.onValueFormatError?.(this.ctx({ error: failure.error, value: failure.values }));
         } else {
             this.options.formatValidityCallback?.(null);

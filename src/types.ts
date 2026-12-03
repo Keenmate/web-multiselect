@@ -1058,10 +1058,11 @@ export interface MultiSelectConfig<T = any> {
     /**
      * @internal Element bridge: called after every hidden-input write with the format failure
      * (`null` = formatted fine; boxed so a thrown `null` still counts) and the `valueFormatError`
-     * label; the element maps it onto its form validity (core `setFormatError`) and, the write being a
-     * value change, re-evaluates `required` and the count rules (core `refreshRequired`).
+     * label and the control the browser focuses on a blocked submit (the search input); the element maps
+     * it onto its form validity (core `setFormatError`) and, the write being a value change, re-evaluates
+     * `required` and the count rules (core `refreshRequired`).
      */
-    formatValidityCallback?: ((failure: { error: unknown } | null, message?: string) => void) | null;
+    formatValidityCallback?: ((failure: { error: unknown } | null, message?: string, anchor?: HTMLElement) => void) | null;
 
     // ========================================================================
     // BOOLEAN OPTIONS (internal names with 'is' prefix)
