@@ -252,10 +252,10 @@
                         .ms__badge-text { gap: .4rem; padding-inline-start: .35rem; }
                         .ms__badge .ava { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
 
-                        .ms__badge.badge--vip { background: linear-gradient(135deg, #7c3aed, #ec4899); }
+                        .ms__badge.badge--vip { background: linear-gradient(135deg, light-dark(#7c3aed, #a78bfa), light-dark(#db2777, #f472b6)); }
                         .ms__badge.badge--vip .ms__badge-text,
                         .ms__badge.badge--vip .ms__badge-remove {
-                            background: transparent; color: #fff; border-color: transparent;
+                            background: transparent; color: light-dark(#fff, #1e1033); border-color: transparent;
                         }
                     `;
 
@@ -339,16 +339,16 @@
                     iconPicker.getCustomStylesCallback = () => `
                         .icard {
                             position: relative; box-sizing: border-box; width: 150px;
-                            background: #0b1220; color: #e2e8f0;
-                            border: 1px solid #1f2937; border-radius: 12px;
+                            background: var(--ms-main-bg); color: var(--ms-text-color-1);
+                            border: 1px solid var(--ms-border-color); border-radius: 12px;
                             padding: 16px 12px 12px; text-align: center;
                         }
                         .icard__title { font-weight: 700; font-size: 1rem; }
-                        .icard__chip { display: inline-block; margin: 8px 0 12px; padding: 3px 12px; border-radius: 8px; background: #1f2937; color: #cbd5e1; font-size: .8rem; }
-                        .icard__tile { width: 76px; height: 76px; margin: 0 auto; border-radius: 14px; background: #15803d; color: #fff; display: flex; align-items: center; justify-content: center; }
-                        .icard__sizes { margin: 12px 0 14px; display: flex; gap: 14px; justify-content: center; color: #ea580c; font-weight: 700; font-size: .9rem; }
-                        .icard__remove { width: 100%; padding: 9px; border: none; border-radius: 8px; background: #7f1d1d; color: #fff; font-weight: 600; font-size: .9rem; cursor: pointer; }
-                        .icard__remove:hover { background: #991b1b; }
+                        .icard__chip { display: inline-block; margin: 8px 0 12px; padding: 3px 12px; border-radius: 8px; background: color-mix(in srgb, var(--ms-text-color-1) 10%, transparent); color: var(--ms-text-color-3); font-size: .8rem; }
+                        .icard__tile { width: 76px; height: 76px; margin: 0 auto; border-radius: 14px; background: var(--base-success-color, light-dark(#15803d, #22c55e)); color: var(--base-on-success-text-color, light-dark(#fff, #052e16)); display: flex; align-items: center; justify-content: center; }
+                        .icard__sizes { margin: 12px 0 14px; display: flex; gap: 14px; justify-content: center; color: var(--base-warning-text-color, light-dark(#c2410c, #fb923c)); font-weight: 700; font-size: .9rem; }
+                        .icard__remove { width: 100%; padding: 9px; border: none; border-radius: 8px; background: var(--base-danger-color, light-dark(#b91c1c, #f87171)); color: var(--base-on-danger-text-color, light-dark(#fff, #1f0707)); font-weight: 600; font-size: .9rem; cursor: pointer; }
+                        .icard__remove:hover { background: var(--base-danger-color-hover, light-dark(#991b1b, #fca5a5)); }
                     `;
 
                     iconPicker.setSelected(['star-f', 'heart-o', 'bell-o']);
@@ -561,9 +561,9 @@
                     <label>Pick a couple — styled entirely by the attribute</label>
                     <web-multiselect id="cr-custom-styles"
                         custom-styles="
-                            .ms__badge { background: #6d28d9; border-radius: 999px; }
+                            .ms__badge { background: light-dark(#6d28d9, #a78bfa); border-radius: 999px; }
                             .ms__badge .ms__badge-text,
-                            .ms__badge .ms__badge-remove { background: transparent; color: #fff; border-color: transparent; }
+                            .ms__badge .ms__badge-remove { background: transparent; color: light-dark(#fff, #1e1b4b); border-color: transparent; }
                             .ms__option { border-radius: 8px; }">
                         <option value="react" data-icon="⚛️" selected>React</option>
                         <option value="vue" data-icon="🖖">Vue.js</option>
@@ -813,34 +813,21 @@
         // Inject CSS for price-based styling
         products.getCustomStylesCallback = () => `
             /* Price badge styles in options */
-            .price-budget {
-                background-color: #d1fae5;
-                color: #059669;
-            }
-            .price-mid {
-                background-color: #dbeafe;
-                color: #2563eb;
-            }
-            .price-premium {
-                background-color: #fce7f3;
-                color: #be185d;
+            /* One tone per price tier (light-dark pairs), tinted for the chip / badge fill. */
+            .price-budget, .product-budget { --tone: light-dark(#059669, #34d399); }
+            .price-mid, .product-mid { --tone: light-dark(#2563eb, #60a5fa); }
+            .price-premium, .product-premium { --tone: light-dark(#be185d, #f472b6); }
+            .price-budget, .price-mid, .price-premium {
+                background-color: color-mix(in srgb, var(--tone) 16%, transparent);
+                color: var(--tone);
             }
 
             /* Badge styles based on price */
-            .product-budget {
-                --ms-badge-text-bg: #d1fae5;
-                --ms-badge-text-color: #059669;
-                --ms-badge-remove-bg: #059669;
-            }
-            .product-mid {
-                --ms-badge-text-bg: #dbeafe;
-                --ms-badge-text-color: #2563eb;
-                --ms-badge-remove-bg: #2563eb;
-            }
-            .product-premium {
-                --ms-badge-text-bg: #fce7f3;
-                --ms-badge-text-color: #be185d;
-                --ms-badge-remove-bg: #be185d;
+            .product-budget, .product-mid, .product-premium {
+                --ms-badge-text-bg: color-mix(in srgb, var(--tone) 16%, transparent);
+                --ms-badge-text-color: var(--tone);
+                --ms-badge-remove-bg: var(--tone);
+                --ms-badge-remove-color: light-dark(#fff, #0f172a);
             }
         `;
 
@@ -917,8 +904,8 @@
         jobs.getCustomStylesCallback = () => `
             .tag {
                 display: inline-block;
-                background: #e5e7eb;
-                color: #374151;
+                background: color-mix(in srgb, var(--ms-text-color-1) 10%, transparent);
+                color: var(--ms-text-color-1);
                 padding: 0.125rem 0.5rem;
                 border-radius: 3px;
                 font-size: 0.75rem;
@@ -1102,8 +1089,8 @@
                 border-radius: 50%;
                 margin-right: 0.5rem;
             }
-            .status-online { background: #10b981; }
-            .status-offline { background: #ef4444; }
+            .status-online { background: var(--base-success-color, light-dark(#059669, #34d399)); }
+            .status-offline { background: var(--base-danger-color, light-dark(#dc2626, #f87171)); }
 
             .user-badge {
                 display: flex;
@@ -1240,8 +1227,8 @@
             .tags-container { margin-top: 0.375rem; }
             .tag {
                 display: inline-block;
-                background: #e5e7eb;
-                color: #374151;
+                background: color-mix(in srgb, var(--ms-text-color-1) 10%, transparent);
+                color: var(--ms-text-color-1);
                 padding: 0.125rem 0.5rem;
                 border-radius: 3px;
                 font-size: 0.75rem;
@@ -1317,28 +1304,17 @@
 
         // Inject custom CSS into Shadow DOM for badge styling
         priorityBadges.getCustomStylesCallback = () => `
-            .badge-urgent {
-                --ms-badge-text-bg: #fee2e2;
-                --ms-badge-text-color: #dc2626;
-                --ms-badge-remove-bg: #dc2626;
-            }
+            /* One tone per priority (light-dark pairs), tinted for the badge fill. */
+            .badge-urgent { --tone: light-dark(#dc2626, #f87171); }
+            .badge-important { --tone: light-dark(#b45309, #fbbf24); }
+            .badge-normal { --tone: light-dark(#2563eb, #60a5fa); }
+            .badge-low { --tone: light-dark(#059669, #34d399); }
 
-            .badge-important {
-                --ms-badge-text-bg: #fef3c7;
-                --ms-badge-text-color: #d97706;
-                --ms-badge-remove-bg: #d97706;
-            }
-
-            .badge-normal {
-                --ms-badge-text-bg: #dbeafe;
-                --ms-badge-text-color: #2563eb;
-                --ms-badge-remove-bg: #2563eb;
-            }
-
-            .badge-low {
-                --ms-badge-text-bg: #d1fae5;
-                --ms-badge-text-color: #059669;
-                --ms-badge-remove-bg: #059669;
+            .badge-urgent, .badge-important, .badge-normal, .badge-low {
+                --ms-badge-text-bg: color-mix(in srgb, var(--tone) 16%, transparent);
+                --ms-badge-text-color: var(--tone);
+                --ms-badge-remove-bg: var(--tone);
+                --ms-badge-remove-color: light-dark(#fff, #0f172a);
             }
         `;
 

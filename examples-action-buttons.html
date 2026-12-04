@@ -51,7 +51,7 @@
                     ];
                     // cssClass lands inside the Shadow DOM — page CSS can't reach it, so inject the rule:
                     colors.getCustomStylesCallback = () =>
-                        `.custom-select-btn { background:#667eea !important; color:#fff !important; font-weight:600; }`;
+                        `.custom-select-btn { background:var(--ms-accent-color) !important; color:var(--ms-text-color-on-accent) !important; font-weight:600; }`;
 
                     // Rebuild the actionButtons array from the switches above.
                     const isOn = (id) => document.getElementById(id).checked;
@@ -416,10 +416,10 @@ actions-align     // 'stretch' (default) | 'left' | 'center' | 'right' | 'space-
 
         // Custom-button CSS lives in Shadow DOM — page CSS can't cross the boundary.
         const BTN_STYLES = `
-            .success-btn  { background:#48bb78 !important; color:#fff !important; }
-            .warning-btn  { background:#ed8936 !important; color:#fff !important; }
-            .danger-btn   { background:#f56565 !important; color:#fff !important; }
-            .active-state { border:2px solid #667eea !important; }
+            .success-btn  { background:var(--base-success-color, light-dark(#2f855a, #48bb78)) !important; color:var(--base-on-success-text-color, light-dark(#fff, #0b1f12)) !important; }
+            .warning-btn  { background:var(--base-warning-color, light-dark(#c05621, #ed8936)) !important; color:var(--base-on-warning-text-color, light-dark(#fff, #1f1205)) !important; }
+            .danger-btn   { background:var(--base-danger-color, light-dark(#c53030, #f56565)) !important; color:var(--base-on-danger-text-color, light-dark(#fff, #1f0707)) !important; }
+            .active-state { border:2px solid var(--ms-accent-color) !important; }
             .inactive-state { opacity:0.6; }
         `;
 
