@@ -116,6 +116,8 @@ export class MultiSelectEngine<T = any> {
     #isDestroyed = false;
     /** The frame open() scheduled to reveal the selected option; an explicit `scrollTo*()` before it cancels it. */
     #openRevealFrame = 0;
+    /** A render scheduled the virtual list's setItems() for the next frame (it resets the scroll to 0). */
+    #isVirtualRenderPending = false;
     private selectedValues = new Set<string>();
     private selectedByValue = new Map<string, T>();
     private allOptions: T[] = [];
@@ -1672,7 +1674,9 @@ export class MultiSelectEngine<T = any> {
         const bufferSize = this.options.virtualScrollOverscan ?? 10;
 
         // Defer initialization until container has dimensions
+        this.#isVirtualRenderPending = true;
         requestAnimationFrame(() => {
+            this.#isVirtualRenderPending = false;
             if (!this.optionsContainer) {
                 return;
             }
@@ -3557,6 +3561,12 @@ export class MultiSelectEngine<T = any> {
             const attempt = (retried: boolean): void => {
                 if (!this.#isOpen || index < 0 || index >= this.filteredOptions.length) return resolve(false);
                 const target = { option: this.filteredOptions[index] ?? null, index, group };
+                // A render's deferred setItems() resets the virtual scroll to 0 (e.g. right after open()
+                // on a reused instance): scroll once it has run — the frame queued after it.
+                if (this.virtualScroll && this.#isVirtualRenderPending) {
+                    requestAnimationFrame(() => attempt(retried));
+                    return;
+                }
                 if (this.virtualScroll) {
                     // The DOM ScrollLogicalPosition, as the virtual list's index math (default 'start').
                     const options = this.resolveScroll(target, 'api', this.optionsContainer, { block: opts?.block ?? 'start', behavior: 'auto' });

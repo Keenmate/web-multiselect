@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to `v` first, and that late reveal then pulled the list back to the selection (`beforeScrollCallback` saw `api`, then
   `open`). An explicit `scrollToIndex()` / `scrollToValue()` / `scrollToGroup()` now cancels the pending reveal. Seen in the
   BU10 demo (open + jump to Item 40 landed on Item 25).
+- Virtual scroll, a list opened before: the render's deferred `setItems()` (it resets the scroll to 0) ran after the
+  jump and threw it away — the late reveal above used to hide that. A jump now waits for that frame. BU10 gains a
+  virtual single-select (500 options) with `scrollToValue` / `scrollToIndex` buttons next to the plain list.
 
 ### Fixed — a blocked submit focuses the search input (2026-12-03)
 - When `getValueFormatCallback` threw, the field turned invalid without naming its control, so a blocked submit tried to

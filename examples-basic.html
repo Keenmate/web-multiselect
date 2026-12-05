@@ -574,29 +574,56 @@ normalizeSearchText('Český Krumlov');   // 'cesky krumlov'</code></pre></div>
                 <div class="controls">
                     <label><input type="checkbox" id="bs-skip-keyboard"> skip <code>keyboard</code> scrolls</label>
                     <label><input type="checkbox" id="bs-center-api" checked> centre <code>api</code> jumps</label>
-                    <button type="button" id="bs-jump"><code>open()</code> + <code>scrollToValue('item-40')</code></button>
                 </div>
-                <web-multiselect id="ex-before-scroll" multiple="false" value='["item-25"]'
-                    value-member="value" display-value-member="label"></web-multiselect>
+                <div class="field-row">
+                    <div>
+                        <label for="ex-before-scroll">60 options (Item 25 selected)</label>
+                        <web-multiselect id="ex-before-scroll" multiple="false" value='["item-25"]'
+                            value-member="value" display-value-member="label"></web-multiselect>
+                        <div class="controls">
+                            <button type="button" data-bs-jump="ex-before-scroll:value:item-40"><code>open()</code> + <code>scrollToValue('item-40')</code></button>
+                            <button type="button" data-bs-jump="ex-before-scroll:index:55"><code>open()</code> + <code>scrollToIndex(55)</code></button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="ex-before-scroll-virtual">Virtual scroll, 500 options (Item 25 selected)</label>
+                        <web-multiselect id="ex-before-scroll-virtual" multiple="false" value='["item-25"]'
+                            enable-virtual-scroll="true" value-member="value" display-value-member="label"></web-multiselect>
+                        <div class="controls">
+                            <button type="button" data-bs-jump="ex-before-scroll-virtual:value:item-400"><code>open()</code> + <code>scrollToValue('item-400')</code></button>
+                            <button type="button" data-bs-jump="ex-before-scroll-virtual:index:250"><code>open()</code> + <code>scrollToIndex(250)</code></button>
+                            <button type="button" data-bs-jump="ex-before-scroll-virtual:index:499"><code>open()</code> + <code>scrollToIndex(499)</code> (last)</button>
+                        </div>
+                    </div>
+                </div>
                 <div class="output">
-                    <div class="output-label">beforeScrollCallback:</div>
-                    <pre id="bs-out">(open the picker)</pre>
+                    <div class="output-label">beforeScrollCallback (each call):</div>
+                    <pre id="bs-out">(open a picker)</pre>
                 </div>
                 <script type="module" data-kmwc-show>
-                    const el = document.getElementById('ex-before-scroll');
-                    el.options = Array.from({ length: 60 }, (_, i) => ({ value: `item-${i}`, label: `Item ${i}` }));
-
                     const out = document.getElementById('bs-out');
-                    el.beforeScrollCallback = ({ source, option, options }) => {
-                        out.textContent = `${source} → ${option?.label} (default block: ${options.block})`;
-                        if (source === 'keyboard' && document.getElementById('bs-skip-keyboard').checked) return false;
-                        if (source === 'api' && document.getElementById('bs-center-api').checked) return { block: 'center' };
-                    };
+                    const lengths = { 'ex-before-scroll': 60, 'ex-before-scroll-virtual': 500 };
 
-                    document.getElementById('bs-jump').addEventListener('click', () => {
+                    for (const [id, length] of Object.entries(lengths)) {
+                        const el = document.getElementById(id);
+                        el.options = Array.from({ length }, (_, i) => ({ value: `item-${i}`, label: `Item ${i}` }));
+                        el.beforeScrollCallback = ({ source, option, options }) => {
+                            out.textContent += `\n${id}: ${source} → ${option?.label} (default block: ${options.block})`;
+                            if (source === 'keyboard' && document.getElementById('bs-skip-keyboard').checked) return false;
+                            if (source === 'api' && document.getElementById('bs-center-api').checked) return { block: 'center' };
+                        };
+                    }
+
+                    // open() + a jump in one go: the jump wins over the reveal of the selected option
+                    // that open() schedules — the log shows a single `api` line, no `open` after it.
+                    document.querySelectorAll('[data-bs-jump]').forEach((button) => button.addEventListener('click', () => {
+                        const [id, kind, target] = button.dataset.bsJump.split(':');
+                        const el = document.getElementById(id);
+                        out.textContent = `▶ ${button.textContent}`;
                         el.open();
-                        el.scrollToValue('item-40');
-                    });
+                        if (kind === 'value') el.scrollToValue(target);
+                        else el.scrollToIndex(Number(target));
+                    }));
                 </script>
             </kmwc-demo>
         </div>

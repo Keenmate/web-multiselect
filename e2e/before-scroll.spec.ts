@@ -1,4 +1,4 @@
-import { test, expect, Page, loadFixture } from './fixtures';
+import { test, expect, Page, loadFixture, expectUnchanged } from './fixtures';
 
 /**
  * `beforeScrollCallback` (rulebook D-CA-5 / C-CA-6): the one gate of every scroll the dropdown does
@@ -16,6 +16,16 @@ const resetLog = (page: Page, id: string, answer?: unknown) =>
     page.locator(`#${id}`).evaluate((el: any, a) => { el.scrollLog = []; el.scrollAnswer = a; }, answer);
 const listScroll = (page: Page, id: string, selector = '.ms__dropdown-inner') =>
     page.locator(`#${id}`).evaluate((el: any, sel) => el.shadowRoot.querySelector(sel)?.scrollTop ?? -1, selector);
+
+/** Whether the virtual list has rendered the row labelled `label` fully inside its viewport. */
+const isVirtualRowInView = (page: Page, id: string, label: string): Promise<boolean> =>
+    page.locator(`#${id}`).evaluate((el: any, text) => {
+        const box = el.shadowRoot.querySelector('.ms__options--virtual')?.getBoundingClientRect();
+        const row = [...el.shadowRoot.querySelectorAll('.ms__option')].find((o: Element) => o.textContent?.trim() === text);
+        if (!box || !row) return false;
+        const r = row.getBoundingClientRect();
+        return r.top >= box.top - 1 && r.bottom <= box.bottom + 1;
+    }, label);
 
 async function open(page: Page, id: string): Promise<void> {
     await page.locator(`#${id} .ms__input`).click();
@@ -126,11 +136,19 @@ test('virtual scroll: open() then scrollToValue() lands on the requested option 
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     expect((await log(page, 'bs-virtual-single')).map(e => e.source)).toEqual(['api']);
     // The virtual window rendered the row and it sits inside the viewport.
-    await expect.poll(() => el.evaluate((e: any) => {
-        const box = e.shadowRoot.querySelector('.ms__options--virtual').getBoundingClientRect();
-        const row = [...e.shadowRoot.querySelectorAll('.ms__option')].find((o: Element) => o.textContent?.trim() === 'Option 50');
-        if (!row) return false;
-        const r = row.getBoundingClientRect();
-        return r.top >= box.top - 1 && r.bottom <= box.bottom + 1;
-    })).toBe(true);
+    await expect.poll(() => isVirtualRowInView(page, 'bs-virtual-single', 'Option 50')).toBe(true);
+});
+
+test('virtual scroll: open() then scrollToIndex() on a reopened list lands (the render\'s deferred reset runs first)', async ({ page }) => {
+    const el = page.locator('#bs-virtual-single');
+    await el.evaluate((e: any) => e.setSelected(['v10']));
+    // First open builds the virtual list; reopening reuses it and resets its items a frame later.
+    await el.evaluate((e: any) => { e.open(); e.scrollToValue('v50'); });
+    await expect.poll(() => isVirtualRowInView(page, 'bs-virtual-single', 'Option 50')).toBe(true);
+    await el.evaluate((e: any) => e.close());
+    await expect(page.locator('#bs-virtual-single .ms__dropdown')).toBeHidden();
+    await el.evaluate((e: any) => { e.open(); e.scrollToIndex(40); });
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await expect.poll(() => isVirtualRowInView(page, 'bs-virtual-single', 'Option 40')).toBe(true);
+    expect(await expectUnchanged(() => isVirtualRowInView(page, 'bs-virtual-single', 'Option 40'))).toBe(true);
 });
