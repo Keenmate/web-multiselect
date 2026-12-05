@@ -115,3 +115,22 @@ test('virtual scroll: the gate runs before the index scroll; container is the vi
     await page.locator('#bs-virtual').evaluate((el: any) => el.scrollToIndex(40));
     await expect.poll(() => listScroll(page, 'bs-virtual', '.ms__options--virtual')).toBeGreaterThan(0);
 });
+
+test('virtual scroll: open() then scrollToValue() lands on the requested option (no late open reveal)', async ({ page }) => {
+    const el = page.locator('#bs-virtual-single');
+    await el.evaluate((e: any) => e.setSelected(['v10']));
+    await resetLog(page, 'bs-virtual-single');
+    await el.evaluate((e: any) => { e.open(); e.scrollToValue('v50'); });
+    await expect.poll(async () => (await log(page, 'bs-virtual-single')).map(e => e.source)).toContain('api');
+    // Open schedules its reveal for the next frame: let two frames pass — it must not have run.
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    expect((await log(page, 'bs-virtual-single')).map(e => e.source)).toEqual(['api']);
+    // The virtual window rendered the row and it sits inside the viewport.
+    await expect.poll(() => el.evaluate((e: any) => {
+        const box = e.shadowRoot.querySelector('.ms__options--virtual').getBoundingClientRect();
+        const row = [...e.shadowRoot.querySelectorAll('.ms__option')].find((o: Element) => o.textContent?.trim() === 'Option 50');
+        if (!row) return false;
+        const r = row.getBoundingClientRect();
+        return r.top >= box.top - 1 && r.bottom <= box.bottom + 1;
+    })).toBe(true);
+});

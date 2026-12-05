@@ -35,6 +35,11 @@
         <web-multiselect id="bs-virtual" enable-virtual-scroll="true" virtual-scroll-threshold="10" value-member="value" display-value-member="label"></web-multiselect>
     </div>
 
+    <div class="fixture">
+        <div class="fixture-label">virtual scroll, single-select (reveals its value on open)</div>
+        <web-multiselect id="bs-virtual-single" multiple="false" enable-virtual-scroll="true" virtual-scroll-threshold="10" value-member="value" display-value-member="label"></web-multiselect>
+    </div>
+
     <script type="module">
         import '/src/index.ts';
         import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
@@ -44,7 +49,7 @@
         const grouped = items.map((item, i) => ({ ...item, group: `Group ${Math.floor(i / 10)}` }));
 
         customElements.whenDefined('web-multiselect').then(() => {
-            for (const id of ['bs-list', 'bs-single', 'bs-navigate', 'bs-virtual']) {
+            for (const id of ['bs-list', 'bs-single', 'bs-navigate', 'bs-virtual', 'bs-virtual-single']) {
                 const el = document.getElementById(id);
                 el.scrollLog = [];
                 el.scrollAnswer = undefined;
