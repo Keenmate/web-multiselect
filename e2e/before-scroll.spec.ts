@@ -77,6 +77,22 @@ test('open: single-select reveals the selected option with source open (center);
     expect(await listScroll(page, 'bs-single')).toBe(0);
 });
 
+test('open() then scrollToValue(): the explicit jump wins over the reveal open schedules (no late open scroll)', async ({ page }) => {
+    await page.locator('#bs-single').evaluate((el: any) => el.setSelected(['v10']));
+    await resetLog(page, 'bs-single');
+    await page.locator('#bs-single').evaluate((el: any) => { el.open(); el.scrollToValue('v50'); });
+    await expect.poll(async () => (await log(page, 'bs-single')).map(e => e.source)).toContain('api');
+    // Open schedules its reveal for the next frame: let two frames pass — it must not have run.
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    expect((await log(page, 'bs-single')).map(e => e.source)).toEqual(['api']);
+    const isRowInView = await page.locator('#bs-single').evaluate((el: any) => {
+        const row = [...el.shadowRoot.querySelectorAll('.ms__option')].find((o: Element) => o.textContent?.trim() === 'Option 50')!;
+        const box = el.shadowRoot.querySelector('.ms__dropdown-inner').getBoundingClientRect(), r = row.getBoundingClientRect();
+        return r.top >= box.top - 1 && r.bottom <= box.bottom + 1;
+    });
+    expect(isRowInView).toBe(true);
+});
+
 test('search: a navigate-mode jump reports source search', async ({ page }) => {
     await open(page, 'bs-navigate');
     await resetLog(page, 'bs-navigate', undefined);

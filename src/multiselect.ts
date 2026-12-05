@@ -114,6 +114,8 @@ export class MultiSelectEngine<T = any> {
     #isOpen = false;
     /** Set by destroy(): async continuations (before* hooks, actions) must not touch a torn-down engine. */
     #isDestroyed = false;
+    /** The frame open() scheduled to reveal the selected option; an explicit `scrollTo*()` before it cancels it. */
+    #openRevealFrame = 0;
     private selectedValues = new Set<string>();
     private selectedByValue = new Map<string, T>();
     private allOptions: T[] = [];
@@ -3479,9 +3481,12 @@ export class MultiSelectEngine<T = any> {
         interactionLogger.debug(`[${this.instanceId}] scrollToIndex(${index}, block=${block}) — virtual=${!!this.virtualScroll}, mode=${this.presentationMode}`);
         // Re-driving the open panel from an external control's click handler: shield the
         // trailing click so it doesn't bubble to our outside-click listener and close.
-        // Re-driving the open panel from an external control's click handler: shield the
-        // trailing click so it doesn't bubble to our outside-click listener and close.
         this.armClickGuard();
+        // An explicit jump right after open() wins: drop the reveal open() scheduled for the next frame.
+        if (this.#openRevealFrame) {
+            cancelAnimationFrame(this.#openRevealFrame);
+            this.#openRevealFrame = 0;
+        }
         return this.scrollToRenderedIndex(index, { block }, group);
     }
 
@@ -4132,7 +4137,12 @@ export class MultiSelectEngine<T = any> {
         if (this.presentationMode !== 'fullscreen') {
             this.positionDropdown();
         }
-        if (startIndex >= 0) requestAnimationFrame(() => this.revealFocusedOnOpen());
+        if (startIndex >= 0) {
+            this.#openRevealFrame = requestAnimationFrame(() => {
+                this.#openRevealFrame = 0;
+                this.revealFocusedOnOpen();
+            });
+        }
 
         // The hint mirrors the floating dropdown's placement; it has no role in the
         // fullscreen overlay (the header replaces it).

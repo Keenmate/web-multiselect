@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.0.0-rc05] - 2026-11-27
 
+### Fixed — `open()` then `scrollTo*()` lands on the requested option (2026-12-05)
+- A single-select with a value reveals its selected option a frame after opening; `el.open(); el.scrollToValue(v)` scrolled
+  to `v` first, and that late reveal then pulled the list back to the selection (`beforeScrollCallback` saw `api`, then
+  `open`). An explicit `scrollToIndex()` / `scrollToValue()` / `scrollToGroup()` now cancels the pending reveal. Seen in the
+  BU10 demo (open + jump to Item 40 landed on Item 25).
+
 ### Fixed — a blocked submit focuses the search input (2026-12-03)
 - When `getValueFormatCallback` threw, the field turned invalid without naming its control, so a blocked submit tried to
   focus the host (Chromium: "An invalid form control … is not focusable") and showed no validation bubble. The engine now
