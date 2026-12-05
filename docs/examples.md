@@ -303,7 +303,7 @@ Handle 10,000+ options with smooth 60fps performance by rendering only visible i
 **Requirements / limitations:**
 
 - All options must have the same fixed height (enforced via CSS).
-- Groups (`<optgroup>`) are disabled in virtual scroll mode — automatically falls back to standard rendering.
+- Groups (`<optgroup>`, `group-member`) work: each group header is a row of the list at the same fixed height; the keyboard skips header rows and `scrollToGroup()` lands on the header.
 - Works with both filter and navigate search modes.
 
 **Example with API data:**

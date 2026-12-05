@@ -120,3 +120,84 @@ test.describe('popover virtual scroll', () => {
         expect(Math.round(box!.height)).toBeLessThanOrEqual(44);
     });
 });
+
+test.describe('virtual scroll with groups', () => {
+    /** The row's box relative to the scroller's visible area. */
+    async function isInScroller(p: Locator, row: Locator): Promise<boolean> {
+        const scroller = await p.locator('.ms__options--virtual').boundingBox();
+        const box = await row.boundingBox();
+        return !!scroller && !!box && box.y >= scroller.y - 1 && box.y + box.height <= scroller.y + scroller.height + 1;
+    }
+
+    test('a grouped list is windowed and draws its group headers as rows', async ({ page }) => {
+        const p = picker(page, 'vs-grouped');
+        await openDropdown(p);
+
+        await expect(p.locator('.ms__virtual-scroll-viewport')).toHaveCount(1);
+        expect(await p.locator('.ms__option').count()).toBeLessThan(60);
+        // The first row is the first group's header, the second its first member.
+        const firstRows = p.locator('.ms__virtual-item');
+        await expect(firstRows.nth(0).locator('.ms__group-label[data-group="Group 00"]')).toHaveCount(1);
+        await expect(firstRows.nth(1).locator('.ms__option[data-value="item-0"]')).toHaveCount(1);
+        // A header sits between two groups.
+        await expect(firstRows.nth(11).locator('.ms__group-label[data-group="Group 01"]')).toHaveCount(1);
+    });
+
+    test('scrollToGroup() brings the group header to the top', async ({ page }) => {
+        const p = picker(page, 'vs-grouped');
+        await openDropdown(p);
+
+        expect(await p.evaluate((el: any) => el.scrollToGroup('Group 12'))).toBe(true);
+        const header = p.locator('.ms__group-label[data-group="Group 12"]');
+        await expect(header).toBeVisible();
+        const scroller = await p.locator('.ms__options--virtual').boundingBox();
+        const box = await header.boundingBox();
+        expect(Math.abs(box!.y - scroller!.y)).toBeLessThan(box!.height);
+    });
+
+    test('scrollToValue() lands on the option row, counting the header rows above it', async ({ page }) => {
+        const p = picker(page, 'vs-grouped');
+        await openDropdown(p);
+
+        expect(await p.evaluate((el: any) => el.scrollToValue('item-140', { block: 'end' }))).toBe(true);
+        const row = p.locator('.ms__option[data-value="item-140"]');
+        await expect(row).toBeVisible();
+        expect(await isInScroller(p, row)).toBe(true);
+    });
+
+    test('ArrowDown steps over a group header to the next group\'s first option', async ({ page }) => {
+        const p = picker(page, 'vs-grouped');
+        await openDropdown(p);
+
+        const input = p.locator('.ms__input');
+        for (let i = 0; i < 11; i++) await input.press('ArrowDown');
+        const focused = p.locator('.ms__option--focused');
+        await expect(focused).toHaveAttribute('data-value', 'item-10');
+        await input.press('End');
+        await expect(focused).toHaveAttribute('data-value', 'item-149');
+        expect(await isInScroller(p, focused)).toBe(true);
+    });
+
+    test('selecting in a scrolled grouped list keeps the scroll and updates the header count', async ({ page }) => {
+        const p = picker(page, 'vs-grouped');
+        await openDropdown(p);
+
+        await p.evaluate((el: any) => el.scrollToGroup('Group 12'));
+        const scroller = p.locator('.ms__options--virtual');
+        await expect.poll(() => scroller.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+        const before = await scroller.evaluate(el => el.scrollTop);
+
+        await p.locator('.ms__option[data-value="item-121"]').click();
+        await expect(p.locator('.ms__group-label[data-group="Group 12"] .ms__group-count')).toContainText('1');
+        expect(await scroller.evaluate(el => el.scrollTop)).toBe(before);
+    });
+
+    test('a cascade header row checks its whole group', async ({ page }) => {
+        const p = picker(page, 'vs-grouped');
+        await openDropdown(p);
+
+        await p.locator('.ms__group-label[data-group="Group 00"]').click();
+        const selected = await p.evaluate((el: any) => el.selectedValue);
+        expect(selected).toEqual(Array.from({ length: 10 }, (_, i) => `item-${i}`));
+    });
+});

@@ -62,6 +62,24 @@
    ==============================================================================
 */
 
+/* Group header rows while virtual scroll is enabled: a fixed --_ms-option-height row like an option
+   (the virtual window math needs uniform rows; the below-threshold render pins it too, so the
+   height doesn't jump across the threshold), the label centred in it. */
+.ms__options--virtual .ms__group-label,
+.ms__options--fixed-height .ms__group-label {
+  display: flex;
+  align-items: center;
+  height: var(--_ms-option-height, 50px);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* A later group's header row in the virtual list draws the group divider (there is no
+   `.ms__group` wrapper to carry `.ms__group + .ms__group`). */
+.ms__group-label--divided {
+  border-top: var(--ms-group-border-top);
+}
+
 /* Group - consecutive groups */
 .ms__group + .ms__group {
   border-top: var(--ms-group-border-top);

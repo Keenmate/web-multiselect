@@ -98,6 +98,14 @@ import {
 /** Tracked-tooltip id of the field-text tooltip (the full text of a clipped field). */
 const INPUT_TOOLTIP_ID = 'input-text';
 
+/** A group header row of the grouped virtual list — its members are the option rows after it. */
+class VirtualGroupRow<T> {
+    constructor(readonly group: string, readonly members: T[]) {}
+}
+
+/** A row of the virtual options list: an option, or (grouped list) a group header. */
+type VirtualRow<T> = T | VirtualGroupRow<T>;
+
 /**
  * The dropdown engine behind `<web-multiselect>`. Internal — not part of the package exports;
  * consumers drive the element through `el.controller` (the public facade). Exported from this
@@ -256,7 +264,17 @@ export class MultiSelectEngine<T = any> {
     private messageTimer: ReturnType<typeof setTimeout> | null = null;
 
     // Virtual scroll instance
-    private virtualScroll: VirtualScroll<T> | null = null;
+    private virtualScroll: VirtualScroll<VirtualRow<T>> | null = null;
+    /**
+     * The virtual list's rows, built from `filteredOptions` (the same array → the same rows, so a
+     * selection re-render keeps the scroll; a new list starts at the top). Grouped: a header row
+     * before each group's members, in the standard render's order; otherwise the options themselves.
+     */
+    #virtualRows: VirtualRow<T>[] = [];
+    #virtualRowsFor: T[] | null = null;
+    /** Grouped rows only (else `null`: row = option index): option index → row, row → option index (-1 = header). */
+    #virtualRowOfIndex: number[] | null = null;
+    #virtualIndexOfRow: number[] | null = null;
     private optionsContainer: HTMLDivElement | null = null;
     private selectedPopoverVirtualScroll: VirtualScroll<T> | null = null;
     private selectedPopoverContainer: HTMLDivElement | null = null;
@@ -1223,7 +1241,6 @@ export class MultiSelectEngine<T = any> {
      */
     private shouldUseVirtualScroll(): boolean {
         if (!this.options.isVirtualScrollEnabled) return false;
-        if (this.options.isGroupsAllowed && this.hasGroups()) return false; // Disable for groups (v1 limitation)
 
         const threshold = this.options.virtualScrollThreshold ?? 100;
         return this.filteredOptions.length >= threshold;
@@ -1487,39 +1504,9 @@ export class MultiSelectEngine<T = any> {
                 // every group's Nth item appear focused at once.
                 const indexOf = new Map<T, number>();
                 this.filteredOptions.forEach((opt, i) => indexOf.set(opt, i));
-                const groupCascade = this.isGroupCascadeActive();
                 Object.keys(groups).forEach(groupName => {
                     html += '<div class="ms__group">';
-                    if (groupName !== '__ungrouped__') {
-                        // `data-group` anchors the label for scrollToGroup() (public API).
-                        const groupAttr = ` data-group="${escapeHtml(groupName)}"`;
-                        const selectAttr = groupCascade ? ' data-group-select="cascade"' : '';
-                        // One roll-up per header powers the tristate checkbox (cascade only), the
-                        // per-group selected-count chip (ANY grouped list), AND the callback context —
-                        // so they can never disagree.
-                        const info = this.groupSelectionInfo(groups[groupName]);
-                        // Cascade mode: a tristate select-all checkbox + a marker/class the click
-                        // handler routes on. The checkbox precedes the label content.
-                        const checkbox = groupCascade ? this.groupCheckboxHtml(info.checkState) : '';
-                        // The header goes flex when it carries a checkbox (--selectable) or a count
-                        // chip (--has-count) so the chip can park at the trailing edge.
-                        const baseLabelClass = groupCascade ? 'ms__group-label ms__group-label--selectable' : 'ms__group-label';
-                        // Check if custom group label callback is provided
-                        // Default: title + a trailing count of how many of the group's members are
-                        // currently selected (any grouped list, cascade or not).
-                        const countHtml = this.groupCountHtml(info.selectedCount, info.memberCount, groupName);
-                        const defaultLabel = (): string => `${escapeHtml(groupName)}${countHtml}`;
-                        // A custom label (core `renderSlotHtml`: string = HTML, null = the default, false =
-                        // empty) owns its content — it gets the selection via context and renders its own
-                        // count (see BU03); the checkbox chrome stays ours. `info` is exactly the selection
-                        // half of GroupLabelRenderContext, spread so it can't drift.
-                        const callback = this.options.renderGroupLabelContentCallback;
-                        const slot = callback
-                            ? renderSlotHtml(() => callback(this.renderCtx({ groupName, ...info })), defaultLabel)
-                            : { html: defaultLabel(), kind: 'default' as const };
-                        const labelClass = slot.kind === 'default' && countHtml ? `${baseLabelClass} ms__group-label--has-count` : baseLabelClass;
-                        html += `<div class="${labelClass}"${groupAttr}${selectAttr}>${checkbox}${slot.html}</div>`;
-                    }
+                    if (groupName !== '__ungrouped__') html += this.renderGroupHeaderHtml(groupName, groups[groupName]);
                     groups[groupName].forEach(option => {
                         html += this.renderOption(option, indexOf.get(option) ?? -1);
                     });
@@ -1566,6 +1553,45 @@ export class MultiSelectEngine<T = any> {
         this.markTruncatedOptions();
         // Round the first/last rows so a focused row's outline follows the panel corners.
         this.reconcileEdgeOptionRadii();
+    }
+
+    /**
+     * The header row of a flat group: its label (or `renderGroupLabelContentCallback`'s), the
+     * per-group selected-count chip and — cascade mode — the tristate select-all checkbox. Shared by
+     * the standard render and the grouped virtual list (`isDivided`: a later group's header row,
+     * which draws the divider the standard render's `.ms__group + .ms__group` does).
+     */
+    private renderGroupHeaderHtml(groupName: string, members: T[], isDivided = false): string {
+        const groupCascade = this.isGroupCascadeActive();
+        // `data-group` anchors the label for scrollToGroup() (public API).
+        const groupAttr = ` data-group="${escapeHtml(groupName)}"`;
+        const selectAttr = groupCascade ? ' data-group-select="cascade"' : '';
+        // One roll-up per header powers the tristate checkbox (cascade only), the
+        // per-group selected-count chip (ANY grouped list), AND the callback context —
+        // so they can never disagree.
+        const info = this.groupSelectionInfo(members);
+        // Cascade mode: a tristate select-all checkbox + a marker/class the click
+        // handler routes on. The checkbox precedes the label content.
+        const checkbox = groupCascade ? this.groupCheckboxHtml(info.checkState) : '';
+        // The header goes flex when it carries a checkbox (--selectable) or a count
+        // chip (--has-count) so the chip can park at the trailing edge.
+        let baseLabelClass = groupCascade ? 'ms__group-label ms__group-label--selectable' : 'ms__group-label';
+        if (isDivided) baseLabelClass += ' ms__group-label--divided';
+        // Check if custom group label callback is provided
+        // Default: title + a trailing count of how many of the group's members are
+        // currently selected (any grouped list, cascade or not).
+        const countHtml = this.groupCountHtml(info.selectedCount, info.memberCount, groupName);
+        const defaultLabel = (): string => `${escapeHtml(groupName)}${countHtml}`;
+        // A custom label (core `renderSlotHtml`: string = HTML, null = the default, false =
+        // empty) owns its content — it gets the selection via context and renders its own
+        // count (see BU03); the checkbox chrome stays ours. `info` is exactly the selection
+        // half of GroupLabelRenderContext, spread so it can't drift.
+        const callback = this.options.renderGroupLabelContentCallback;
+        const slot = callback
+            ? renderSlotHtml(() => callback(this.renderCtx({ groupName, ...info })), defaultLabel)
+            : { html: defaultLabel(), kind: 'default' as const };
+        const labelClass = slot.kind === 'default' && countHtml ? `${baseLabelClass} ms__group-label--has-count` : baseLabelClass;
+        return `<div class="${labelClass}"${groupAttr}${selectAttr}>${checkbox}${slot.html}</div>`;
     }
 
     /**
@@ -1626,6 +1652,62 @@ export class MultiSelectEngine<T = any> {
     }
 
     /**
+     * The virtual list's rows for the current `filteredOptions` (see {@link #virtualRows}). Grouped
+     * (a flat list with `allow-groups` and grouped options): each group's header row, then its
+     * members — header rows take no keyboard focus, as the highlight moves by option index.
+     */
+    private virtualRows(): VirtualRow<T>[] {
+        const isGrouped = !this.isTreeMode() && !!this.options.isGroupsAllowed && this.hasGroups();
+        if (this.#virtualRowsFor === this.filteredOptions && isGrouped === !!this.#virtualRowOfIndex) return this.#virtualRows;
+        this.#virtualRowsFor = this.filteredOptions;
+        if (!isGrouped) {
+            this.#virtualRows = this.filteredOptions;
+            this.#virtualRowOfIndex = this.#virtualIndexOfRow = null;
+            return this.#virtualRows;
+        }
+        const indexOf = new Map<T, number>();
+        this.filteredOptions.forEach((opt, i) => indexOf.set(opt, i));
+        const rows: VirtualRow<T>[] = [];
+        const rowOfIndex: number[] = new Array(this.filteredOptions.length).fill(-1);
+        const indexOfRow: number[] = [];
+        const groups = this.groupOptions(this.filteredOptions);
+        Object.keys(groups).forEach(groupName => {
+            if (groupName !== '__ungrouped__') {
+                rows.push(new VirtualGroupRow(groupName, groups[groupName]));
+                indexOfRow.push(-1);
+            }
+            groups[groupName].forEach(option => {
+                const index = indexOf.get(option) ?? -1;
+                if (index >= 0) rowOfIndex[index] = rows.length;
+                rows.push(option);
+                indexOfRow.push(index);
+            });
+        });
+        this.#virtualRows = rows;
+        this.#virtualRowOfIndex = rowOfIndex;
+        this.#virtualIndexOfRow = indexOfRow;
+        return rows;
+    }
+
+    /** The virtual row of the option at `index` (header rows shift a grouped list's options down). */
+    private virtualRowOf(index: number): number {
+        return this.#virtualRowOfIndex ? (this.#virtualRowOfIndex[index] ?? -1) : index;
+    }
+
+    /** The virtual row of `group`'s header, or -1 (no such group, or the list isn't grouped). */
+    private virtualGroupRowOf(group: string): number {
+        if (!this.#virtualRowOfIndex) return -1;
+        return this.#virtualRows.findIndex(row => row instanceof VirtualGroupRow && row.group === group);
+    }
+
+    /** One row of the virtual list: a group header (a later group's draws the divider) or an option. */
+    private renderVirtualRow(row: VirtualRow<T>, rowIndex: number): string {
+        if (row instanceof VirtualGroupRow) return this.renderGroupHeaderHtml(row.group, row.members, rowIndex > 0);
+        if (this.isTreeMode()) return this.renderTreeNode(this.treeNodes[rowIndex], rowIndex);
+        return this.renderOption(row, this.#virtualIndexOfRow ? this.#virtualIndexOfRow[rowIndex] : rowIndex);
+    }
+
+    /**
      * Render dropdown with virtual scrolling
      */
     private renderDropdownVirtual(): void {
@@ -1682,14 +1764,11 @@ export class MultiSelectEngine<T = any> {
             }
 
             if (!this.virtualScroll) {
-                this.virtualScroll = new VirtualScroll<T>({
+                this.virtualScroll = new VirtualScroll<VirtualRow<T>>({
                     container: this.optionsContainer,
                     itemHeight,
-                    items: this.filteredOptions,
-                    renderItem: (item, index) =>
-                        this.isTreeMode()
-                            ? this.renderTreeNode(this.treeNodes[index], index)
-                            : this.renderOption(item, index),
+                    items: this.virtualRows(),
+                    renderItem: (row, rowIndex) => this.renderVirtualRow(row, rowIndex),
                     bufferSize,
                     onVisibleRangeChange: () => {
                         // Re-attach tooltips to options recycled into view by virtual scrolling.
@@ -1705,7 +1784,7 @@ export class MultiSelectEngine<T = any> {
             } else {
                 // Reused instance: pick up the (possibly rescaled) fullscreen row height.
                 this.virtualScroll.setItemHeight(itemHeight);
-                this.virtualScroll.setItems(this.filteredOptions);
+                this.virtualScroll.setItems(this.virtualRows());
             }
 
             // Navigate mode: setItems() above resets scroll to 0 on a new items array, which
@@ -3054,7 +3133,7 @@ export class MultiSelectEngine<T = any> {
         const defaults: MultiSelectScrollOptions = { block: 'center', behavior: 'auto' };
         if (this.virtualScroll) {
             const options = this.resolveScroll(target, 'open', this.optionsContainer, defaults);
-            if (options) this.virtualScroll.scrollToIndex(this.focusedIndex, options.block);
+            if (options) this.virtualScroll.scrollToIndex(this.virtualRowOf(this.focusedIndex), options.block);
             return;
         }
         const el = this.dropdown.querySelector('.ms__option--focused') as HTMLElement | null;
@@ -3417,7 +3496,7 @@ export class MultiSelectEngine<T = any> {
             // Keyboard nav wants MINIMAL movement ('nearest') — don't slam the focused row to the
             // top on every arrow keypress (the public scrollTo* commands default to 'start' instead).
             const options = this.resolveScroll(target, source, this.optionsContainer, { block: 'nearest', behavior: 'auto' });
-            if (options) this.virtualScroll.scrollToIndex(this.focusedIndex, options.block);
+            if (options) this.virtualScroll.scrollToIndex(this.virtualRowOf(this.focusedIndex), options.block);
             return;
         }
         // Standard mode: scroll the list to the row
@@ -3516,10 +3595,10 @@ export class MultiSelectEngine<T = any> {
     }
 
     /**
-     * Scroll to a group. In standard rendering the group's header (`.ms__group-label`) is brought
-     * into view; in virtual-scroll mode (which renders no headers) it scrolls to the group's FIRST
-     * option instead. Returns false in tree mode (groups don't apply) or if the group has no
-     * options in the current filtered list.
+     * Scroll to a group: its header (`.ms__group-label`) is brought into view — in virtual-scroll
+     * mode the header row, by index (it needn't be rendered yet). A list drawn without headers
+     * (`allow-groups="false"`) scrolls to the group's FIRST option instead. Returns false in tree
+     * mode (groups don't apply) or if the group has no options in the current filtered list.
      */
     public scrollToGroup(name: string, opts?: { block?: ScrollLogicalPosition }): Promise<boolean> {
         const block = opts?.block ?? 'start';
@@ -3542,25 +3621,28 @@ export class MultiSelectEngine<T = any> {
                 return Promise.resolve(true);
             }
         }
-        // Virtual mode (no headers), or the header isn't rendered yet: scroll to the group's first
-        // option by index.
+        // Virtual mode (the header row by index), or the header isn't rendered yet: scroll by the
+        // group's first option — scrollToRenderedIndex() swaps in the header row when there is one.
         const index = this.filteredOptions.findIndex(o => (this.getItemGroup(o) || '') === name);
-        interactionLogger.debug(`[${this.instanceId}] scrollToGroup(${name}) — no header (virtual=${!!this.virtualScroll}), first member index ${index}`);
+        interactionLogger.debug(`[${this.instanceId}] scrollToGroup(${name}) — by index (virtual=${!!this.virtualScroll}), first member index ${index}`);
         if (index < 0) return Promise.resolve(false);
         return this.scrollToListIndex(index, { block }, name);
     }
 
     /**
      * Shared scroll worker for the public scrollTo* methods. Virtual mode uses the fixed-height
-     * math (works even if the row isn't currently rendered); otherwise scrolls the
-     * `.ms__option[data-index]` element into view. Defers one frame if the list isn't ready yet
+     * math (works even if the row isn't currently rendered) — on `group`'s header row when the list
+     * draws one; otherwise scrolls the `.ms__group-label[data-group]` / `.ms__option[data-index]`
+     * element into view. Defers one frame if the list isn't ready yet
      * (post-open virtual init / fullscreen sheet build), then retries once.
      */
     private scrollToRenderedIndex(index: number, opts?: { block?: ScrollLogicalPosition }, group?: string): Promise<boolean> {
         return new Promise<boolean>((resolve) => {
             const attempt = (retried: boolean): void => {
                 if (!this.#isOpen || index < 0 || index >= this.filteredOptions.length) return resolve(false);
-                const target = { option: this.filteredOptions[index] ?? null, index, group };
+                // A group header row is the target (no option) when the list draws one.
+                const headerRow = group !== undefined && this.virtualScroll ? this.virtualGroupRowOf(group) : -1;
+                const target = { option: headerRow >= 0 ? null : (this.filteredOptions[index] ?? null), index, group };
                 // A render's deferred setItems() resets the virtual scroll to 0 (e.g. right after open()
                 // on a reused instance): scroll once it has run — the frame queued after it.
                 if (this.virtualScroll && this.#isVirtualRenderPending) {
@@ -3570,13 +3652,17 @@ export class MultiSelectEngine<T = any> {
                 if (this.virtualScroll) {
                     // The DOM ScrollLogicalPosition, as the virtual list's index math (default 'start').
                     const options = this.resolveScroll(target, 'api', this.optionsContainer, { block: opts?.block ?? 'start', behavior: 'auto' });
-                    if (options) this.virtualScroll.scrollToIndex(index, options.block);
-                    interactionLogger.debug(`[${this.instanceId}] scrollToRenderedIndex(${index}) via virtual (block=${options?.block ?? 'skipped'})`);
+                    const row = headerRow >= 0 ? headerRow : this.virtualRowOf(index);
+                    if (options) this.virtualScroll.scrollToIndex(row, options.block);
+                    interactionLogger.debug(`[${this.instanceId}] scrollToRenderedIndex(${index}) via virtual row ${row} (block=${options?.block ?? 'skipped'})`);
                     return resolve(true);
                 }
-                const el = this.dropdown.querySelector(`.ms__option[data-index="${index}"]`) as HTMLElement | null;
+                const label = group !== undefined
+                    ? this.dropdown.querySelector(`.ms__group-label[data-group="${CSS.escape(group)}"]`) as HTMLElement | null
+                    : null;
+                const el = label ?? this.dropdown.querySelector(`.ms__option[data-index="${index}"]`) as HTMLElement | null;
                 if (el) {
-                    this.scrollIntoDropdown(el, { block: opts?.block, source: 'api', target });
+                    this.scrollIntoDropdown(el, { block: opts?.block, source: 'api', target: label ? { ...target, option: null } : target });
                     interactionLogger.debug(`[${this.instanceId}] scrollToRenderedIndex(${index}) via the DOM row`);
                     return resolve(true);
                 }

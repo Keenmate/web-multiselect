@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.0.0-rc05] - 2026-11-27
 
+### Added — virtual scroll for grouped lists (2026-12-05)
+- Groups no longer turn `enable-virtual-scroll` off (the v1 limitation since 2025-11; a grouped list rendered every
+  option). The virtual list's rows are each group's header followed by its members, in the standard render's order;
+  a header row is `--_ms-option-height` tall (`virtual-scroll-item-height`) and keeps the count chip,
+  `renderGroupLabelContentCallback` and the `group-select-mode="cascade"` checkbox. A later group's header draws the
+  group divider (`.ms__group-label--divided`, `--ms-group-border-top`).
+- The keyboard highlight moves by option, so it steps over header rows. `scrollToGroup()` scrolls to the header row
+  (it scrolled to the group's first option; `beforeScrollCallback` now gets `option: null` + `group`, as in the
+  standard render); `scrollToIndex()` / `scrollToValue()` and the keyboard / open / navigate-mode reveals map the
+  option index to its row.
+- Below `virtual-scroll-threshold` with virtual scroll enabled, group headers are pinned to the same row height as the
+  options already were (`.ms__options--fixed-height`), so the list doesn't jump as a search crosses the threshold.
+- Docs: `docs/usage.md` `scrollToGroup` row, `docs/examples.md` virtual-scroll limitations; VS03 demo; e2e
+  `virtual scroll with groups` (`test/virtual-scroll.html` `#vs-grouped`).
+
 ### Fixed — `open()` then `scrollTo*()` lands on the requested option (2026-12-05)
 - A single-select with a value reveals its selected option a frame after opening; `el.open(); el.scrollToValue(v)` scrolled
   to `v` first, and that late reveal then pulled the list back to the selection (`beforeScrollCallback` saw `api`, then

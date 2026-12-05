@@ -959,9 +959,9 @@ export class MultiSelectElement<T = any> extends BlissElement<MultiSelectEvents,
   }
 
   /**
-   * Scroll to a group: its header in standard rendering, or the group's first option in
-   * virtual-scroll mode (no headers there). Resolves `false` in tree mode or if the group is empty
-   * in the current filtered list.
+   * Scroll to a group: its header — under virtual scroll the header row, rendered or not (a list
+   * drawn without headers, `allow-groups="false"`: the group's first option). Resolves `false` in
+   * tree mode or if the group is empty in the current filtered list.
    */
   scrollToGroup(name: string, opts?: { block?: ScrollLogicalPosition }): Promise<boolean> {
     this.flush();

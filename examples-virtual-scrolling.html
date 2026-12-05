@@ -164,6 +164,49 @@ el.scrollToIndex(7500, { block: 'center' });</code></pre></div>
             </div>
         </div>
 
+        <div class="card">
+            <h2>VS03 · Groups with Virtual Scroll</h2>
+            <p>
+                2,000 options in 20 groups. Each group header is a row of the virtual list at the option
+                height, with its selected-count chip and (<code>group-select-mode="cascade"</code>) its
+                select-all checkbox. The keyboard steps over the headers; <code>scrollToGroup()</code>
+                lands on the header row, rendered or not.
+            </p>
+
+            <kmwc-demo>
+                <div class="form-actions">
+                    <button type="button" data-vs-group="Warehouse 01">Warehouse 01</button>
+                    <button type="button" data-vs-group="Warehouse 10">Warehouse 10</button>
+                    <button type="button" data-vs-group="Warehouse 20">Warehouse 20</button>
+                </div>
+                <label class="demo-label" for="vs-grouped">Parts by warehouse:</label>
+                <web-multiselect
+                    id="vs-grouped"
+                    placeholder="Search 2,000 parts..."
+                    enable-virtual-scroll="true"
+                    group-select-mode="cascade"
+                    value-member="id"
+                    display-value-member="name">
+                </web-multiselect>
+                <script type="module" data-kmwc-show>
+                    const grouped = document.getElementById('vs-grouped');
+                    grouped.options = Array.from({ length: 2000 }, (_, i) => ({
+                        id: i,
+                        name: `Part #${String(i).padStart(4, '0')}`,
+                        group: `Warehouse ${String(Math.floor(i / 100) + 1).padStart(2, '0')}`,
+                    }));
+
+                    document.querySelectorAll('[data-vs-group]').forEach((btn) => {
+                        btn.addEventListener('click', (e) => {
+                            e.stopPropagation(); // keep the click from closing the open dropdown
+                            grouped.open();
+                            grouped.scrollToGroup(btn.dataset.vsGroup);
+                        });
+                    });
+                </script>
+            </kmwc-demo>
+        </div>
+
     <script type="module">
         // Generate 15,000 random options
         function generateLargeDataset() {

@@ -48,6 +48,12 @@
             value-member="value" display-value-member="label"></web-multiselect>
     </div>
 
+    <div class="fixture">
+        <div class="fixture-label">virtual + groups (15 groups of 10), cascade group headers</div>
+        <web-multiselect id="vs-grouped" enable-virtual-scroll="true" virtual-scroll-threshold="50" group-select-mode="cascade"
+            value-member="value" display-value-member="label"></web-multiselect>
+    </div>
+
     <script type="module">
         import '/src/index.ts';
         import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
@@ -62,6 +68,12 @@
             for (const id of ['vs-on', 'vs-off', 'vs-height', 'vs-small-buffer', 'vs-popover', 'vs-navigate']) {
                 document.getElementById(id).options = items;
             }
+
+            // vs-grouped: item i belongs to "Group NN" (NN = i / 10).
+            document.getElementById('vs-grouped').options = items.map((item, i) => ({
+                ...item,
+                group: `Group ${String(Math.floor(i / 10)).padStart(2, '0')}`,
+            }));
 
             // For vs-popover: select 40 items via the picker API so selectedOptions
             // is populated (NOTES.md #1 means value alone won't do it).
